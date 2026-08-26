@@ -1,0 +1,21 @@
+Survey GINF V7.2.2 — REGRESIÓN AUTOMÁTICA
+Fecha UTC: 2026-08-26T16:27:52Z
+
+Comando:
+  python -m unittest discover -s tests -v
+
+Resultado:
+  Ran 51 tests
+  OK
+
+Cobertura funcional añadida:
+  - entrega portable con fuentes originales y atestación fail-closed;
+  - truncamiento DBF UTF-8 seguro;
+  - fórmula-inyección neutralizada en XLSX/CSV;
+  - variantes semánticas aprobables;
+  - revisión multiarchivo sin colisiones;
+  - carga transaccional, recuperación de sesión y defensa de origen;
+  - estado React veraz y Release Candidate por releaseId;
+  - run_id y bitácora únicos para API, manifiesto y gobierno.
+
+Estado: PASS

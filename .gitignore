@@ -1,0 +1,13 @@
+.venv/
+web/node_modules/
+resultados_web/
+web/resultados_web/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/rejected-obsolete/
+.DS_Store
+.pytest_cache/
+.coverage
+htmlcov/

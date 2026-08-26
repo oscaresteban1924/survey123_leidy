@@ -1,0 +1,2489 @@
+{
+  "schema": "survey-ginf-territory-catalog-v1",
+  "catalog_id": "medellin-decreto-346-integrado",
+  "catalog_version": "2026.08.25",
+  "description": "Catalogo territorial integrado de comunas/corregimientos y barrios/veredas usado por Survey GINF.",
+  "source": {
+    "comunas_file": "COMUNA(1).xlsx",
+    "comunas_sha256": "11361577f7c2defaa5270f9bbb6cd9ce0b136a323d42181b60743421c08bada1",
+    "barrios_file": "barrios(1).xlsx",
+    "barrios_sha256": "4481c0f30cbcc77309dd8397c84f81f2ee6a5298efc5fff5e73273b8795eeacb",
+    "embedded_from_user_reference": true
+  },
+  "comunas": [
+    {
+      "code": "1",
+      "name": "Popular",
+      "identificacion": "Comuna 1",
+      "subtipo": "Comuna",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "2",
+      "name": "Santa Cruz",
+      "identificacion": "Comuna 2",
+      "subtipo": "Comuna",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "3",
+      "name": "Manrique",
+      "identificacion": "Comuna 3",
+      "subtipo": "Comuna",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "4",
+      "name": "Aranjuez",
+      "identificacion": "Comuna 4",
+      "subtipo": "Comuna",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "5",
+      "name": "Castilla",
+      "identificacion": "Comuna 5",
+      "subtipo": "Comuna",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6",
+      "name": "Doce de Octubre",
+      "identificacion": "Comuna 6",
+      "subtipo": "Comuna",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "7",
+      "name": "Robledo",
+      "identificacion": "Comuna 7",
+      "subtipo": "Comuna",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "8",
+      "name": "Villa Hermosa",
+      "identificacion": "Comuna 8",
+      "subtipo": "Comuna",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "9",
+      "name": "Buenos Aires",
+      "identificacion": "Comuna 9",
+      "subtipo": "Comuna",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "10",
+      "name": "La Candelaria",
+      "identificacion": "Comuna 10",
+      "subtipo": "Comuna",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "11",
+      "name": "Laureles Estadio",
+      "identificacion": "Comuna 11",
+      "subtipo": "Comuna",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "12",
+      "name": "La América",
+      "identificacion": "Comuna 12",
+      "subtipo": "Comuna",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "13",
+      "name": "San Javier",
+      "identificacion": "Comuna 13",
+      "subtipo": "Comuna",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "14",
+      "name": "El Poblado",
+      "identificacion": "Comuna 14",
+      "subtipo": "Comuna",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "16",
+      "name": "Belén",
+      "identificacion": "Comuna 16",
+      "subtipo": "Comuna",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "50",
+      "name": "Corregimiento de San Sebastián de Palmitas",
+      "identificacion": "Corregimiento 50",
+      "subtipo": "Corregimiento",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "60",
+      "name": "Corregimiento de San Cristóbal",
+      "identificacion": "Corregimiento 60",
+      "subtipo": "Corregimiento",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "70",
+      "name": "Corregimiento de Altavista",
+      "identificacion": "Corregimiento 70",
+      "subtipo": "Corregimiento",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "90",
+      "name": "Corregimiento de Santa Elena",
+      "identificacion": "Corregimiento 90",
+      "subtipo": "Corregimiento",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "80",
+      "name": "Corregimiento de San Antonio de Prado",
+      "identificacion": "Corregimiento 80",
+      "subtipo": "Corregimiento",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "15",
+      "name": "Guayabal",
+      "identificacion": "Comuna 15",
+      "subtipo": "Comuna",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    }
+  ],
+  "barrios": [
+    {
+      "code": "Inst_15",
+      "name": "U.P.B",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_18",
+      "name": "Cerro Nutibara",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "610",
+      "name": "Mirador del Doce",
+      "tipo": "Barrio",
+      "comuna_name": "Doce de Octubre",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1620",
+      "name": "El Nogal-Los Almendros",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "612",
+      "name": "El Triunfo",
+      "tipo": "Barrio",
+      "comuna_name": "Doce de Octubre",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "808",
+      "name": "Enciso",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "605",
+      "name": "La Esperanza",
+      "tipo": "Barrio",
+      "comuna_name": "Doce de Octubre",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "815",
+      "name": "Las Estancias",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "203",
+      "name": "Pablo VI",
+      "tipo": "Barrio",
+      "comuna_name": "Santa Cruz",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_7",
+      "name": "Ecoparque Cerro El Volador",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "309",
+      "name": "Versalles No.1",
+      "tipo": "Barrio",
+      "comuna_name": "Manrique",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1408",
+      "name": "Altos del Poblado",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_8",
+      "name": "Universidad Nacional",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "711",
+      "name": "El Diamante",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "716",
+      "name": "Palenque",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1401",
+      "name": "Barrio Colombia",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1602",
+      "name": "Rosales",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "5003",
+      "name": "Urquitá",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Sebastián de Palmitas",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "5008",
+      "name": "Potrera Miserenga",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Sebastián de Palmitas",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1507",
+      "name": "Campo Amor",
+      "tipo": "Barrio",
+      "comuna_name": "Guayabal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1422",
+      "name": "La Aguacatala",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "810",
+      "name": "El Pinal",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "719",
+      "name": "Fuente Clara",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "102",
+      "name": "Santo Domingo Savio No.2",
+      "tipo": "Barrio",
+      "comuna_name": "Popular",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "302",
+      "name": "Las Granjas",
+      "tipo": "Barrio",
+      "comuna_name": "Manrique",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "902",
+      "name": "Barrios de Jesús",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_16",
+      "name": "La Alpujarra",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1008",
+      "name": "Corazón de Jesús",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "907",
+      "name": "Buenos Aires",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "501",
+      "name": "Toscana",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1203",
+      "name": "Los Pinos",
+      "tipo": "Barrio",
+      "comuna_name": "La América",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "911",
+      "name": "Gerona",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1212",
+      "name": "Santa Teresita",
+      "tipo": "Barrio",
+      "comuna_name": "La América",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "513",
+      "name": "Francisco Antonio Zea",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1608",
+      "name": "La Mota",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1609",
+      "name": "La Hondonada",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "806",
+      "name": "Llanaditas",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1315",
+      "name": "Nuevos Conquistadores",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1204",
+      "name": "La América",
+      "tipo": "Barrio",
+      "comuna_name": "La América",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "913",
+      "name": "Loreto",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "609",
+      "name": "Picachito",
+      "tipo": "Barrio",
+      "comuna_name": "Doce de Octubre",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "415",
+      "name": "Miranda",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_14",
+      "name": "U.D. Atanasio Girardot",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1421",
+      "name": "Patio Bonito",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "308",
+      "name": "Manrique Oriental",
+      "tipo": "Barrio",
+      "comuna_name": "Manrique",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "110",
+      "name": "La Esperanza No.2",
+      "tipo": "Barrio",
+      "comuna_name": "Popular",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "604",
+      "name": "Pedregal",
+      "tipo": "Barrio",
+      "comuna_name": "Doce de Octubre",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1001",
+      "name": "Prado",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1413",
+      "name": "El Diamante No.2",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1618",
+      "name": "Nueva Villa del Aburrá",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "207",
+      "name": "Villa del Socorro",
+      "tipo": "Barrio",
+      "comuna_name": "Santa Cruz",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "811",
+      "name": "Trece de Noviembre",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "602",
+      "name": "Doce de Octubre No.1",
+      "tipo": "Barrio",
+      "comuna_name": "Doce de Octubre",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1611",
+      "name": "La Loma de Los Bernal",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "901",
+      "name": "Juan Pablo II",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "715",
+      "name": "Villa Flora",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1502",
+      "name": "Tenche",
+      "tipo": "Barrio",
+      "comuna_name": "Guayabal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1601",
+      "name": "Fátima",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_2",
+      "name": "Oleoducto",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "505",
+      "name": "Boyacá",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "109",
+      "name": "Aldea Pablo VI",
+      "tipo": "Barrio",
+      "comuna_name": "Popular",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "801",
+      "name": "Villa Hermosa",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1406",
+      "name": "Las Lomas No.1",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "210",
+      "name": "Santa Cruz",
+      "tipo": "Barrio",
+      "comuna_name": "Santa Cruz",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1312",
+      "name": "Betania",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "607",
+      "name": "Kennedy",
+      "tipo": "Barrio",
+      "comuna_name": "Doce de Octubre",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1504",
+      "name": "Santa Fé",
+      "tipo": "Barrio",
+      "comuna_name": "Guayabal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_4",
+      "name": "Terminal de Transporte",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_5",
+      "name": "Facultad de Minas",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "211",
+      "name": "La Rosa",
+      "tipo": "Barrio",
+      "comuna_name": "Santa Cruz",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1409",
+      "name": "El Tesoro",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "724",
+      "name": "Monteclaro",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "802",
+      "name": "La Mansión",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1417",
+      "name": "La Florida",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1607",
+      "name": "Diego Echavarría",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1304",
+      "name": "Los Alcázares",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "410",
+      "name": "Campo Valdés No.1",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "514",
+      "name": "Alfonso López",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "722",
+      "name": "Olaya Herrera",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_6",
+      "name": "Facultad Veterinaria y Zootecnia U.de.A.",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1420",
+      "name": "Astorga",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "517",
+      "name": "Caribe",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "413",
+      "name": "Aranjuez",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "307",
+      "name": "Manrique Central No.2",
+      "tipo": "Barrio",
+      "comuna_name": "Manrique",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "814",
+      "name": "San Antonio",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1610",
+      "name": "El Rincón",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "SN01",
+      "name": "Sin Nombre",
+      "tipo": "Barrio",
+      "comuna_name": null,
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1202",
+      "name": "Calasanz",
+      "tipo": "Barrio",
+      "comuna_name": "La América",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "404",
+      "name": "Bermejal-Los Álamos",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1003",
+      "name": "Jesús Nazareno",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "917",
+      "name": "Ocho de Marzo",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1311",
+      "name": "Belencito",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1621",
+      "name": "Cerro Nutibara",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1211",
+      "name": "Simón Bolívar",
+      "tipo": "Barrio",
+      "comuna_name": "La América",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "718",
+      "name": "Cucaracho",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_11",
+      "name": "Universidad de Antioquia",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1308",
+      "name": "San Javier No.2",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "414",
+      "name": "Brasilia",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1107",
+      "name": "Bolivariana",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "401",
+      "name": "Berlín",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1112",
+      "name": "El Velódromo",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1209",
+      "name": "Santa Mónica",
+      "tipo": "Barrio",
+      "comuna_name": "La América",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1603",
+      "name": "Belén",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "306",
+      "name": "El Pomar",
+      "tipo": "Barrio",
+      "comuna_name": "Manrique",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "312",
+      "name": "Oriente",
+      "tipo": "Barrio",
+      "comuna_name": "Manrique",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "201",
+      "name": "La Isla",
+      "tipo": "Barrio",
+      "comuna_name": "Santa Cruz",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "817",
+      "name": "La Sierra",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "313",
+      "name": "María Cano-Carambolas",
+      "tipo": "Barrio",
+      "comuna_name": "Manrique",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "706",
+      "name": "La Pilarica",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1313",
+      "name": "El Corazón",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1011",
+      "name": "Calle Nueva",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "204",
+      "name": "La Frontera",
+      "tipo": "Barrio",
+      "comuna_name": "Santa Cruz",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "504",
+      "name": "Tejelo",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1111",
+      "name": "Lorena",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "205",
+      "name": "La Francia",
+      "tipo": "Barrio",
+      "comuna_name": "Santa Cruz",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_1",
+      "name": "Plaza de Ferias",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "908",
+      "name": "Miraflores",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1017",
+      "name": "Los Ángeles",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1416",
+      "name": "Alejandría",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1305",
+      "name": "Metropolitano",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1115",
+      "name": "Cuarta Brigada",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1109",
+      "name": "Las Acacias",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1410",
+      "name": "Los Naranjos",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "713",
+      "name": "Aures No.1",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "909",
+      "name": "Cataluña",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "SN02",
+      "name": "Sin Nombre",
+      "tipo": "Vereda",
+      "comuna_name": null,
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "112",
+      "name": "Carpinelo",
+      "tipo": "Barrio",
+      "comuna_name": "Popular",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "206",
+      "name": "Andalucía",
+      "tipo": "Barrio",
+      "comuna_name": "Santa Cruz",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1110",
+      "name": "La Castellana",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "405",
+      "name": "Moravia",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1006",
+      "name": "San Benito",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1101",
+      "name": "Carlos E. Restrepo",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "717",
+      "name": "Robledo",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1307",
+      "name": "Juan XXIII La Quiebra",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1310",
+      "name": "Veinte de Julio",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "708",
+      "name": "Altamira",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_12",
+      "name": "Hospital San Vicente de Paúl",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1407",
+      "name": "Las Lomas No.2",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "510",
+      "name": "Tricentenario",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "208",
+      "name": "Villa Niza",
+      "tipo": "Barrio",
+      "comuna_name": "Santa Cruz",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1108",
+      "name": "Laureles",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1303",
+      "name": "Santa Rosa de Lima",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1206",
+      "name": "Santa Lucía",
+      "tipo": "Barrio",
+      "comuna_name": "La América",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1205",
+      "name": "La Floresta",
+      "tipo": "Barrio",
+      "comuna_name": "La América",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1617",
+      "name": "Las Mercedes",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1016",
+      "name": "Boston",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "725",
+      "name": "Nueva Villa de La Iguaná",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "905",
+      "name": "Alejandro Echavarría",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "608",
+      "name": "Picacho",
+      "tipo": "Barrio",
+      "comuna_name": "Doce de Octubre",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "105",
+      "name": "Moscú No.2",
+      "tipo": "Barrio",
+      "comuna_name": "Popular",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "101",
+      "name": "Santo Domingo Savio No.1",
+      "tipo": "Barrio",
+      "comuna_name": "Popular",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1207",
+      "name": "El Danubio",
+      "tipo": "Barrio",
+      "comuna_name": "La América",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "111",
+      "name": "La Avanzada",
+      "tipo": "Barrio",
+      "comuna_name": "Popular",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1012",
+      "name": "Perpetuo Socorro",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1412",
+      "name": "San Lucas",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "9002",
+      "name": "Media Luna",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Santa Elena",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "9004",
+      "name": "Barro Blanco",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Santa Elena",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "9010",
+      "name": "Piedra Gorda",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Santa Elena",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "7004",
+      "name": "San Pablo",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Altavista",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1213",
+      "name": "Calasanz Parte Alta",
+      "tipo": "Barrio",
+      "comuna_name": "La América",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "7002",
+      "name": "Aguas Frías",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Altavista",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "202",
+      "name": "Playón de Los Comuneros",
+      "tipo": "Barrio",
+      "comuna_name": "Santa Cruz",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1004",
+      "name": "El Chagualo",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1509",
+      "name": "Cristo Rey",
+      "tipo": "Barrio",
+      "comuna_name": "Guayabal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1105",
+      "name": "Los Conquistadores",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "916",
+      "name": "Asomadera No.3",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1612",
+      "name": "La Gloria",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1301",
+      "name": "El Pesebre",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1405",
+      "name": "Lalinde",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "409",
+      "name": "Manrique Central No.1",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1314",
+      "name": "Las Independencias",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_19",
+      "name": "Parque Juan Pablo II",
+      "tipo": "Barrio",
+      "comuna_name": "Guayabal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "209",
+      "name": "Moscú No.1",
+      "tipo": "Barrio",
+      "comuna_name": "Santa Cruz",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "707",
+      "name": "Bosques de San Pablo",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "807",
+      "name": "Los Mangos",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "904",
+      "name": "Los Cerros El Vergel",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1619",
+      "name": "Miravalle",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_20",
+      "name": "El Rodeo",
+      "tipo": "Barrio",
+      "comuna_name": "Guayabal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "910",
+      "name": "La Milagrosa",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1414",
+      "name": "El Castillo",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "314",
+      "name": "San José La Cima No.1",
+      "tipo": "Barrio",
+      "comuna_name": "Manrique",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "305",
+      "name": "El Raizal",
+      "tipo": "Barrio",
+      "comuna_name": "Manrique",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "106",
+      "name": "Villa Guadalupe",
+      "tipo": "Barrio",
+      "comuna_name": "Popular",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1418",
+      "name": "El Poblado",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1503",
+      "name": "Trinidad",
+      "tipo": "Barrio",
+      "comuna_name": "Guayabal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1614",
+      "name": "La Palma",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1103",
+      "name": "Naranjal",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "603",
+      "name": "Doce de Octubre No.2",
+      "tipo": "Barrio",
+      "comuna_name": "Doce de Octubre",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "104",
+      "name": "Granizal",
+      "tipo": "Barrio",
+      "comuna_name": "Popular",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1605",
+      "name": "San Bernardo",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "912",
+      "name": "El Salvador",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "407",
+      "name": "Sevilla",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "304",
+      "name": "Santa Inés",
+      "tipo": "Barrio",
+      "comuna_name": "Manrique",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "519",
+      "name": "El Progreso",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1404",
+      "name": "Castropol",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "508",
+      "name": "Belalcázar",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1007",
+      "name": "Guayaquil",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "9005",
+      "name": "El Placer",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Santa Elena",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "7005",
+      "name": "Altavista Sector Central",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Altavista",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "8006",
+      "name": "El Salado",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Antonio de Prado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "9001",
+      "name": "Las Palmas",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Santa Elena",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "7001",
+      "name": "Buga Patio Bonito",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Altavista",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "7006",
+      "name": "La Esperanza",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Altavista",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "9009",
+      "name": "El Plan",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Santa Elena",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "7008",
+      "name": "El Jardín",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Altavista",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "9008",
+      "name": "El Llano SE",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Santa Elena",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "8007",
+      "name": "La Verde",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Antonio de Prado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "9007",
+      "name": "El Cerro",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Santa Elena",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "8003",
+      "name": "Montañita",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Antonio de Prado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "AUC2",
+      "name": "San Antonio de Prado",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Antonio de Prado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "8001",
+      "name": "La Florida",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Antonio de Prado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "8008",
+      "name": "San José",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Antonio de Prado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "5004",
+      "name": "Palmitas Sector Central",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Sebastián de Palmitas",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6006",
+      "name": "Boquerón",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6010",
+      "name": "El Carmelo",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "AE4",
+      "name": "Área de Expansión El Noral",
+      "tipo": "Barrio",
+      "comuna_name": "Corregimiento de Altavista",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1616",
+      "name": "Las Violetas",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1423",
+      "name": "Santa María de Los Ángeles",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1306",
+      "name": "La Pradera",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1020",
+      "name": "San Diego",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1316",
+      "name": "El Salado",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "714",
+      "name": "Bello Horizonte",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1018",
+      "name": "Villa Nueva",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_13",
+      "name": "Batallón Cuarta Brigada",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1411",
+      "name": "Los Balsos No.1",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1403",
+      "name": "Villa Carlota",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "108",
+      "name": "El Compromiso",
+      "tipo": "Barrio",
+      "comuna_name": "Popular",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "723",
+      "name": "Pajarito",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "812",
+      "name": "La Libertad",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "606",
+      "name": "San Martín de Porres",
+      "tipo": "Barrio",
+      "comuna_name": "Doce de Octubre",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "502",
+      "name": "Las Brisas",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "819",
+      "name": "Villa Lilliam",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "601",
+      "name": "Santander",
+      "tipo": "Barrio",
+      "comuna_name": "Doce de Octubre",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1606",
+      "name": "Las Playas",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "107",
+      "name": "San Pablo",
+      "tipo": "Barrio",
+      "comuna_name": "Popular",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "411",
+      "name": "Las Esmeraldas",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "803",
+      "name": "San Miguel",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "906",
+      "name": "Barrio Caicedo",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "702",
+      "name": "B. Cerro El Volador",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "720",
+      "name": "Santa Margarita",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1102",
+      "name": "Suramericana",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "408",
+      "name": "San Pedro",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "816",
+      "name": "Villa Turbay",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1317",
+      "name": "Eduardo Santos",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "914",
+      "name": "Asomadera No.1",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "903",
+      "name": "Bomboná No.2",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "103",
+      "name": "Popular",
+      "tipo": "Barrio",
+      "comuna_name": "Popular",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "311",
+      "name": "La Cruz",
+      "tipo": "Barrio",
+      "comuna_name": "Manrique",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "703",
+      "name": "San Germán",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "611",
+      "name": "Progreso No.2",
+      "tipo": "Barrio",
+      "comuna_name": "Doce de Octubre",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1014",
+      "name": "Las Palmas",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1210",
+      "name": "Barrio Cristóbal",
+      "tipo": "Barrio",
+      "comuna_name": "La América",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "509",
+      "name": "Girardot",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1415",
+      "name": "Los Balsos No.2",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1114",
+      "name": "Los Colores",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "403",
+      "name": "Palermo",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1104",
+      "name": "San Joaquín",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1019",
+      "name": "La Candelaria",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1419",
+      "name": "Manila",
+      "tipo": "Barrio",
+      "comuna_name": "El Poblado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "805",
+      "name": "Batallón Girardot",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "813",
+      "name": "Villatina",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1013",
+      "name": "Barrio Colón",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_10",
+      "name": "Jardín Botánico",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "402",
+      "name": "San Isidro",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "315",
+      "name": "San José La Cima No.2",
+      "tipo": "Barrio",
+      "comuna_name": "Manrique",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1318",
+      "name": "Antonio Nariño",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1201",
+      "name": "Ferrini",
+      "tipo": "Barrio",
+      "comuna_name": "La América",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6008",
+      "name": "La Ilusión",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "709",
+      "name": "Córdoba",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1005",
+      "name": "Estación Villa",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "503",
+      "name": "Florencia",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_3",
+      "name": "Cementerio Universal",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "712",
+      "name": "Aures No.2",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1302",
+      "name": "Blanquizal",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "804",
+      "name": "La Ladera",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "915",
+      "name": "Asomadera No.2",
+      "tipo": "Barrio",
+      "comuna_name": "Buenos Aires",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_9",
+      "name": "Parque Norte",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "809",
+      "name": "Sucre",
+      "tipo": "Barrio",
+      "comuna_name": "Villa Hermosa",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6001",
+      "name": "La Palma",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "8005",
+      "name": "El Astillero",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Antonio de Prado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "8002",
+      "name": "Potrerito",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Antonio de Prado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "AE1",
+      "name": "Área de Expansión Pajarito",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "AE7",
+      "name": "Área de Expansión San Antonio de Prado",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Antonio de Prado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6014",
+      "name": "La Loma",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "8004",
+      "name": "Yarumalito",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Antonio de Prado",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "9011",
+      "name": "Mazo",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Santa Elena",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "7003",
+      "name": "El Corazón El Morro",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Altavista",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "301",
+      "name": "La Salle",
+      "tipo": "Barrio",
+      "comuna_name": "Manrique",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "412",
+      "name": "La Piñuela",
+      "tipo": "Barrio",
+      "comuna_name": "Aranjuez",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "710",
+      "name": "López de  Mesa",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6009",
+      "name": "Yolombo",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6011",
+      "name": "El Picacho",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6004",
+      "name": "La Cuchilla",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6017",
+      "name": "El Llano",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1511",
+      "name": "La Colina",
+      "tipo": "Barrio",
+      "comuna_name": "Guayabal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1309",
+      "name": "San Javier No.1",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "507",
+      "name": "Héctor Abad Gómez",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "511",
+      "name": "Castilla",
+      "tipo": "Barrio",
+      "comuna_name": "Castilla",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1117",
+      "name": "Florida Nueva",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1113",
+      "name": "Estadio",
+      "tipo": "Barrio",
+      "comuna_name": "Laureles Estadio",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1319",
+      "name": "El Socorro",
+      "tipo": "Barrio",
+      "comuna_name": "San Javier",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "310",
+      "name": "Versalles No.2",
+      "tipo": "Barrio",
+      "comuna_name": "Manrique",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1015",
+      "name": "Bomboná No.1",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "Inst_17",
+      "name": "Centro Administrativo",
+      "tipo": "Barrio",
+      "comuna_name": "La Candelaria",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "303",
+      "name": "Campo Valdés No.2",
+      "tipo": "Barrio",
+      "comuna_name": "Manrique",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1604",
+      "name": "Granada",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1615",
+      "name": "Los Alpes",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "705",
+      "name": "Facultad de Minas U. Nacional",
+      "tipo": "Barrio",
+      "comuna_name": "Robledo",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1208",
+      "name": "Campo Alegre",
+      "tipo": "Barrio",
+      "comuna_name": "La América",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1613",
+      "name": "Altavista",
+      "tipo": "Barrio",
+      "comuna_name": "Belén",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "5002",
+      "name": "La Sucia",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Sebastián de Palmitas",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "5007",
+      "name": "La Aldea",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Sebastián de Palmitas",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "5006",
+      "name": "La Frisola",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Sebastián de Palmitas",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "5005",
+      "name": "Volcana Guayabal",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Sebastián de Palmitas",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "5001",
+      "name": "La Suiza",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Sebastián de Palmitas",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6007",
+      "name": "San José de La Montaña",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6005",
+      "name": "Naranjal",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "9003",
+      "name": "Piedras Blancas - Matasano",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Santa Elena",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6012",
+      "name": "Pajarito",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6003",
+      "name": "El Uvito",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6016",
+      "name": "Travesías",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6013",
+      "name": "Pedregal Alto",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6002",
+      "name": "El Patio",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "6015",
+      "name": "Las Playas",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "AE2",
+      "name": "Área de Expansión San Cristóbal",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "AE3",
+      "name": "Eduardo Santos",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "AE5",
+      "name": "Área de Expansión Altavista",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Altavista",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "AE6",
+      "name": "Área de Expansión Belén Rincón",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Altavista",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "AUC1",
+      "name": "Cabecera Urbana Corregimiento San Cristóbal",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de San Cristóbal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "7007",
+      "name": "San José del Manzanillo",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Altavista",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "1510",
+      "name": "Guayabal",
+      "tipo": "Barrio",
+      "comuna_name": "Guayabal",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    },
+    {
+      "code": "9006",
+      "name": "Santa Elena Sector Central",
+      "tipo": "Vereda",
+      "comuna_name": "Corregimiento de Santa Elena",
+      "fecha_actualizacion": "2014-12-17 00:00:00"
+    }
+  ],
+  "catalog_payload_sha256": "fa3e10ce34baab93f76c0c1d2d44fa03b0828ff7ca581235e8cdecd02065645a"
+}

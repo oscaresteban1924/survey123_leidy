@@ -1,0 +1,151 @@
+{
+  "documento": "DE-GINF-018",
+  "version": 4,
+  "capitulo": "10.4 Captura de datos a partir de aplicaciones y dispositivos moviles",
+  "crs_geografico": "EPSG:4326",
+  "crs_origen_nacional": "EPSG:9377",
+  "politicas": {
+    "preservar_codigo_oficial_sin_rellenar_ceros": true,
+    "tolerancia_consistencia_coordenadas_m": 1.0,
+    "geopoint_nuevo_required": true,
+    "geopoint_nuevo_readonly": true,
+    "no_inferir_start_desde_creationdate": true,
+    "no_inferir_end_desde_editdate": true,
+    "no_inferir_observaciones_desde_campos_tematicos": true,
+    "no_modificar_survey_fuente": true,
+    "no_copiar_respuestas_al_survey_nuevo": true,
+    "matching_prefijo_truncado_solo_si_unico_y_coherente_con_comuna": true,
+    "codigo_fuera_catalogo_no_se_acepta_como_oficial": true,
+    "bbox_medellin_solo_advertencia_no_autocorreccion": true,
+    "deteccion_no_equivale_a_receta_aprobada": true,
+    "modo_seguro_exige_receta_aprobada": true,
+    "crs_proyectado_auto_no_asume_epsg9377": true,
+    "pares_wgs84_y_xy_se_validan_independientemente": true,
+    "observaciones_puede_quedar_vacio_si_no_hay_nota": true,
+    "preflight_survey123_antes_de_crear_item": true,
+    "geometria_no_puntual_no_se_convierte_automaticamente": true,
+    "opciones_territoriales_sin_codigo_bloquean_publicacion": true,
+    "trazabilidad_prospectiva_ginf_ver_cat_ctrl": true,
+    "umbral_precision_gps_configurable_por_proyecto": true,
+    "recetas_versionadas_con_historial": true,
+    "bitacora_append_only_hash_chain": true,
+    "hash_fuente_receta_salida_en_manifiesto": true,
+    "cola_revision_humana_sin_autocorreccion": true,
+    "mapping_explicable_nombre_tipo_valores": true,
+    "mapping_explicable_no_autoaprueba": true,
+    "perfil_captura_distingue_mobile_web_hybrid": true,
+    "deviceid_solo_perfil_mobile": true,
+    "useragent_para_perfil_web_hybrid": true,
+    "survey123_studio_mobile_2026_compatibilidad": true,
+    "recibo_borrador_si_falla_publicacion": true
+  },
+  "campos": [
+    {
+      "name": "id_enc",
+      "alias": "ID Encuesta",
+      "required": true
+    },
+    {
+      "name": "cod_com",
+      "alias": "Codigo Comuna",
+      "required": true
+    },
+    {
+      "name": "cod_bar",
+      "alias": "Codigo Barrio",
+      "required": true
+    },
+    {
+      "name": "longitud",
+      "alias": "Longitud",
+      "required": true,
+      "automatico_asterisco": true
+    },
+    {
+      "name": "latitud",
+      "alias": "Latitud",
+      "required": true,
+      "automatico_asterisco": true
+    },
+    {
+      "name": "coord_x",
+      "alias": "Coordenada X",
+      "required": true
+    },
+    {
+      "name": "coord_y",
+      "alias": "Coordenada Y",
+      "required": true
+    },
+    {
+      "name": "fecha",
+      "alias": "Fecha",
+      "required": true,
+      "automatico_asterisco": true
+    },
+    {
+      "name": "hr_inicio",
+      "alias": "Hora Inicio",
+      "required": true,
+      "automatico_asterisco": true
+    },
+    {
+      "name": "hr_fin",
+      "alias": "Hora Fin",
+      "required": true,
+      "automatico_asterisco": true
+    },
+    {
+      "name": "disposit",
+      "alias": "Dispositivo Utilizado",
+      "required": true
+    },
+    {
+      "name": "cod_manz",
+      "alias": "Codigo Manzana",
+      "required": false
+    },
+    {
+      "name": "observ",
+      "alias": "Observaciones",
+      "required": true
+    }
+  ],
+  "version_aplicacion": "5.0.0",
+  "ambito_advertencia_wgs84": {
+    "nombre": "Medellín - envolvente amplia para detectar errores groseros",
+    "bbox": [
+      -75.75,
+      6.05,
+      -75.45,
+      6.4
+    ],
+    "afecta_conformidad": false
+  },
+  "perfiles_captura": {
+    "MOBILE": {
+      "dispositivo": "deviceid",
+      "propiedades_tecnicas": [
+        "deviceModel",
+        "OS",
+        "appVersion",
+        "timeZone"
+      ]
+    },
+    "WEB": {
+      "dispositivo": "userAgent",
+      "propiedades_tecnicas": [
+        "appVersion",
+        "timeZone"
+      ]
+    },
+    "HYBRID": {
+      "dispositivo": "userAgent",
+      "propiedades_tecnicas": [
+        "appVersion",
+        "timeZone"
+      ],
+      "nota": "Compatible con Survey123 Mobile/field y web sin exigir deviceid."
+    }
+  }
+}

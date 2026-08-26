@@ -1,0 +1,4 @@
+# ArcGIS API for Python vigente al 2026-08-25: 2.4.3 (31-mar-2026).
+# Esri documenta la actualizacion de dependencias de 2.4.3 incluyendo Python 3.14,
+# Pandas 3.x y NumPy 2.3.x. Preferir conda -c esri para el modulo ArcGIS.
+arcgis==2.4.3

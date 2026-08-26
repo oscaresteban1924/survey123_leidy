@@ -1,0 +1,34 @@
+test_compatibility_gate_blocks_2026_gaps (test_v6_features.TestV6.test_compatibility_gate_blocks_2026_gaps) ... ok
+test_ledger_cache (test_v6_features.TestV6.test_ledger_cache) ... ok
+test_policy_fingerprint_changes (test_v6_features.TestV6.test_policy_fingerprint_changes) ... ok
+test_release_candidate_is_reproducible_and_verifiable (test_v6_features.TestV6.test_release_candidate_is_reproducible_and_verifiable) ... ok
+test_review_apply_never_overwrites_base (test_v6_features.TestV6.test_review_apply_never_overwrites_base) ... ok
+test_workspace_detects_catalog_tamper (test_v6_features.TestV6.test_workspace_detects_catalog_tamper) ... ok
+test_cli_breakglass_is_not_usable_by_single_flag (test_v71_audit.TestFinalAudit.test_cli_breakglass_is_not_usable_by_single_flag) ... ERROR: break-glass bloqueado. Defina SURVEY_GINF_BREAK_GLASS=I_ACCEPT_UNAPPROVED_PUBLICATION solo bajo procedimiento de emergencia.
+ok
+test_cli_parser_exposes_final_governance_commands (test_v71_audit.TestFinalAudit.test_cli_parser_exposes_final_governance_commands) ... ok
+test_direct_create_route_is_governance_blocked (test_v71_audit.TestFinalAudit.test_direct_create_route_is_governance_blocked) ... ok
+test_duplicate_verification_fails_closed_before_create (test_v71_audit.TestFinalAudit.test_duplicate_verification_fails_closed_before_create) ... ok
+test_extract_source_rejects_zip_path_traversal (test_v71_audit.TestFinalAudit.test_extract_source_rejects_zip_path_traversal) ... ok
+test_recipe_approval_records_actor_and_note (test_v71_audit.TestFinalAudit.test_recipe_approval_records_actor_and_note) ... ok
+test_release_identity_includes_media_assets (test_v71_audit.TestFinalAudit.test_release_identity_includes_media_assets) ... ok
+test_reprepare_same_release_preserves_approval_and_zip_is_stable (test_v71_audit.TestFinalAudit.test_reprepare_same_release_preserves_approval_and_zip_is_stable) ... ok
+test_unmanifested_file_invalidates_release (test_v71_audit.TestFinalAudit.test_unmanifested_file_invalidates_release) ... ok
+test_builtin_catalog_is_valid_and_expected_size (test_v72_catalog_ui.V72CatalogAndUiTests.test_builtin_catalog_is_valid_and_expected_size) ... ok
+test_catalog_args_are_optional (test_v72_catalog_ui.V72CatalogAndUiTests.test_catalog_args_are_optional) ... ok
+test_gui_no_longer_requests_catalog_files (test_v72_catalog_ui.V72CatalogAndUiTests.test_gui_no_longer_requests_catalog_files) ... ok
+test_project_can_initialize_with_embedded_catalog (test_v72_catalog_ui.V72CatalogAndUiTests.test_project_can_initialize_with_embedded_catalog) ... ok
+test_attestation_detects_tamper (test_v7_features.TestV7.test_attestation_detects_tamper) ... ok
+test_custom_rulepack_escalates_error (test_v7_features.TestV7.test_custom_rulepack_escalates_error) ... ok
+test_parallel_batch_keeps_ledger_chain (test_v7_features.TestV7.test_parallel_batch_keeps_ledger_chain) ... ok
+test_portfolio_scan_is_read_only_inventory (test_v7_features.TestV7.test_portfolio_scan_is_read_only_inventory) ... ok
+test_project_snapshot_detects_change (test_v7_features.TestV7.test_project_snapshot_detects_change) ... ok
+test_publish_never_creates_before_valid_approval (test_v7_features.TestV7.test_publish_never_creates_before_valid_approval) ... ok
+test_release_candidate_requires_separate_approver (test_v7_features.TestV7.test_release_candidate_requires_separate_approver) ... ok
+test_review_packet_enforces_dual_control (test_v7_features.TestV7.test_review_packet_enforces_dual_control) ... ok
+test_rulepack_schema_error_blocks_file (test_v7_features.TestV7.test_rulepack_schema_error_blocks_file) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 3.857s
+
+OK

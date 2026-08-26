@@ -1,0 +1,20 @@
+Survey GINF V7.2.2 — BUILD DE LIBERACIÓN
+Fecha UTC: 2026-08-26T16:27:52Z
+
+Comando:
+  python -m pip wheel . --no-deps -w dist
+
+Resultado:
+  survey_ginf-7.2.2-py3-none-any.whl
+  Tamaño: 239059 bytes
+  SHA-256: 2b82ea92d4b5d1ec0f5e8633f482fe51666b8faeeef81471004f5078f011e9fc
+
+Contenido verificado:
+  survey_ginf/spatial_export.py
+  survey_ginf/web_api.py
+  survey_ginf/web_app.py
+  survey_ginf/web_dist/index.html
+  survey_ginf/web_dist/assets/*.css
+  survey_ginf/web_dist/assets/*.js
+
+Estado: PASS

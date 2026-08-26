@@ -1,0 +1,61 @@
+[policy]
+id = "DE-GINF-018-10.4"
+version = "7.0"
+
+[spatial]
+coordinate_tolerance_m = 1.0
+medellin_bbox = [-75.75, 6.05, -75.45, 6.40]
+duplicate_coordinate_threshold = 25
+
+[temporal]
+min_duration_seconds = 5.0
+max_duration_minutes = 480.0
+
+[review]
+quality_score_threshold = 70.0
+
+[quality.weights]
+id_ok = 10
+comuna_ok = 8
+barrio_ok = 8
+territorio_rel_ok = 8
+wgs84_ok = 10
+magna_ok = 8
+coord_pair_ok = 10
+fecha_ok = 6
+inicio_ok = 5
+fin_ok = 5
+device_ok = 5
+observ_atributo_ok = 2
+manzana_ok = 3
+control_asterisco_ok = 6
+ubicacion_medellin_ok = 6
+
+[quality.penalties]
+posible_lonlat_invertidas = 20
+alerta_coordenada_muy_repetida = 5
+firma_estandar_repetida = 2
+alerta_duracion_extrema = 5
+
+[rules]
+id_ok = "GINF-10.4-ID"
+comuna_ok = "GINF-10.4-COM"
+barrio_ok = "GINF-10.4-BAR"
+territorio_rel_ok = "GINF-10.4-TERR"
+wgs84_ok = "GINF-10.4-WGS84"
+dec_6_ok = "GINF-10.4-DEC6"
+magna_ok = "GINF-10.4-ON"
+coord_pair_ok = "GINF-10.4-COORD-CONS"
+fecha_ok = "GINF-10.4-FECHA"
+inicio_ok = "GINF-10.4-INICIO"
+fin_ok = "GINF-10.4-FIN"
+device_ok = "GINF-10.4-DISP"
+observ_atributo_ok = "GINF-10.4-OBS"
+manzana_ok = "GINF-10.4-MANZ"
+control_asterisco_ok = "GINF-10.4-NOMANIP"
+ubicacion_medellin_ok = "GINF-SPATIAL-BBOX"
+coord_fuente_conflicto = "GINF-SPATIAL-SOURCE-CONFLICT"
+posible_lonlat_invertidas = "GINF-SPATIAL-SWAP"
+alerta_coordenada_muy_repetida = "GINF-SPATIAL-REPEAT"
+firma_estandar_repetida = "GINF-DATA-DUP-SIGNATURE"
+alerta_duracion_extrema = "GINF-TIME-DURATION"

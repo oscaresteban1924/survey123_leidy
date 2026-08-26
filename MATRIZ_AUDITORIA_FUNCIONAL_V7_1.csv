@@ -1,0 +1,47 @@
+﻿area,funcionalidad,estado,evidencia,riesgo_residual
+Entrada histórica,Lectura XLSX/XLS/CSV,PASS,Pruebas + aceptación real,Sin hallazgos críticos
+Inventario,Fingerprint exacto de estructura,PASS,Aceptación real: inventario_estructuras_GINF.csv,-
+Inventario,Familias de esquema,PASS,Aceptación real: familias_esquema_GINF.csv,"Familia es sugerencia, no comparte recetas automáticamente"
+Equivalencias,Evidencia y scoring de mapping,PASS,Aceptación real + intelligence tests,Heurística; requiere aprobación humana
+Recetas,Aprobación explícita,PASS,test_recipe_approval_records_actor_and_note,Identidad local autodeclarada
+Recetas,Firma semántica y catálogo,PASS,Preflight + pruebas heredadas,"Cambio de catálogo genera advertencia, no bloqueo automático"
+Preflight,Bloqueo por receta no aprobada,PASS,Pruebas + preflight real,-
+Preflight,CRS ambiguo fail-safe,PASS,Selftest + código,Depende de PROJ disponible
+Territorio,Catálogo comuna/barrio autoritativo,PASS,"Aceptación real: 21/332, sin colisiones",Cambios futuros de catálogo requieren nuevo fingerprint
+Territorio,Matching truncado único contextual,PASS,Casos reales AE7/AUC1,Solo aplica cuando la coincidencia es única
+Coordenadas,WGS84 6 decimales,PASS,Selftest + casos reales,-
+Coordenadas,EPSG:9377 Origen Nacional,PASS,Selftest matemático + pyproj,-
+Coordenadas,Doble evidencia WGS84/proyectada,PASS,Preflight/harmonizer,CRS fuente debe ser resoluble para comparación fuerte
+Calidad,Barrio↔comuna,PASS,Casos reales detectan 3 contradicciones,-
+Calidad,Anomalías espaciales/temporales,PASS,Tests + casos reales,Son señales; no todas implican error
+Calidad,Quality Score,PASS,Casos reales 76.97/77.64,Prioriza revisión; no es conformidad normativa
+Contrato,JSON Schema independiente,PASS,POT y PDL: 0 issues,No demuestra no-manipulación histórica
+Reglas,Rule pack TOML sin eval,PASS,Tests de ERROR + schema error,Operadores limitados deliberadamente
+Batch,Procesamiento paralelo por archivo,PASS,test_parallel_batch_keeps_ledger_chain,Threads en un proceso; no multi-proceso distribuido
+Batch,Cache/reanudación idempotente,PASS,Aceptación real: 2/2 REUTILIZADO_CACHE,Reutiliza solo con huellas y hash coincidentes
+Batch,Commit atómico por archivo,PASS_CONDICIONAL,Revisión estática + os.replace,No se hizo fault-injection de filesystem en esta auditoría
+Revisión,Cola consolidada de excepciones,PASS,Aceptación real: 150 registros,-
+Revisión,Maker-checker / diff inmutable,PASS,Tests review packet,Actor local no equivale a identidad corporativa
+Revisión,Legacy direct apply,PASS,V7.1 bloquea salvo break-glass,Break-glass sigue existiendo para emergencia controlada
+Gobernanza,Ledger SHA-256 encadenado,PASS,Aceptación real: 21 eventos íntegros,No es firma digital ni protege contra atacante con control total del host
+Gobernanza,Atestación de corrida,PASS,ATTESTATION_GINF verify=True,Misma limitación de identidad/local host
+Gobernanza,Snapshots de proyecto,PASS,test_project_snapshot_detects_change,-
+CLI,Comandos de operación y gobierno,PASS,Wheel limpio + parser/smoke tests,Preferido para ~70 encuestas
+GUI,Compilación de interfaz,PASS_CONDICIONAL,compileall PASS,PySide6 no instalado en runtime: render no certificado
+GUI,Lotes largos sin bloqueo visual,WARN,Revisión estática,Operaciones son síncronas; usar CLI para lote grande
+ArcGIS,Autenticación perfil/usuario,PASS_CONDICIONAL,Revisión estática; getpass/QLineEdit password,No se probó contra tenant real
+ArcGIS,Portfolio scan read-only,PASS_CONDICIONAL,Mock test PASS,Falta aceptación con organización real
+Survey123,Compatibilidad Mobile/Studio 2026,PASS,Gate + documentación Esri vigente,Esri sigue evolucionando; revalidar tras releases
+Survey123,once() / CSV pulldata bloqueados para Mobile/Studio,PASS,Gate test + docs Esri,-
+Survey123,Geometría no puntual bloqueada,PASS,Selftest geotrace,-
+Survey123,Geopoint required + readonly,PASS,Selftest XLSForm,Comportamiento final debe probarse en cliente real
+Survey123,Release Candidate reproducible,PASS,Tests V7.1,ZIP reproducible para mismos bytes
+Survey123,Release identity incluye media/scripts/info,PASS,test_release_identity_includes_media_assets,Corregido en V7.1
+Survey123,Protección contra archivos inyectados después de aprobación,PASS,test_unmanifested_file_invalidates_release,Corregido en V7.1
+Survey123,Aprobación separada antes de create(),PASS,Tests maker-checker + publish no create before approval,Break-glass requiere env + razón
+Survey123,Anti-duplicado/idempotencia publicación,PASS,test_duplicate_verification_fails_closed_before_create,Corregido a fail-closed V7.1
+Survey123,Publicación real ArcGIS,GO_CONDICIONAL,Simulación create/publish + API actual Esri,Requiere smoke test en staging con credenciales reales
+Seguridad,ZIP path traversal,PASS,test_extract_source_rejects_zip_path_traversal,-
+Seguridad,Sin eval/os.system/shell=True/verify=False,PASS,Auditoría estática,app.exec() de Qt no es built-in exec
+Seguridad,Secretos no impresos / password interactiva,PASS_CONDICIONAL,Auditoría estática,Tokens los gestiona ArcGIS API; no auditado internamente
+Distribución,Wheel autocontenido 7.1.0,PASS,Build + instalación limpia + CLI help,pip check global reportó conflicto moviepy/pillow ajeno al paquete

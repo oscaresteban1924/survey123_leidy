@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:survey-ginf:de-ginf-018:10.4:v7",
+  "title": "Survey GINF normalized record",
+  "description": "Contrato de datos operativo derivado del capitulo 10.4 de DE-GINF-018 V4.",
+  "type": "object",
+  "required": [
+    "id_enc",
+    "cod_com",
+    "cod_bar",
+    "longitud",
+    "latitud",
+    "coord_x",
+    "coord_y",
+    "fecha",
+    "hr_inicio",
+    "hr_fin",
+    "disposit",
+    "observ"
+  ],
+  "properties": {
+    "id_enc": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "ID normalizado; para Survey123 prospectivo GlobalID es canonico."
+    },
+    "cod_com": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cod_bar": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "longitud": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": -180,
+      "maximum": 180
+    },
+    "latitud": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": -90,
+      "maximum": 90
+    },
+    "coord_x": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "EPSG:9377 metros"
+    },
+    "coord_y": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "EPSG:9377 metros"
+    },
+    "fecha": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(?:No disponible|\\\\d{4}/\\\\d{2}/\\\\d{2})$"
+    },
+    "hr_inicio": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(?:No disponible|(?:[01]\\\\d|2[0-3]):[0-5]\\\\d(?::[0-5]\\\\d)?)$"
+    },
+    "hr_fin": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(?:No disponible|(?:[01]\\\\d|2[0-3]):[0-5]\\\\d(?::[0-5]\\\\d)?)$"
+    },
+    "disposit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cod_manz": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "observ": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "x-survey-ginf": {
+    "version": "7.1.0",
+    "coordinate_reference": {
+      "geographic": "EPSG:4326",
+      "projected": "EPSG:9377"
+    },
+    "longitude_latitude_decimals": 6,
+    "canonical_survey123_id": "GlobalID",
+    "historical_missing_sentinel": "No disponible",
+    "notes": "El contrato define estructura y dominios basicos. 'No disponible' se admite solo como brecha historica trazada; no equivale a conformidad. La conformidad territorial y el origen no manipulable se validan con la auditoria GINF."
+  }
+}

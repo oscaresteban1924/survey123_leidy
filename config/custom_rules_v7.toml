@@ -1,0 +1,12 @@
+[rulepack]
+id = "DE-GINF-018-PROJECT-CUSTOM"
+version = "7.0"
+
+# Reglas opcionales por proyecto. Vacio por defecto para no cambiar la
+# certificacion base DE-GINF. Ejemplo seguro (comentado):
+# [[rule]]
+# id = "PROYECTO-OBS-001"
+# field = "observ"
+# operator = "required"
+# severity = "WARN"
+# message = "El proyecto exige una observacion para cada registro."

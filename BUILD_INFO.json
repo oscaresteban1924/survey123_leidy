@@ -1,11 +1,11 @@
 {
   "product": "Survey GINF",
-  "version": "7.2.2",
-  "build_date_utc": "2026-08-26T16:27:52+00:00",
+  "version": "7.2.3",
+  "build_date_utc": "2026-08-26T18:04:19+00:00",
   "focus": [
-    "institutional P0 remediation",
-    "portable and attested final delivery",
-    "recoverable React workflow"
+    "governed Shapefile ZIP input",
+    "byte-exact source preservation",
+    "secure and explicit CRS transformation"
   ],
   "catalog": {
     "id": "medellin-decreto-346-integrado",
@@ -14,14 +14,14 @@
     "resource": "survey_ginf/resources/territory_catalog_medellin_v1.json"
   },
   "tests": {
-    "unittest": "51/51 PASS",
+    "unittest": "61/61 PASS",
     "selftest": "SELFTEST_V7_2_OK",
     "real_case_regression": "PASS; standardized data identical to V7.1"
   },
   "wheel": {
-    "name": "survey_ginf-7.2.2-py3-none-any.whl",
-    "sha256": "2b82ea92d4b5d1ec0f5e8633f482fe51666b8faeeef81471004f5078f011e9fc",
-    "smoke_install": "PASS; isolated wheel import includes React web_dist and spatial export"
+    "name": "survey_ginf-7.2.3-py3-none-any.whl",
+    "sha256": "9c2e65e454b369f6cbda5fa986c9690fc82961d92549a8cfb4f3a6b0ad78a5c3",
+    "smoke_install": "PASS; isolated wheel import includes React web_dist, SHP input and spatial export"
   },
   "gui_runtime_note": "React production build PASS. Legacy PySide remains optional via .[gui]."
 }

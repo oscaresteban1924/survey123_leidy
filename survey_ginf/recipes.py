@@ -64,7 +64,7 @@ class RecipeStore:
     def path_for(self, fingerprint: str, semantic_signature: str | None = None) -> Path:
         """Ruta estable de una receta.
 
-        V7.2.2 permite varias recetas para las mismas columnas cuando el perfil
+        V7.2.3 permite varias recetas para las mismas columnas cuando el perfil
         semántico cambia. Los ficheros históricos sin firma siguen siendo
         legibles y se usan como fallback explícito.
         """

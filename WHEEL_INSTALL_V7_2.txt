@@ -1,14 +1,15 @@
-Survey GINF V7.2.2 — SMOKE INSTALL AISLADO
-Fecha UTC: 2026-08-26T16:27:52Z
+Survey GINF V7.2.3 — SMOKE INSTALL AISLADO
+Fecha UTC: 2026-08-26T18:04:19Z
 
-Processing dist/survey_ginf-7.2.2-py3-none-any.whl
-Successfully installed survey-ginf-7.2.2
-WHEEL_SMOKE_OK 7.2.2
+Processing dist/survey_ginf-7.2.3-py3-none-any.whl
+Successfully installed survey-ginf-7.2.3
+WHEEL_SMOKE_OK 7.2.3
 
 Verificaciones:
   - import survey_ginf: PASS
   - import survey_ginf.spatial_export: PASS
   - import survey_ginf.web_api: PASS
+  - import survey_ginf.shapefile_input: PASS
   - web_dist/index.html incluido: PASS
 
 Estado: PASS

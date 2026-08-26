@@ -192,6 +192,14 @@ def process_file(
         "columnas_originales": len(df.columns),
         "filas_originales": len(df),
         "copia_fuente": str(archived_source),
+        "formato_fuente": df.attrs.get("source_format") or source.suffix.lower().lstrip(".").upper(),
+        "capa_fuente": df.attrs.get("source_layer") or "NO_APLICA",
+        "geometria_fuente": df.attrs.get("geometry_type") or "NO_APLICA",
+        "crs_capa_fuente": df.attrs.get("source_crs") or "NO_APLICA",
+        "codificacion_dbf": df.attrs.get("dbf_encoding") or "NO_APLICA",
+        "componentes_shp_sha256": json.dumps(
+            df.attrs.get("shapefile_component_sha256") or {}, sort_keys=True, ensure_ascii=False,
+        ),
     }
 
     lineage = build_lineage(
@@ -246,6 +254,14 @@ def process_file(
             "original_columns": int(len(df.columns)),
             "source_archive": str(archived_source),
             "source_archive_sha256": archived_sha,
+            "source_format": df.attrs.get("source_format") or source.suffix.lower().lstrip(".").upper(),
+            "source_layer": df.attrs.get("source_layer"),
+            "source_geometry_type": df.attrs.get("geometry_type"),
+            "source_crs": df.attrs.get("source_crs"),
+            "source_null_geometries": int(df.attrs.get("null_geometries") or 0),
+            "dbf_encoding": df.attrs.get("dbf_encoding"),
+            "shapefile_components": df.attrs.get("shapefile_components") or [],
+            "shapefile_component_sha256": df.attrs.get("shapefile_component_sha256") or {},
         })
         tmp_summary.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 

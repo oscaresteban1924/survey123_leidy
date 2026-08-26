@@ -114,6 +114,10 @@ def preflight_file(
         mapping_low_confidence=list(mapping_risk["fields_low_confidence"]),
     )
 
+    source_crs = str(df.attrs.get("source_crs") or "").strip()
+    if source_crs and recipe.x_source and recipe.y_source and (not recipe.input_crs or recipe.input_crs.upper() in {"AUTO", "UNRESOLVED"}):
+        recipe.input_crs = source_crs
+
     # La inteligencia sirve para revisar mappings nuevos. Una receta ya aprobada por
     # una persona no debe generar ruido operativo por candidatos alternativos; si cambia
     # la semantica, el control de firma semantica la bloqueará mas abajo.

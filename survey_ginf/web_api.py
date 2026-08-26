@@ -18,6 +18,7 @@ from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from .arcgis_service import Survey123Service
 from .batch import process_batch
@@ -37,14 +38,16 @@ from .schema import APP_VERSION, MappingRecipe, STANDARD_FIELDS
 from .territory import TerritoryResolver
 from .policy import load_policy
 from .custom_rules import load_rulepack
+from .shapefile_input import inspect_shapefile_archive
 
 
-SUPPORTED = {".xlsx", ".xls", ".csv"}
+SUPPORTED = {".xlsx", ".xls", ".csv", ".zip"}
 MAX_FILES_PER_SESSION = 100
 MAX_FILE_BYTES = 250 * 1024 * 1024
 MAX_SESSION_BYTES = 2 * 1024 * 1024 * 1024
 MAX_XLSX_EXPANDED_BYTES = 2 * 1024 * 1024 * 1024
 MAX_XLSX_COMPRESSION_RATIO = 200
+PIPELINE_SEMAPHORE = threading.BoundedSemaphore(2)
 MAP_ATTR = {
     "id_enc": "id_source", "cod_com": "comuna_source", "cod_bar": "barrio_sources",
     "longitud": "lon_source", "latitud": "lat_source", "coord_x": "x_source",
@@ -85,6 +88,7 @@ class SessionState:
     output_dir: Path
     files: dict[str, Path] = field(default_factory=dict)
     file_names: dict[str, str] = field(default_factory=dict)
+    file_info: dict[str, dict] = field(default_factory=dict)
     structures: dict[str, dict] = field(default_factory=dict)
     arcgis: Survey123Service = field(default_factory=Survey123Service)
     arcgis_user: str | None = None
@@ -140,6 +144,14 @@ class SessionStore:
                 suffix = path.suffix.lower()
                 inferred = re.sub(rf"__{re.escape(file_id)}$", "", path.stem) + suffix
                 state.file_names[file_id] = saved_name or inferred
+                if suffix == ".zip":
+                    try:
+                        state.file_info[file_id] = inspect_shapefile_archive(path).as_dict()
+                    except ValueError as exc:
+                        state.file_info[file_id] = {
+                            "kind": "shapefile", "validation_status": "ERROR",
+                            "warnings": [str(exc)],
+                        }
             run_dirs = [p for p in (output_dir / "ejecuciones").glob("*") if p.is_dir()] if (output_dir / "ejecuciones").is_dir() else []
             valid_runs = [p for p in run_dirs if (p / "MANIFIESTO_LOTE_GINF.json").is_file()]
             if valid_runs:
@@ -153,7 +165,7 @@ class SessionStore:
 
     def save(self, state: SessionState) -> None:
         payload = {
-            "id": state.id, "file_names": state.file_names,
+            "id": state.id, "file_names": state.file_names, "file_info": state.file_info,
             "latest_run_dir": str(state.latest_run_dir) if state.latest_run_dir else None,
             "workers": state.workers, "resume": state.resume,
             "require_approved_recipe": state.require_approved_recipe,
@@ -322,6 +334,18 @@ def _validate_xlsx_archive(path: Path) -> None:
         raise HTTPException(400, f"{path.name}: no es un archivo XLSX válido.") from exc
 
 
+def _source_info(path: Path, display_name: str | None = None) -> dict[str, object]:
+    if path.suffix.lower() == ".zip":
+        try:
+            return inspect_shapefile_archive(path).as_dict()
+        except ValueError as exc:
+            raise HTTPException(400, f"{display_name or path.name}: {exc}") from exc
+    return {
+        "kind": "table", "validation_status": "VALIDADO",
+        "source_format": path.suffix.lower().lstrip(".").upper(),
+    }
+
+
 def _review_key(row: dict | pd.Series) -> tuple[str, str, str, str]:
     def clean(value: object) -> str:
         if value is None:
@@ -383,6 +407,20 @@ def create_api(data_root: str | Path | None = None) -> FastAPI:
         validation = territory.catalog_validation()
         return {
             "ok": True, "version": APP_VERSION,
+            "capabilities": {
+                "inputs": {
+                    "tables": {"extensions": [".xlsx", ".xls", ".csv"]},
+                    "shapefile": {
+                        "extension": ".zip", "layersPerArchive": 1,
+                        "requiredComponents": [".shp", ".shx", ".dbf", ".prj"],
+                        "optionalComponents": [".cpg"],
+                        "geometryTypes": ["Point", "PointM", "PointZ"],
+                        "requiresPrj": True, "targetCrs": "EPSG:9377",
+                        "maxFileBytes": MAX_FILE_BYTES, "maxSessionBytes": MAX_SESSION_BYTES,
+                        "ordinatePolicy": "La salida usa X/Y; M/Z se preservan únicamente en la fuente original.",
+                    },
+                }
+            },
             "catalog": {
                 "territories": catalog["barrios_veredas"],
                 "districts": catalog["comunas_corregimientos_con_nombre"],
@@ -408,7 +446,13 @@ def create_api(data_root: str | Path | None = None) -> FastAPI:
         state = store.get(session_id)
         return {
             "id": state.id, "outputDir": str(state.output_dir),
-            "files": [{"id": key, "name": state.file_names.get(key, path.name), "size": path.stat().st_size} for key, path in state.files.items()],
+            "files": [{
+                "id": key, "name": state.file_names.get(key, path.name), "size": path.stat().st_size,
+                **state.file_info.get(key, {
+                    "kind": "table", "validation_status": "VALIDADO",
+                    "source_format": path.suffix.lower().lstrip(".").upper(),
+                }),
+            } for key, path in state.files.items()],
             "structures": list(state.structures.values()),
         }
 
@@ -423,11 +467,11 @@ def create_api(data_root: str | Path | None = None) -> FastAPI:
         incoming_meta = [(_safe_name(item.filename or "archivo"), item) for item in files]
         for name, _incoming in incoming_meta:
             if Path(name).suffix.lower() not in SUPPORTED:
-                raise HTTPException(400, f"{name}: usa archivos Excel o CSV.")
+                raise HTTPException(400, f"{name}: usa Excel, CSV o un paquete Shapefile ZIP.")
         existing_bytes = sum(path.stat().st_size for path in state.files.values() if path.exists())
         stage = state.upload_dir / f".staging-{uuid.uuid4().hex}"
         stage.mkdir(parents=True)
-        prepared: list[tuple[str, str, Path, int, str]] = []
+        prepared: list[tuple[str, str, Path, int, str, dict[str, object]]] = []
         batch_bytes = 0
         try:
             for name, incoming in incoming_meta:
@@ -446,18 +490,25 @@ def create_api(data_root: str | Path | None = None) -> FastAPI:
                             raise HTTPException(413, "La sesión supera la cuota máxima de 2 GB.")
                         output.write(chunk)
                 _validate_xlsx_archive(target)
-                prepared.append((file_id, name, target, size, file_sha256(target)))
+                source_info = await run_in_threadpool(_source_info, target, name)
+                prepared.append((file_id, name, target, size, file_sha256(target), source_info))
             uploaded = []
             with state.lock:
                 if state.running:
                     raise HTTPException(409, "La ejecución inició durante la carga; no se incorporó ningún archivo.")
-                for file_id, name, staged, size, sha in prepared:
+                if len(state.files) + len(prepared) > MAX_FILES_PER_SESSION:
+                    raise HTTPException(413, f"La sesión admite máximo {MAX_FILES_PER_SESSION} archivos.")
+                current_bytes = sum(path.stat().st_size for path in state.files.values() if path.exists())
+                if current_bytes + batch_bytes > MAX_SESSION_BYTES:
+                    raise HTTPException(413, "La sesión supera la cuota máxima de 2 GB.")
+                for file_id, name, staged, size, sha, source_info in prepared:
                     final_dir = state.upload_dir / file_id
                     staged.parent.replace(final_dir)
                     target = final_dir / staged.name
                     state.files[file_id] = target
                     state.file_names[file_id] = name
-                    uploaded.append({"id": file_id, "name": name, "size": size, "sha256": sha})
+                    state.file_info[file_id] = source_info
+                    uploaded.append({"id": file_id, "name": name, "size": size, "sha256": sha, **source_info})
                 state.structures.clear()
                 store.save(state)
             return {"files": uploaded, "total": len(state.files)}
@@ -473,6 +524,7 @@ def create_api(data_root: str | Path | None = None) -> FastAPI:
             raise HTTPException(404, "Archivo no encontrado.")
         shutil.rmtree(path.parent, ignore_errors=True)
         state.file_names.pop(file_id, None)
+        state.file_info.pop(file_id, None)
         state.structures.clear()
         store.save(state)
         return {"ok": True, "total": len(state.files)}
@@ -483,6 +535,13 @@ def create_api(data_root: str | Path | None = None) -> FastAPI:
         _assert_mutable(state)
         if not state.files:
             raise HTTPException(400, "Agrega al menos un archivo.")
+        invalid = [
+            state.file_names.get(file_id, path.name)
+            for file_id, path in state.files.items()
+            if state.file_info.get(file_id, {}).get("validation_status") == "ERROR"
+        ]
+        if invalid:
+            raise HTTPException(400, "Quita o reemplaza los archivos inválidos antes de analizar: " + ", ".join(invalid))
         grouped: dict[str, dict] = {}
         for file_id, path in state.files.items():
             frame = read_table(path)
@@ -513,6 +572,14 @@ def create_api(data_root: str | Path | None = None) -> FastAPI:
                     "fileIds": [], "fileCount": 0, "rowCount": 0,
                     "columns": [str(x) for x in frame.columns], "fields": fields,
                     "sourceSheet": frame.attrs.get("source_sheet"),
+                    "sourceFormat": frame.attrs.get("source_format") or path.suffix.lower().lstrip(".").upper(),
+                    "sourceLayer": frame.attrs.get("source_layer"),
+                    "sourceCrs": frame.attrs.get("source_crs"),
+                    "geometryType": frame.attrs.get("geometry_type"),
+                    "geometryXColumn": frame.attrs.get("geometry_x_column"),
+                    "geometryYColumn": frame.attrs.get("geometry_y_column"),
+                    "inputCrs": detection.recipe.input_crs,
+                    "coordinateAuthority": detection.recipe.coordinate_authority,
                     "reviewed": False, "blockers": detection.blockers,
                 }
             grouped[structure_id]["fileIds"].append(file_id)
@@ -600,11 +667,16 @@ def create_api(data_root: str | Path | None = None) -> FastAPI:
             state.running = True
         run_id = str(uuid.uuid4())
         run_dir = state.output_dir / "ejecuciones" / run_id
+        if not PIPELINE_SEMAPHORE.acquire(blocking=False):
+            with state.lock:
+                state.running = False
+            raise HTTPException(429, "Ya hay dos procesos institucionales activos. Espera a que uno termine.")
         try:
+            contains_shapefile = any(path.suffix.lower() == ".zip" for path in state.files.values())
             _, _, manifest = process_batch(
                 list(state.files.values()), run_dir, territory,
                 recipes=state.recipe_store, require_approved_recipe=state.require_approved_recipe,
-                workers=min(state.workers, max(1, len(state.files))), resume=state.resume,
+                workers=1 if contains_shapefile else min(state.workers, max(1, len(state.files))), resume=state.resume,
                 policy=load_policy(state.policy_path), rulepack=load_rulepack(state.rules_path),
                 ledger=GovernanceLedger(state.output_dir / ".survey_ginf" / "control_v7.sqlite"),
                 run_id=run_id,
@@ -614,6 +686,7 @@ def create_api(data_root: str | Path | None = None) -> FastAPI:
         finally:
             with state.lock:
                 state.running = False
+            PIPELINE_SEMAPHORE.release()
         records = json.loads(manifest.to_json(orient="records", force_ascii=False))
         processed = sum(1 for row in records if row.get("estado_lote") in {"PROCESADO", "REUTILIZADO_CACHE"})
         blocked = sum(1 for row in records if row.get("estado_lote") == "BLOQUEADO/ERROR")

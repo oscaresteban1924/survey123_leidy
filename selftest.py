@@ -96,7 +96,7 @@ def _package_form(xlsx: Path, zip_path: Path):
 
 
 def main() -> int:
-    assert APP_VERSION == "7.2.2"
+    assert APP_VERSION == "7.2.3"
 
     # Regresion de normalizacion: nunca romper palabras que comienzan por "no".
     assert normalize_text("Nombre completo") == "nombre completo"

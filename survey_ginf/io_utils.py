@@ -10,7 +10,7 @@ from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
 
 
-SUPPORTED = {".xlsx", ".xls", ".csv"}
+SUPPORTED = {".xlsx", ".xls", ".csv", ".zip"}
 _SPREADSHEET_FORMULA_PREFIX = re.compile(r"^\s*[=+\-@]")
 
 
@@ -84,11 +84,14 @@ def _excel_call(func, *args, **kwargs):
 
 
 def read_table(path: str | Path, sheet_name: str | int | None = "AUTO") -> pd.DataFrame:
-    """Lee Excel/CSV y, si hay varias hojas, selecciona la hoja de datos de forma trazable."""
+    """Lee Excel/CSV/SHP ZIP y conserva metadatos trazables de la fuente."""
     path = Path(path)
     suffix = path.suffix.lower()
     if suffix not in SUPPORTED:
         raise ValueError(f"Formato no soportado: {suffix}")
+    if suffix == ".zip":
+        from .shapefile_input import read_shapefile_table
+        return read_shapefile_table(path)
     if suffix in {".xlsx", ".xls"}:
         if sheet_name not in {None, "AUTO"}:
             df = _excel_call(pd.read_excel, path, sheet_name=sheet_name)

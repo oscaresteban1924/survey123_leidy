@@ -1,3 +1,14 @@
+# V7.2.3 — entrada Shapefile gobernada
+
+- Entrada `.zip` para una capa Shapefile puntual con `.shp/.shx/.dbf/.prj` y `.cpg` opcional.
+- CRS obligatorio leído desde `.prj`; transformación trazable a EPSG:9377 sin inferencias ni centroides silenciosos.
+- Validación anti-ZIP-bomb, traversal, symlinks, cifrado, colisiones de nombres, componentes incoherentes y geometrías no admitidas.
+- Lectura temporal por streaming con límites por componente, registro y campo; el ZIP original nunca se modifica.
+- La firma semántica incluye formato, CRS y tipo geométrico para impedir reutilizar recetas espaciales incompatibles.
+- React muestra requisitos, capa, geometría, CRS, conteos, advertencias y errores accionables.
+- Metadatos y resumen registran hashes de cada componente SHP además del hash del ZIP fuente.
+- 61 pruebas automáticas, incluido flujo web completo SHP → preservación → salida SHP.
+
 # V7.2.2 — saneamiento institucional P0
 
 - Entrega definitiva autocontenida con fuentes binarias, rutas portables y atestación fail-closed.

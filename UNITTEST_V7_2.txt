@@ -1,21 +1,74 @@
-Survey GINF V7.2.2 — REGRESIÓN AUTOMÁTICA
-Fecha UTC: 2026-08-26T16:27:52Z
+Survey GINF V7.2.3 — REGRESIÓN AUTOMÁTICA — 2026-08-26T18:04:19Z
+/Users/oscarestevancossiomadrid/Documents/Desarrollos/Codigos_Distrito/Survey_leidy/survey_ginf_v7_2/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_dbf_truncation_preserves_utf8_and_reports_each_cut (test_delivery_integrity.DeliveryIntegrityTests.test_dbf_truncation_preserves_utf8_and_reports_each_cut) ... ok
+test_delivery_is_portable_contains_sources_and_fails_closed (test_delivery_integrity.DeliveryIntegrityTests.test_delivery_is_portable_contains_sources_and_fails_closed) ... ok
+test_run_is_marked_failed_when_delivery_attestation_fails (test_delivery_integrity.DeliveryIntegrityTests.test_run_is_marked_failed_when_delivery_attestation_fails) ... ok
+test_inventory_is_presented_by_unique_structure (test_gui_mapping.GuiMappingTests.test_inventory_is_presented_by_unique_structure) ... /Users/oscarestevancossiomadrid/.local/share/uv/python/cpython-3.13.15-macos-aarch64-none/lib/python3.13/enum.py:313: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x11a551b70>
+  or not issubclass(enum_class, Flag)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+qt.qpa.fonts: Populating font family aliases took 35 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost.
+ok
+test_manual_selection_updates_recipe_and_examples (test_gui_mapping.GuiMappingTests.test_manual_selection_updates_recipe_and_examples) ... ok
+test_source_selector_never_invents_a_column (test_gui_mapping.GuiMappingTests.test_source_selector_never_invents_a_column) ... ok
+test_wizard_chains_inventory_and_detection (test_gui_mapping.GuiMappingTests.test_wizard_chains_inventory_and_detection) ... ok
+test_wizard_gates_each_step (test_gui_mapping.GuiMappingTests.test_wizard_gates_each_step) ... ok
+test_cross_origin_state_change_is_rejected (test_institutional_controls.InstitutionalControlTests.test_cross_origin_state_change_is_rejected) ... ok
+test_review_decisions_do_not_collide_across_files (test_institutional_controls.InstitutionalControlTests.test_review_decisions_do_not_collide_across_files) ... ok
+test_semantic_variants_with_same_columns_are_independently_approvable (test_institutional_controls.InstitutionalControlTests.test_semantic_variants_with_same_columns_are_independently_approvable) ... ok
+test_session_is_recovered_after_api_restart (test_institutional_controls.InstitutionalControlTests.test_session_is_recovered_after_api_restart) ... ok
+test_upload_batch_is_transactional (test_institutional_controls.InstitutionalControlTests.test_upload_batch_is_transactional) ... ok
+test_invalid_shp_keeps_multi_upload_transaction_empty (test_shapefile_input.ShapefileInputTests.test_invalid_shp_keeps_multi_upload_transaction_empty) ... ok
+test_pointz_warning_and_null_geometry_are_explicit (test_shapefile_input.ShapefileInputTests.test_pointz_warning_and_null_geometry_are_explicit) ... ok
+test_reads_projected_geometry_and_pins_prj_crs (test_shapefile_input.ShapefileInputTests.test_reads_projected_geometry_and_pins_prj_crs) ... ok
+test_reads_wgs84_point_geometry_as_authoritative_coordinates (test_shapefile_input.ShapefileInputTests.test_reads_wgs84_point_geometry_as_authoritative_coordinates) ... ok
+test_recovered_tampered_shp_is_marked_invalid_and_cannot_be_analyzed (test_shapefile_input.ShapefileInputTests.test_recovered_tampered_shp_is_marked_invalid_and_cannot_be_analyzed) ... ok
+test_rejects_crs_coordinate_incoherence_and_unallowlisted_members (test_shapefile_input.ShapefileInputTests.test_rejects_crs_coordinate_incoherence_and_unallowlisted_members) ... ok
+test_rejects_missing_prj_traversal_and_polygon (test_shapefile_input.ShapefileInputTests.test_rejects_missing_prj_traversal_and_polygon) ... ok
+test_rejects_shape_record_mismatch_unsafe_codec_and_excessive_cells (test_shapefile_input.ShapefileInputTests.test_rejects_shape_record_mismatch_unsafe_codec_and_excessive_cells) ... ok
+test_semantic_signature_changes_when_prj_changes (test_shapefile_input.ShapefileInputTests.test_semantic_signature_changes_when_prj_changes) ... ok
+test_web_flow_preserves_zip_and_exports_final_shapefile (test_shapefile_input.ShapefileInputTests.test_web_flow_preserves_zip_and_exports_final_shapefile) ... ok
+test_all_derived_xlsx_sheets_write_payloads_as_literal_text (test_spreadsheet_security.SpreadsheetInjectionTests.test_all_derived_xlsx_sheets_write_payloads_as_literal_text) ... ok
+test_derived_csv_writers_use_the_central_safe_serializer (test_spreadsheet_security.SpreadsheetInjectionTests.test_derived_csv_writers_use_the_central_safe_serializer) ... ok
+test_native_numbers_are_not_converted_to_text (test_spreadsheet_security.SpreadsheetInjectionTests.test_native_numbers_are_not_converted_to_text) ... ok
+test_safe_csv_neutralizes_formula_and_dde_prefixes_after_whitespace (test_spreadsheet_security.SpreadsheetInjectionTests.test_safe_csv_neutralizes_formula_and_dde_prefixes_after_whitespace) ... ok
+test_compatibility_gate_blocks_2026_gaps (test_v6_features.TestV6.test_compatibility_gate_blocks_2026_gaps) ... ok
+test_ledger_cache (test_v6_features.TestV6.test_ledger_cache) ... ok
+test_policy_fingerprint_changes (test_v6_features.TestV6.test_policy_fingerprint_changes) ... ok
+test_release_candidate_is_reproducible_and_verifiable (test_v6_features.TestV6.test_release_candidate_is_reproducible_and_verifiable) ... ok
+test_review_apply_never_overwrites_base (test_v6_features.TestV6.test_review_apply_never_overwrites_base) ... ok
+test_workspace_detects_catalog_tamper (test_v6_features.TestV6.test_workspace_detects_catalog_tamper) ... ok
+test_cli_breakglass_is_not_usable_by_single_flag (test_v71_audit.TestFinalAudit.test_cli_breakglass_is_not_usable_by_single_flag) ... ERROR: break-glass bloqueado. Defina SURVEY_GINF_BREAK_GLASS=I_ACCEPT_UNAPPROVED_PUBLICATION solo bajo procedimiento de emergencia.
+ok
+test_cli_parser_exposes_final_governance_commands (test_v71_audit.TestFinalAudit.test_cli_parser_exposes_final_governance_commands) ... ok
+test_direct_create_route_is_governance_blocked (test_v71_audit.TestFinalAudit.test_direct_create_route_is_governance_blocked) ... ok
+test_duplicate_verification_fails_closed_before_create (test_v71_audit.TestFinalAudit.test_duplicate_verification_fails_closed_before_create) ... ok
+test_extract_source_rejects_zip_path_traversal (test_v71_audit.TestFinalAudit.test_extract_source_rejects_zip_path_traversal) ... ok
+test_recipe_approval_records_actor_and_note (test_v71_audit.TestFinalAudit.test_recipe_approval_records_actor_and_note) ... ok
+test_release_identity_includes_media_assets (test_v71_audit.TestFinalAudit.test_release_identity_includes_media_assets) ... ok
+test_reprepare_same_release_preserves_approval_and_zip_is_stable (test_v71_audit.TestFinalAudit.test_reprepare_same_release_preserves_approval_and_zip_is_stable) ... ok
+test_unmanifested_file_invalidates_release (test_v71_audit.TestFinalAudit.test_unmanifested_file_invalidates_release) ... ok
+test_builtin_catalog_is_valid_and_expected_size (test_v72_catalog_ui.V72CatalogAndUiTests.test_builtin_catalog_is_valid_and_expected_size) ... ok
+test_catalog_args_are_optional (test_v72_catalog_ui.V72CatalogAndUiTests.test_catalog_args_are_optional) ... ok
+test_gui_has_non_blocking_guided_workflow (test_v72_catalog_ui.V72CatalogAndUiTests.test_gui_has_non_blocking_guided_workflow) ... ok
+test_gui_no_longer_requests_catalog_files (test_v72_catalog_ui.V72CatalogAndUiTests.test_gui_no_longer_requests_catalog_files) ... ok
+test_project_can_initialize_with_embedded_catalog (test_v72_catalog_ui.V72CatalogAndUiTests.test_project_can_initialize_with_embedded_catalog) ... ok
+test_attestation_detects_tamper (test_v7_features.TestV7.test_attestation_detects_tamper) ... ok
+test_custom_rulepack_escalates_error (test_v7_features.TestV7.test_custom_rulepack_escalates_error) ... ok
+test_parallel_batch_keeps_ledger_chain (test_v7_features.TestV7.test_parallel_batch_keeps_ledger_chain) ... ok
+test_pipeline_always_preserves_original_data_and_source_file (test_v7_features.TestV7.test_pipeline_always_preserves_original_data_and_source_file) ... ok
+test_portfolio_scan_is_read_only_inventory (test_v7_features.TestV7.test_portfolio_scan_is_read_only_inventory) ... ok
+test_project_snapshot_detects_change (test_v7_features.TestV7.test_project_snapshot_detects_change) ... ok
+test_publish_never_creates_before_valid_approval (test_v7_features.TestV7.test_publish_never_creates_before_valid_approval) ... ok
+test_release_candidate_requires_separate_approver (test_v7_features.TestV7.test_release_candidate_requires_separate_approver) ... ok
+test_review_packet_enforces_dual_control (test_v7_features.TestV7.test_review_packet_enforces_dual_control) ... ok
+test_rulepack_schema_error_blocks_file (test_v7_features.TestV7.test_rulepack_schema_error_blocks_file) ... ok
+test_duplicate_visible_names_never_overwrite_outputs (test_web_api.WebApiTests.test_duplicate_visible_names_never_overwrite_outputs) ... ok
+test_react_api_flow_runs_pipeline_and_preserves_source (test_web_api.WebApiTests.test_react_api_flow_runs_pipeline_and_preserves_source) ... ok
+test_settings_are_editable_and_frontend_has_no_future_modules (test_web_api.WebApiTests.test_settings_are_editable_and_frontend_has_no_future_modules) ... ok
+test_shapefile_keeps_rows_with_missing_coordinates_as_null_geometry (test_web_api.WebApiTests.test_shapefile_keeps_rows_with_missing_coordinates_as_null_geometry) ... ok
 
-Comando:
-  python -m unittest discover -s tests -v
+----------------------------------------------------------------------
+Ran 61 tests in 2.883s
 
-Resultado:
-  Ran 51 tests
-  OK
-
-Cobertura funcional añadida:
-  - entrega portable con fuentes originales y atestación fail-closed;
-  - truncamiento DBF UTF-8 seguro;
-  - fórmula-inyección neutralizada en XLSX/CSV;
-  - variantes semánticas aprobables;
-  - revisión multiarchivo sin colisiones;
-  - carga transaccional, recuperación de sesión y defensa de origen;
-  - estado React veraz y Release Candidate por releaseId;
-  - run_id y bitácora únicos para API, manifiesto y gobierno.
-
-Estado: PASS
+OK

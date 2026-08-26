@@ -1,6 +1,6 @@
-# Survey GINF V7.2.2 — entrega institucional íntegra y recuperable
+# Survey GINF V7.2.3 — entrada y salida Shapefile gobernadas
 
-> **Estado:** V7.2.2 conserva el motor Python auditado, corrige los P0 de integridad detectados y sirve una interfaz React local recuperable. El catálogo territorial de Medellín queda **embebido y versionado dentro del paquete**.
+> **Estado:** V7.2.3 admite tablas y capas Shapefile puntuales como fuentes, preserva el archivo recibido byte a byte y produce una entrega SHP normalizada, portable y atestada. El catálogo territorial de Medellín queda **embebido y versionado dentro del paquete**.
 
 
 Plataforma Python para **inventariar, normalizar, gobernar, revisar y migrar encuestas Survey123** al modelo mínimo del capítulo 10.4 de `DE-GINF-018 – Estándares básicos para el manejo de información geográfica de la Alcaldía de Medellín, V4`.
@@ -12,11 +12,17 @@ V7.2 está diseñada para un escenario institucional: decenas de encuestas hist�
 La automatización propone y ejecuta transformaciones demostrables; **no autoaprueba decisiones**. Una salida puede contener datos recuperados, derivados, brechas históricas y excepciones. V7 mantiene esas categorías separadas y agrega control de cambio maker-checker para revisión y publicación.
 
 
-## Interfaz React V7.2.2
+## Interfaz React V7.2.3
 
 La aplicación abre una interfaz React en `127.0.0.1`; no publica archivos ni datos en internet. La navegación completa incluye **unificación**, **copia gobernada de Survey123**, **revisiones maker-checker** y **ajustes/evidencia**. El match automático siempre puede corregirse manualmente y combinar varias columnas para barrio/vereda. Survey123 implementa conexión, portafolio, preflight, Release Candidate, verificación, aprobación y publicación de una copia nueva.
 
 Cada sesión guarda cada corrida en un directorio aislado `resultados_web/<sesión>/resultados/ejecuciones/<run_id>`. La preservación es obligatoria: columnas `orig__*`, hoja `datos_originales` y copia binaria SHA-256 en `fuentes_originales/`. Las fuentes con nombres visibles repetidos reciben una identidad física única para impedir colisiones y sobrescrituras.
+
+### Entrada Shapefile
+
+La interfaz y el motor aceptan paquetes `.zip` con **una sola capa puntual** (`Point`, `PointM` o `PointZ`). El paquete debe contener `.shp`, `.shx`, `.dbf` y `.prj` con el mismo nombre base; `.cpg` es opcional. El CRS se demuestra desde el `.prj` y se transforma explícitamente a EPSG:9377. No se calculan centroides ni se infiere un CRS ausente.
+
+Antes de incorporar un ZIP se validan traversal, enlaces simbólicos, cifrado, miembros duplicados, métodos y relación de compresión, tamaños expandidos, coherencia SHP/SHX/DBF, codificación, geometría, campos, registros eliminados y CRS. El lector materializa únicamente los componentes autorizados en un temporal seguro; nunca ejecuta `extractall` ni carga el ZIP completo en memoria.
 
 ### Salida definitiva
 

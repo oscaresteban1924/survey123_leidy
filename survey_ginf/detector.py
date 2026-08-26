@@ -83,7 +83,16 @@ def semantic_signature(df: pd.DataFrame) -> str:
         elif _looks_projected(s):
             role = "projected"
         payload.append({"name": normalize_header(col), "dtype": _coarse_dtype(s, str(col)), "role": role})
-    raw = json.dumps(sorted(payload, key=lambda x: str(x["name"])), ensure_ascii=False, sort_keys=True)
+    source_semantics = {
+        "source_format": df.attrs.get("source_format"),
+        "source_crs": df.attrs.get("source_crs"),
+        "geometry_type": df.attrs.get("geometry_type"),
+        "geometry_is_wgs84": df.attrs.get("geometry_is_wgs84"),
+    }
+    raw = json.dumps(
+        {"columns": sorted(payload, key=lambda x: str(x["name"])), "source": source_semantics},
+        ensure_ascii=False, sort_keys=True,
+    )
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:20]
 
 
@@ -205,10 +214,24 @@ def _coordinate_detection(df: pd.DataFrame, h: dict[str, str], recipe: MappingRe
     warnings: list[str] = []
 
     # Nombres explicitos. A diferencia de v3, se conservan AMBOS pares si existen.
-    recipe.lon_source = _pick(h, ["longitud", "longitude", "lon", "long", "x_wgs84"])
-    recipe.lat_source = _pick(h, ["latitud", "latitude", "lat", "y_wgs84"])
-    recipe.x_source = _pick(h, ["coord_x", "coordenada x", "x magna", "x_origen_nacional", "este", "easting"])
-    recipe.y_source = _pick(h, ["coord_y", "coordenada y", "y magna", "y_origen_nacional", "norte", "northing"])
+    geometry_x = df.attrs.get("geometry_x_column")
+    geometry_y = df.attrs.get("geometry_y_column")
+    geometry_is_wgs84 = bool(df.attrs.get("geometry_is_wgs84"))
+    if geometry_x in df.columns and geometry_y in df.columns:
+        if geometry_is_wgs84:
+            recipe.lon_source, recipe.lat_source = str(geometry_x), str(geometry_y)
+            conf["longitud"] = conf["latitud"] = 100
+            notes["longitud"] = notes["latitud"] = "Obtenida de la geometría de la capa Shapefile (CRS origen WGS84)."
+        else:
+            recipe.x_source, recipe.y_source = str(geometry_x), str(geometry_y)
+            recipe.input_crs = str(df.attrs.get("source_crs") or "AUTO")
+            conf["coord_x"] = conf["coord_y"] = 100
+            notes["coord_x"] = notes["coord_y"] = f"Obtenida de la geometría de la capa Shapefile ({recipe.input_crs})."
+
+    recipe.lon_source = recipe.lon_source or _pick(h, ["longitud", "longitude", "lon", "long", "x_wgs84", "__shp_longitud"])
+    recipe.lat_source = recipe.lat_source or _pick(h, ["latitud", "latitude", "lat", "y_wgs84", "__shp_latitud"])
+    recipe.x_source = recipe.x_source or _pick(h, ["coord_x", "coordenada x", "x magna", "x_origen_nacional", "este", "easting", "__shp_x"])
+    recipe.y_source = recipe.y_source or _pick(h, ["coord_y", "coordenada y", "y magna", "y_origen_nacional", "norte", "northing", "__shp_y"])
 
     raw_x = _pick(h, ["x"])
     raw_y = _pick(h, ["y"])
@@ -236,7 +259,17 @@ def _coordinate_detection(df: pd.DataFrame, h: dict[str, str], recipe: MappingRe
             df[recipe.lon_source] if has_wgs else None,
             df[recipe.lat_source] if has_wgs else None,
         )
-        if has_wgs:
+        explicit_geometry_crs = bool(
+            df.attrs.get("source_format") == "SHP_ZIP"
+            and recipe.input_crs
+            and recipe.input_crs.upper() not in {"AUTO", "UNRESOLVED"}
+        )
+        if explicit_geometry_crs:
+            conf["coord_x"] = conf["coord_y"] = 100
+            notes["coord_x"] = notes["coord_y"] = (
+                f"Coordenadas leídas de la geometría Shapefile; CRS demostrado por .prj: {recipe.input_crs}."
+            )
+        elif has_wgs:
             # WGS es suficiente para generar el estandar; X/Y queda como evidencia independiente.
             conf["coord_x"] = conf["coord_y"] = 100
             notes["coord_x"] = notes["coord_y"] = "Existe X/Y fuente adicional: se conservara como evidencia y se comparara con WGS84 cuando el CRS sea conocido."

@@ -226,7 +226,7 @@ class DropZone(QFrame):
         lay.addWidget(self.icon, 0, Qt.AlignCenter); lay.addWidget(self.title); lay.addWidget(self.sub)
     def dragEnterEvent(self, event):
         if event.mimeData().hasUrls() and any(
-            Path(u.toLocalFile()).suffix.lower() in {".xlsx", ".xls", ".csv"}
+            Path(u.toLocalFile()).suffix.lower() in {".xlsx", ".xls", ".csv", ".zip"}
             for u in event.mimeData().urls() if u.isLocalFile()
         ):
             event.acceptProposedAction()
@@ -814,7 +814,7 @@ class MainWindow(QMainWindow):
         invalid = 0
         for f in files:
             p = Path(f)
-            if p.suffix.lower() in {".xlsx", ".xls", ".csv"} and p.exists():
+            if p.suffix.lower() in {".xlsx", ".xls", ".csv", ".zip"} and p.exists():
                 valid.append(str(p.resolve()))
             else:
                 invalid += 1
@@ -873,7 +873,7 @@ class MainWindow(QMainWindow):
         self._sync_file_list(); self._update_ready_state(); self._set_status("Lote limpiado","neutral")
 
     def _select_files(self):
-        files, _ = QFileDialog.getOpenFileNames(self, "Seleccionar encuestas", filter="Tablas (*.xlsx *.xls *.csv)")
+        files, _ = QFileDialog.getOpenFileNames(self, "Seleccionar encuestas", filter="Tablas y Shapefile ZIP (*.xlsx *.xls *.csv *.zip)")
         if files:
             self._accept_files(files)
 

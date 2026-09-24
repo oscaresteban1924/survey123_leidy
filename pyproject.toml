@@ -4,11 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "survey-ginf"
-version = "7.2.3"
+version = "7.10.0"
 description = "Control institucional, normalización y gobernanza de encuestas Survey123 según DE-GINF-018."
 readme = "README.md"
 requires-python = ">=3.13,<3.15"
 dependencies = [
+  "regex>=2026.9.10,<2027",
   "pandas>=2.2,<4",
   "numpy>=2.0,<3",
   "openpyxl>=3.1,<4",

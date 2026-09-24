@@ -94,7 +94,7 @@ def read_table(path: str | Path, sheet_name: str | int | None = "AUTO") -> pd.Da
         return read_shapefile_table(path)
     if suffix in {".xlsx", ".xls"}:
         if sheet_name not in {None, "AUTO"}:
-            df = _excel_call(pd.read_excel, path, sheet_name=sheet_name)
+            df = _excel_call(pd.read_excel, path, sheet_name=sheet_name, dtype=object, keep_default_na=False, na_values=[""])
             df.attrs["source_sheet"] = sheet_name
             return df
         xls = _excel_call(pd.ExcelFile, path)
@@ -115,19 +115,19 @@ def read_table(path: str | Path, sheet_name: str | int | None = "AUTO") -> pd.Da
             if score > best_score:
                 best_score = score
                 best_name = name
-        df = _excel_call(pd.read_excel, path, sheet_name=best_name)
+        df = _excel_call(pd.read_excel, path, sheet_name=best_name, dtype=object, keep_default_na=False, na_values=[""])
         df.attrs["source_sheet"] = best_name
         return df
 
     for encoding in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
         try:
-            df = pd.read_csv(path, encoding=encoding, skip_blank_lines=True)
+            df = pd.read_csv(path, encoding=encoding, skip_blank_lines=True, dtype=object, keep_default_na=False, na_values=[""])
             df.attrs["source_sheet"] = "CSV"
             df.attrs["source_encoding"] = encoding
             return df
         except UnicodeDecodeError:
             continue
-    df = pd.read_csv(path, encoding="latin-1", skip_blank_lines=True)
+    df = pd.read_csv(path, encoding="latin-1", skip_blank_lines=True, dtype=object, keep_default_na=False, na_values=[""])
     df.attrs["source_sheet"] = "CSV"
     df.attrs["source_encoding"] = "latin-1"
     return df

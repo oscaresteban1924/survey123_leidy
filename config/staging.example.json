@@ -1,0 +1,8 @@
+{
+  "environment": "staging",
+  "portal": "https://SU_ORGANIZACION.maps.arcgis.com",
+  "profile": "PERFIL_LOCAL_DE_PRUEBAS",
+  "expected_owner": "USUARIO_DE_PRUEBAS",
+  "source_item_id": "ID_DEL_FORMULARIO_DE_PRUEBAS",
+  "prepared_by": "RESPONSABLE_DE_PREPARACION"
+}

@@ -1,0 +1,21 @@
+import { test, expect } from '@playwright/test'
+
+test('adaptar XLSForm complejo conserva reglas y muestra comparación antes de descargar', async ({page, request}, info) => {
+  await page.goto('/')
+  await page.getByRole('button', {name:'Comenzar con Survey123'}).click()
+  await page.getByText('Adaptar un archivo XLSForm de este equipo, sin conectar ArcGIS', {exact:true}).click()
+  await page.getByLabel('Seleccione el XLSForm original o proyecto ZIP').setInputFiles('e2e/fixtures/complex-survey.xlsx')
+  await expect(page.getByText('1 repeticiones', {exact:true})).toBeVisible()
+  await page.getByLabel('Texto de la pregunta: Edad', {exact:true}).fill('Edad en años cumplidos')
+  await page.getByRole('button', {name:'Revisar 1 cambios'}).click()
+  await expect(page.getByText('Antes: Edad', {exact:true})).toBeVisible()
+  await expect(page.getByText('Después: Edad en años cumplidos', {exact:true})).toBeVisible()
+  await page.getByLabel('Persona que prepara esta versión').fill('Ana')
+  await page.getByRole('button', {name:'Crear copia con estos cambios'}).click()
+  const download = page.getByRole('link', {name:'Descargar copia y registro de cambios'})
+  await expect(download).toBeVisible()
+  expect((await request.get(await download.getAttribute('href'))).status()).toBe(200)
+  await page.setViewportSize({width:390,height:844})
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+  await page.screenshot({path:info.outputPath('adaptacion-mobile.png'),fullPage:true})
+})

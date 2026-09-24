@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import time
 import hashlib
 import json
 import uuid
@@ -61,6 +62,8 @@ def _format_date(value: object) -> str:
 
 
 def _format_time(value: object) -> str:
+    if isinstance(value, time):
+        return value.strftime("%H:%M:%S")
     ts = _to_datetime(value)
     if ts is not None:
         return ts.strftime("%H:%M:%S")

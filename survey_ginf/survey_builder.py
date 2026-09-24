@@ -1,0 +1,263 @@
+"""Guided, prospective survey design. Exports are pilots, never certifications."""
+from __future__ import annotations
+
+import hashlib
+from decimal import Decimal
+import html
+import json
+import re
+import uuid
+import zipfile
+from pathlib import Path
+from typing import Literal
+
+from openpyxl import Workbook, load_workbook
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from .territory import TerritoryResolver
+from .requirement_trace import annotate
+from .xlsform import patch_xlsform
+
+STANDARD_URL = 'https://www.medellin.gov.co/es/wp-content/uploads/2022/08/Estandares-Basicos-de-Informacion-Geografica-v4.pdf'
+
+
+class Question(BaseModel):
+    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+    id: str = Field(pattern=r'^q_[a-z0-9_]{1,28}$')
+    label: str = Field(default='', max_length=250)
+    kind: Literal['text', 'integer', 'decimal', 'select_one', 'select_multiple', 'date', 'image'] = 'text'
+    hint: str = Field(default='', max_length=500)
+    required: bool = True
+    choices: list[str] = Field(default_factory=list, max_length=100)
+    minimum: float | None = Field(default=None, allow_inf_nan=False)
+    maximum: float | None = Field(default=None, allow_inf_nan=False)
+    show_if: str = ''
+    show_value: int | None = Field(default=None, ge=1, le=100)
+
+
+class SurveyDesign(BaseModel):
+    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+    title: str = Field(default='', max_length=120)
+    purpose: str = Field(default='', max_length=1500)
+    author: str = Field(default='', max_length=120)
+    capture_target: Literal['MOBILE', 'WEB', 'HYBRID'] = 'MOBILE'
+    audience: Literal['organization', 'public'] = 'organization'
+    accuracy: float | None = Field(default=None, gt=0, le=1000, allow_inf_nan=False)
+    accuracy_reason: str = Field(default='', max_length=1000)
+    manzana: bool = False
+    manzana_reason: str = Field(default='', max_length=500)
+    questions: list[Question] = Field(default_factory=list, max_length=100)
+
+    @model_validator(mode='after')
+    def safe_text(self):
+        if re.search(r'\\u00(?:0[0-8bcef]|1[0-9a-f])', self.model_dump_json(), re.I):
+            raise ValueError('El diseño contiene caracteres de control no admitidos. Vuelva a escribir el texto afectado.')
+        return self
+
+
+def question_relevance(question, questions):
+    by_id = {q.id: q for q in questions}
+    terms, seen = [], set()
+    while question.show_if:
+        if question.id in seen or question.show_if not in by_id:
+            raise ValueError('La condición contiene un ciclo o una pregunta inexistente.')
+        seen.add(question.id)
+        terms.append(f"${{{question.show_if}}} = 'o{question.show_value}'")
+        question = by_id[question.show_if]
+    return ' and '.join(terms)
+
+
+def assess(design: SurveyDesign, territory: TerritoryResolver | None = None) -> dict:
+    territory = territory or TerritoryResolver()
+    checks = []
+
+    def check(code, title, passed, action, step):
+        checks.append(dict(code=code, title=title, status='PASS' if passed else 'BLOCK', action=action, step=step))
+
+    check('PROJECT', 'Objetivo y responsable identificados', bool(design.title and design.purpose and design.author),
+          'Complete el nombre, el objetivo y la persona responsable.', 0)
+    check('ACCURACY', 'Precisión definida para este proyecto', bool(design.accuracy and design.accuracy_reason),
+          'Indique la precisión máxima y explique por qué es adecuada. No existe un valor universal para todos los proyectos.', 1)
+    check('PRIVATE', 'Cálculo X/Y compatible con el acceso', design.audience == 'organization',
+          'Este generador calcula X/Y con JavaScript, no disponible en encuestas públicas. Seleccione acceso organizacional; el diseño público se puede guardar, pero no exportar con este perfil.', 1)
+    check('MANZANA', 'Aplicabilidad de manzana documentada', bool(design.manzana or design.manzana_reason),
+          'Incluya manzana catastral o explique por qué no aplica al proyecto.', 1)
+    validation = territory.catalog_validation()
+    check('CATALOG', 'Catálogo territorial íntegro y relacionado', bool(validation['ok']) and all(any(b['comuna_code'] == c['code'] for b in territory.barrios) for c in territory.comunas),
+          'El catálogo debe contener relaciones completas entre barrios y comunas. Solicite revisión técnica si aparece este bloqueo.', 1)
+    ids = [q.id for q in design.questions]
+    check('QUESTIONS', 'Preguntas del proyecto', bool(ids) and len(ids) == len(set(ids)),
+          'Agregue al menos una pregunta; los identificadores no pueden repetirse.', 2)
+    preceding = {}
+    for index, q in enumerate(design.questions):
+        issues = []
+        if not q.label:
+            issues.append('escriba el texto de la pregunta')
+        if q.kind.startswith('select_') and (len(q.choices) < 2 or any(not c.strip() or len(c) > 200 for c in q.choices) or len({c.strip().casefold() for c in q.choices}) != len(q.choices)):
+            issues.append('incluya entre 2 y 100 opciones distintas y no vacías, de hasta 200 caracteres')
+        if q.kind in {'integer', 'decimal'}:
+            if q.minimum is not None and q.maximum is not None and q.minimum > q.maximum:
+                issues.append('el mínimo no puede superar el máximo')
+            if q.kind == 'integer' and any(v is not None and v != int(v) for v in (q.minimum, q.maximum)):
+                issues.append('los límites de un número entero deben ser enteros')
+        elif q.minimum is not None or q.maximum is not None:
+            issues.append('los límites solo aplican a números')
+        if q.show_if:
+            parent = preceding.get(q.show_if)
+            if not parent or parent.kind != 'select_one' or not q.show_value or q.show_value > len(parent.choices):
+                issues.append('seleccione una opción válida de una pregunta anterior de respuesta única')
+        elif q.show_value is not None:
+            issues.append('seleccione la pregunta de la condición')
+        check(q.id, f'Pregunta {index + 1}: {q.label or "Sin título"}', not issues, '; '.join(issues), 2)
+        preceding[q.id] = q
+    for code, title, action in [
+        ('PILOT', 'Prueba real en Survey123', 'Importe el paquete en Survey123 Connect y pruebe cada destino elegido: permisos de ubicación, GPS, X/Y, tiempos, dispositivo, saltos y envío. Conserve respuestas de prueba y resultados.'),
+        ('SUPERVISOR', 'Autorización del responsable', 'El supervisor o interventor debe evaluar la precisión y autorizar el uso del dispositivo para el proyecto.'),
+        ('DELIVERY', 'Entrega institucional completa', 'Confirme los requisitos aplicables de metadatos, diccionario, calidad y entrega. Este paquete no certifica la totalidad del documento distrital.'),
+    ]:
+        checks.append(dict(code=code, title=title, status='PENDING', action=action, step=3))
+    if validation['barrios_sin_comuna_asociada']:
+        checks.append(dict(code='CATALOG_EXCLUSIONS', title='Entradas territoriales sin relación excluidas', status='PENDING', action=f"Se excluyen {validation['barrios_sin_comuna_asociada']} entradas sin comuna asociada. Confirme que el catálogo cubre su zona; no se inventan relaciones.", step=1))
+    return dict(can_export=all(c['status'] != 'BLOCK' for c in checks), production_ready=False,
+                status='PENDIENTE_VALIDACION_REAL', checks=annotate(checks, design), standard='DE-GINF-018 V4 · apartado 10.4',
+                source=STANDARD_URL, catalog=validation)
+
+
+def _number_literal(value):
+    text = format(Decimal(str(value)), 'f')
+    return text.rstrip('0').rstrip('.') if '.' in text else text
+
+
+def _write_json(path: Path, data):
+    temporary = path.with_name(path.name + '.' + uuid.uuid4().hex + '.tmp')
+    try:
+        temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def build_pilot(design: SurveyDesign, root: Path) -> dict:
+    territory = TerritoryResolver()
+    assessment = assess(design, territory)
+    if not assessment['can_export']:
+        raise ValueError('Resuelva los requisitos bloqueantes antes de preparar el piloto.')
+    bundle_id = uuid.uuid4().hex
+    directory = root / bundle_id
+    directory.mkdir(parents=True)
+    workbook = Workbook()
+    survey = workbook.active
+    survey.title = 'survey'
+    headers = ['type', 'name', 'label', 'hint', 'required', 'relevant', 'constraint', 'constraint_message', 'default', 'readonly']
+    survey.append(headers)
+
+    def add(**values):
+        survey.append([values.get(h, '') for h in headers])
+
+    add(type='geopoint', name='ubicacion_gps', label='Espere a que el GPS encuentre su ubicación',
+        hint='La posición se toma del dispositivo. Si la precisión no alcanza el límite, espere o busque un lugar con mejor señal.',
+        required='yes', default='position', readonly='yes')
+    add(type='select_one comunas', name='comuna', label='¿En qué comuna o corregimiento estás?', required='yes')
+    choices = workbook.create_sheet('choices')
+    choices.append(['list_name', 'name', 'label'])
+    for comuna in territory.comunas:
+        code = comuna['code']
+        choices.append(['comunas', code, comuna['name']])
+        add(type=f'select_one barrios_{code}', name=f'barrio_{code}', label=f'Barrio o vereda · comuna {code}',
+            required='yes', relevant=f"${{comuna}} = '{code}'")
+        for barrio in territory.barrios:
+            if barrio['comuna_code'] == code:
+                choices.append([f'barrios_{code}', barrio['code'], barrio['name']])
+    settings = workbook.create_sheet('settings')
+    settings.append(['form_title', 'form_id', 'version'])
+    settings.append([design.title, f'encuesta_{bundle_id[:12]}', '1'])
+    # User labels are literal Excel strings, including labels beginning with '='.
+    for sheet in workbook:
+        for row in sheet:
+            for cell in row:
+                if isinstance(cell.value, str):
+                    cell.data_type = 's'
+    source = directory / 'base.xlsx'
+    workbook.save(source)
+    workbook.close()
+    report = patch_xlsform(source, directory / 'encuesta.xlsx', territory, directory / 'media', directory / 'scripts',
+                           manzana_aplica=design.manzana, use_js_projection=True,
+                           gps_accuracy_threshold=design.accuracy, gps_accuracy_block=True, capture_target=design.capture_target)
+    source.unlink()
+    if report.blockers:
+        raise ValueError('La revisión técnica bloqueó el piloto: ' + ', '.join(report.blockers))
+    # Use official codes directly. A change of comuna cannot preserve a hidden old barrio.
+    workbook = load_workbook(directory / 'encuesta.xlsx')
+    sheet = workbook['survey']
+    columns = {cell.value: cell.column for cell in sheet[1]}
+    choices = workbook['choices']
+
+    def add(**values):
+        sheet.append([values.get(cell.value, '') for cell in sheet[1]])
+
+    for q in design.questions:
+        kind = q.kind
+        if kind.startswith('select_'):
+            kind += f' opciones_{q.id}'
+            for n, label in enumerate(q.choices, 1):
+                choices.append([f'opciones_{q.id}', f'o{n}', label.strip()])
+        bounds = []
+        if q.minimum is not None:
+            bounds.append(f". >= {_number_literal(q.minimum)}")
+        if q.maximum is not None:
+            bounds.append(f". <= {_number_literal(q.maximum)}")
+        add(type=kind, name=q.id, label=q.label, hint=q.hint, required='yes' if q.required else '',
+            relevant=question_relevance(q, design.questions),
+            constraint=' and '.join(bounds), constraint_message='Revise el valor: está fuera del rango permitido.' if bounds else '')
+    barrio_formula = "''"
+    for comuna in reversed(territory.comunas):
+        code = comuna['code']
+        barrio_formula = f"if(${{comuna}}='{code}',${{barrio_{code}}},{barrio_formula})"
+    dictionary = []
+    for row in range(2, sheet.max_row + 1):
+        name = sheet.cell(row, columns['name']).value
+        if name in {'cod_com', 'cod_bar'}:
+            sheet.cell(row, columns['calculation'], '${comuna}' if name == 'cod_com' else barrio_formula)
+        dictionary.append({key: sheet.cell(row, columns[key]).value for key in ['name', 'type', 'label', 'required', 'calculation']})
+    for tab in workbook:
+        for row in tab:
+            for cell in row:
+                if isinstance(cell.value, str):
+                    cell.data_type = 's'
+    workbook.save(directory / 'encuesta.xlsx')
+    workbook.close()
+    from .prospective import prospective_blockers
+    from .compatibility import scan_xlsform
+    issues = prospective_blockers(directory / 'encuesta.xlsx', report, accuracy=design.accuracy, accuracy_block=True)
+    issues.extend(x.message for x in scan_xlsform(directory / 'encuesta.xlsx', target=design.capture_target, public=False).blockers)
+    if issues:
+        raise ValueError('El formulario generado no superó los controles: ' + '; '.join(issues))
+    assessment['checks'].extend(dict(code=code, title=title, status='PASS', action=action, step=3) for code, title, action in [
+        ('GENERATED_GPS', 'GPS obligatorio, precisión y edición protegida', 'Comprobado en encuesta.xlsx; falta la prueba en dispositivo.'),
+        ('GENERATED_TERRITORY', 'Comuna y barrio obligatorios, con códigos relacionados', 'Códigos tomados del catálogo; el cálculo de barrio depende de la comuna actual.'),
+        ('GENERATED_AUTO', 'Identificador, coordenadas, fecha, horas y dispositivo automáticos', 'Campos y fórmulas comprobados en encuesta.xlsx; no valida autenticidad del dispositivo.'),
+    ])
+    annotate(assessment['checks'], design)
+    assessment['warnings'] = report.warnings
+    assessment['bundle_id'] = bundle_id
+    assessment['design_sha256'] = hashlib.sha256(design.model_dump_json().encode()).hexdigest()
+    _write_json(directory / 'diseno.json', design.model_dump())
+    _write_json(directory / 'requisitos.json', assessment)
+    _write_json(directory / 'diccionario.json', dictionary)
+    labels = {'PASS': 'Comprobado en el diseño', 'BLOCK': 'Bloqueado', 'PENDING': 'Revisión externa pendiente'}
+    table = ''.join(f'<tr><td>{html.escape(c["title"])}</td><td>{labels[c["status"]]}</td><td>{html.escape(c["action"])}</td></tr>' for c in assessment['checks'])
+    document = f'''<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Revisión del piloto</title><style>body{{font:16px system-ui;max-width:1100px;margin:40px auto;padding:20px;color:#173044}}table{{border-collapse:collapse;width:100%}}td,th{{padding:14px;border:1px solid #ccc;text-align:left}}h1{{line-height:1.2}}@media print{{body{{margin:0}}}}</style><h1>{html.escape(design.title)}</h1><p>Formulario para validación. Pendiente de prueba real y autorización. No es una certificación distrital.</p><p>Responsable del diseño: {html.escape(design.author)}.</p><p>Objetivo: {html.escape(design.purpose)}</p><table><thead><tr><th>Requisito</th><th>Estado</th><th>Evidencia o siguiente acción</th></tr></thead><tbody>{table}</tbody></table><p>Catálogo: {territory.catalog_fingerprint}. Paquete: {bundle_id}.</p><p><a href="{STANDARD_URL}">DE-GINF-018 V4</a></p></html>'''
+    (directory / 'requisitos.html').write_text(document, encoding='utf-8')
+    (directory / 'PRUEBA_CAMPO.md').write_text('''# Registro de la prueba real\n\nComplete este registro para cada destino y dispositivo elegido. Adjunte las respuestas exportadas. No marca automáticamente conformidad ni sustituye la aprobación del responsable.\n\n- Persona que prueba:\n- Fecha, versión de Survey123 y dispositivo:\n- ID y enlace del piloto restringido:\n- Registros de prueba y archivos de evidencia:\n\n| Caso | Resultado esperado | Resultado observado y evidencia |\n|---|---|---|\n| Sin permiso de ubicación | No se puede enviar una posición vacía | |\n| GPS fuera de precisión | No se permite enviar hasta alcanzar el límite | |\n| Cambio de comuna | Solo se solicita su barrio y cod_bar coincide | |\n| Coordenadas X/Y | Se calculan y coinciden con una referencia EPSG:9377 | |\n| Fecha, horas y dispositivo | Se registran automáticamente y coinciden con la prueba | |\n| Preguntas obligatorias | Las visibles no permiten omitir respuesta | |\n| Condiciones y rangos | Saltos correctos y rechazo de valores fuera del rango | |\n| Guardar, reabrir y enviar | La identidad se conserva ni se pierden respuestas | |\n\n## Revisión del supervisor o interventor\n\n- Nombre y rol:\n- Decisión y justificación de precisión y uso del dispositivo:\n- Restricciones y pendientes:\n- Referencia al acta o autorización institucional:\n''', encoding='utf-8')
+    instructions = f'''# {design.title}\n\nFORMULARIO PARA VALIDACIÓN — PENDIENTE DE PRUEBA REAL. No es una certificación distrital.\n\n1. Descomprima este paquete en una carpeta.\n2. En Survey123 Connect, cree una encuesta desde el archivo encuesta.xlsx.\n3. Abra la carpeta de esa encuesta y copie allí las carpetas media y scripts de este paquete.\n4. Inicie sesión con una cuenta organizacional. Revise la vista previa y publique únicamente un piloto de acceso restringido.\n5. Pruebe todos los destinos elegidos ({design.capture_target}). Compruebe GPS y precisión, X/Y, fecha, hora, dispositivo, cambios de comuna, preguntas condicionales y envío.\n6. Conserve las respuestas de prueba y compárelas con el diccionario y requisitos.json.\n7. Solicite la evaluación y autorización del supervisor o interventor antes de usarla en producción.\n\nEl límite de precisión ({design.accuracy} m) fue definido para este proyecto, no es un umbral universal del Distrito.\nLos datos territoriales proceden del catálogo integrado {territory.catalog_fingerprint}; confirme su vigencia para su proyecto.\nLa vista previa de esta aplicación es orientativa: no ejecuta el motor de Survey123.\nLos controles del formulario no prueban por sí solos la autenticidad del GPS ni impiden cambios al reloj del sistema.\n\nReferencia: {STANDARD_URL}\nCompatibilidad: https://doc.arcgis.com/en/survey123/create/main/pulldatajavascript.htm\n'''
+    (directory / 'LEEME.md').write_text(instructions, encoding='utf-8')
+    manifest = {p.relative_to(directory).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in directory.rglob('*') if p.is_file()}
+    _write_json(directory / 'manifest.json', manifest)
+    archive = directory / 'piloto.zip'
+    with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as output:
+        for p in directory.rglob('*'):
+            if p.is_file() and p != archive:
+                output.write(p, p.relative_to(directory))
+    result = dict(id=bundle_id, assessment=assessment, sha256=hashlib.sha256(archive.read_bytes()).hexdigest())
+    _write_json(directory / 'receipt.json', result)
+    return result

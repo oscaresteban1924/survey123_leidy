@@ -1,3 +1,125 @@
+## 7.10.0 — Correcciones de seguridad y separación de responsabilidades
+
+- API local protegida por clave aleatoria por arranque; interfaz y descargas autenticadas.
+- Identidad y ubicación de registros verificadas; rechazo de rutas externas y enlaces.
+- Restauración preparada antes de publicación, con reversión ante errores de escritura y rechazo de conflictos archivo/carpeta.
+- Evaluación regex con plazo y límites explícitos; admisión acotada de solicitudes, sesiones, registros y almacenamiento.
+- Módulos independientes para almacenamiento de eventos, respaldos y controles de acceso.
+- HTTPS para portales ArcGIS y límites de expansión de sus paquetes ZIP.
+- Pruebas de regresión para los hallazgos reproducidos; pip actualizado en el entorno local.
+
+## 7.9.0 — Trabajo guiado por encuesta
+
+- Ficha con secciones de resumen, respuestas, pruebas, revisión e historial; siguiente paso según pendientes y agrupación de versiones del mismo proyecto.
+- Adaptación por objetivo con selección persistente: preguntas, opciones, condiciones o información del proyecto; continuidad desde el inicio.
+- Acceso desde un hallazgo a la celda y página correctas, conservando la edición y la comprobación de copias.
+- Casos de prueba derivados del formulario y resultados declarados ligados a su versión.
+- Requisitos de proyecto con fuente, versión, apartado, aplicabilidad, responsable y referencia de evidencia. Las modificaciones invalidan revisiones anteriores.
+- Protocolo de usabilidad preparado para participantes reales; sin atribuir resultados de pruebas humanas a la automatización.
+
+## 7.8.0 — Continuidad, correcciones y respaldo verificable
+
+- Adaptaciones con autoguardado, revisión por número de versión, recuperación de copias dañadas y continuidad tras cerrar la aplicación.
+- Repeticiones anidadas: columnas de relación explícitas, identificadores vacíos o duplicados, registros huérfanos y cantidades esperadas por principal.
+- Corrección de celdas desde la ficha, copia XLSX con textos literales, responsable y motivo; comprobación automática del resultado y conservación del original.
+- Comparación con la versión de origen: preguntas, reglas, opciones, configuración y archivos de apoyo, con pruebas recomendadas.
+- Respaldo de encuestas de la sesión con manifiesto SHA-256 y recuperación en otra sesión; verificación de rutas, archivos faltantes, duplicados y tamaños.
+- La aceptación exige comprobaciones vigentes de respuestas y repeticiones. Los cambios invalidan la aceptación anterior.
+
+## 7.7.0 — Proyecto completo y revisión por versión
+
+- Importación XLSForm/ZIP con carpetas de apoyo, inventario de dependencias y conservación del original.
+- Controles para condiciones, obligatoriedad y cantidad de repeticiones en bloques existentes.
+- Comprobación de respuestas CSV/XLSX contra el formulario exacto, con hallazgos por fila y límites de cobertura explícitos.
+- Ficha de versión con archivos, cambios, comprobaciones, evidencias y decisiones; continuidad desde una copia anterior.
+- Revisión declarada con responsable, función, justificación y referencia institucional. No se transfiere a una versión nueva ni a respuestas posteriores.
+
+## 7.6.0 — Recorridos guiados y adaptación conservadora
+
+- Inicio con Crear, Adaptar y Continuar; acceso a copias recientes y próximo paso del borrador.
+- Adaptación local de textos XLSForm: inventario de grupos, repeticiones, cálculos y listas externas; comparación previa y paquete con original, copia y registro de cambios.
+- Conservación de estructuras del libro mediante edición puntual de XML, sin reescribir otros archivos internos.
+- Avisos junto a preguntas, corrección asistida de opciones y foco en el primer bloqueo.
+- Trazabilidad de controles con fuente, apartado, responsable, método y justificación de aplicabilidad.
+- Ocho casos guiados de prueba, con evidencias asociadas a caso, dispositivo y versión del paquete.
+
+## 7.5.0 — Recuperación y reutilización de encuestas
+
+- Corrige condiciones encadenadas en vista previa y XLSForm; elimina respuestas de preguntas ocultas.
+- Autoguardado con control de conflictos, historial y recuperación de borradores dañados conservando el original.
+- Biblioteca por sesión, copias para adaptar e importación/exportación JSON; importación XLSForm básica conservadora.
+- Expediente de evidencias vinculado al paquete y al diseño mediante SHA-256, con detección de archivos alterados.
+- Perfil prospectivo por defecto en CLI release-prepare; compatibilidad histórica explícita.
+- Lenguaje institucional en plantillas y controles prospectivos.
+
+# 7.4.2 — lenguaje institucional y orientación al usuario
+
+- Tratamiento de usted en los recorridos principales, mensajes y documentos generados.
+- Títulos directos, instrucciones de corrección y estados que distinguen diseño, validación y publicación.
+- Descarga identificada como formulario y archivos de validación, con explicación de contenido y pasos siguientes.
+- Pruebas de navegador actualizadas a las etiquetas accesibles actuales; controles funcionales conservados.
+
+# 7.4.1 — correcciones de la auditoría del 24 de septiembre
+
+- Control de precisión también en GPS añadido; verificación de la restricción efectiva en el XLSForm final.
+- Restricciones y mensajes originales del GPS conservados al combinar el límite de precisión.
+- Rangos numéricos exportados sin redondear a seis cifras significativas.
+- Recibos dañados aislados con aviso, recuperación del último paquete válido y guardado del borrador independiente.
+- Escritura atómica de archivos JSON del piloto y regresiones para los cuatro fallos.
+
+# 7.4.0 — creación guiada y controles prospectivos
+
+- Creador de encuestas en cuatro pasos, con borrador persistente, conflictos de revisión y recuperación del último piloto coincidente.
+- Editor de siete tipos de respuesta, plantillas editables, condiciones, rangos, orden y vista previa orientativa.
+- XLSForm nuevo con controles protegidos, territorio obligatorio relacionado y precisión definida por el proyecto.
+- Paquete piloto con informe HTML/JSON, diccionario, plan de prueba, scripts, medios y manifiesto verificable.
+- Exportación bloqueada por vacíos importantes y por incompatibilidad entre acceso público y proyección JavaScript.
+- Adaptación web exige controles prospectivos antes de aprobar/publicar; corregido el destino MOBILE y la repetición de candidatos bloqueados.
+- Cumplimiento integral y prueba de campo permanecen pendientes explícitos; no se emite certificación automática.
+
+# 7.3.1 — experiencia de usuario centrada en Survey123
+
+- Inicio orientado a tareas, con Adaptar Survey123 como acción principal.
+- Asistente en cuatro pasos: conexión, formulario, revisión y publicación; búsqueda por nombre y propietario.
+- Preparación y verificación en una sola acción, descarga del formulario para revisión y aprobación separada conservada.
+- Opciones de portal, GPS, coordenadas y diagnóstico bajo secciones desplegables; errores visibles junto a la operación.
+- Conservación del avance al cambiar de sección; navegación móvil con etiquetas y foco al cambiar de paso.
+- Preparación de archivos en tres pasos, columnas en una vista conjunta y comprobación automática.
+- Pruebas de navegador para el flujo real de archivos y el flujo Survey123 con portal simulado; descarga ligada al candidato vigente.
+
+## 7.3.0 — cambios locales del 21 de septiembre de 2026
+
+- Aplicar una revisión construye una nueva entrega completa con capas regeneradas, evidencia y sellos, conservando la anterior.
+- Pantalla de recuperación: seleccionar entregas verificadas, reconstruir entregas revisadas pendientes y comprobar/reanudar borradores conocidos de ArcGIS.
+- Progreso por archivo, cancelación antes del cierre y límite de trabajos pendientes al número de trabajadores.
+- Prueba de navegador del flujo revisión/aprobación/entrega y workflow CI de Python, React y wheel.
+- Herramientas de instalación Windows, comprobación del wheel en entorno limpio y medición de rendimiento con datos sintéticos.
+- Preparación de validación real en staging; requiere configuración y SDK ArcGIS, y no se ha ejecutado contra un portal.
+
+## Correcciones de auditoría incluidas
+
+- Tercera auditoría: reserva SQLite persistente por portal, propietario y release, compartida entre procesos del mismo usuario/equipo; intentos remotos inciertos quedan bloqueados y cada recibo tiene identidad propia.
+- Las recetas aprobadas validan su huella al cargar; las históricas sin hash requieren nueva aprobación.
+- La API y React vinculan aprobar/aplicar con packet_id y manifest_sha256; guardar decisiones invalida el paquete y las operaciones de revisión se serializan por sesión.
+- Los valores anteriores del diff se contrastan con la base verificada; decisiones duplicadas y paquetes de validación antigua se rechazan.
+- Recuperación de sesiones con validación de tipos, copia de metadatos dañados y avisos; selección de ejecuciones con cierre y entrega verificados.
+- Interfaz web reconstruida con las correcciones de revisión y avisos de recuperación.
+- Auditoría profunda: publicación desde una instantánea privada verificada de XLSForm, media, scripts e info; nombres reservados exceptuados solo en la raíz.
+- Revisiones con salidas y recibos confirmados juntos en una carpeta por identidad de cola, hashes de resultados y rechazo de reaplicaciones que sobrescribirían evidencia.
+- Entrega reconstruida desde el manifiesto actual, sin tablas, fuentes ni capas residuales de otros lotes.
+- Reglas con referencias a columnas inexistentes producen hallazgos de esquema; las ERROR bloquean el procesamiento.
+- Lectura conserva textos NA/N/A y horas nativas de Excel; nueva firma de caché para regenerar datos de versiones anteriores.
+- Mapeos web compartidos resuelven la hoja de cada libro con AUTO.
+- Aplicación de revisiones sobre los mismos bytes verificados y aprobados; detección de cambios en snapshot y diff.
+- Justificaciones vacías rechazadas al preparar y aplicar; reproponer el mismo paquete conserva su aprobación.
+- Artefactos con identidad de fuente en el nombre para evitar colisiones en CLI y procesamiento paralelo.
+- Caché con hashes de auditoría, resumen y ambos archivos de linaje; migración automática de SQLite e invalidación de cachés antiguas.
+- Política, reglas, catálogo y aplicabilidad de manzana ligados a los metadatos de la salida y recuperados durante la revisión.
+- Identificadores textuales preservados en lectura, caché y revisión, incluidos ceros iniciales.
+- Origen web del puerto efectivo permitido, manteniendo el rechazo de orígenes ajenos.
+- XLSForm reproducible entre horas de guardado distintas, sin perder la aprobación del mismo Release Candidate.
+- Cierre explícito de SQLite y Shapefile en las pruebas de Windows; 20 nuevas regresiones.
+
 # V7.2.3 — entrada Shapefile gobernada
 
 - Entrada `.zip` para una capa Shapefile puntual con `.shp/.shx/.dbf/.prj` y `.cpg` opcional.

@@ -3,10 +3,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 import csv
+import math
 import os
 import re
 import tempfile
 import zipfile
+from xml.etree import ElementTree
 
 from openpyxl import load_workbook
 
@@ -30,7 +32,17 @@ def _normalize_xlsx_archive(path: Path) -> None:
                 info.compress_type = zipfile.ZIP_DEFLATED
                 info.create_system = 3
                 info.external_attr = (0o100644 & 0xFFFF) << 16
-                target.writestr(info, source.read(member.filename), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+                data = source.read(member.filename)
+                if member.filename == "docProps/core.xml":
+                    # openpyxl también cambia la hora dentro del XML al guardar.
+                    # La fecha de preparación real queda en RELEASE_MANIFEST.json.
+                    # xsi:type contiene el QName dcterms:W3CDTF: conservar su prefijo.
+                    ElementTree.register_namespace("dcterms", "http://purl.org/dc/terms/")
+                    core = ElementTree.fromstring(data)
+                    for modified in core.findall("{http://purl.org/dc/terms/}modified"):
+                        modified.text = "1980-01-01T00:00:00Z"
+                    data = ElementTree.tostring(core, encoding="utf-8")
+                target.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
         os.replace(tmp, path)
     finally:
         if tmp.exists(): tmp.unlink()
@@ -418,19 +430,6 @@ def patch_xlsform(
         survey.cell(row=row, column=sh["readonly"], value="yes")
         # position mejora la captura al abrir desde Inbox/Drafts/relevancia; sigue siendo solo lectura.
         survey.cell(row=row, column=sh["default"], value="position")
-        if gps_accuracy_threshold is not None:
-            threshold = float(gps_accuracy_threshold)
-            if threshold <= 0:
-                report.blockers.append("UMBRAL_GPS_INVALIDO")
-            else:
-                survey.cell(row=row, column=sh["body::accuracyThreshold"], value=threshold)
-                expr = f"pulldata('@geopoint',.,'horizontalAccuracy') <= {threshold}"
-                if gps_accuracy_block:
-                    survey.cell(row=row, column=sh["constraint"], value=expr)
-                    survey.cell(row=row, column=sh["constraint_message"], value=f"La precision horizontal debe ser <= {threshold:g} m.")
-                else:
-                    survey.cell(row=row, column=sh["bind::esri:warning"], value=expr)
-                    survey.cell(row=row, column=sh["bind::esri:warning_message"], value=f"Precision GPS superior a {threshold:g} m; espere una mejor posicion si el proyecto lo exige.")
         if geopoint["name"] not in report.updated_fields:
             report.updated_fields.append(geopoint["name"])
     elif geopoint is None:
@@ -442,6 +441,22 @@ def patch_xlsform(
         report.warnings.append(
             "El formulario no tenia pregunta espacial; se agrego 'ubicacion_gps' obligatorio y de solo lectura para captura del dispositivo."
         )
+    if geopoint and geopoint["type"].lower().startswith("geopoint") and gps_accuracy_threshold is not None:
+        row = int(geopoint["row"])
+        threshold = float(gps_accuracy_threshold)
+        if not math.isfinite(threshold) or threshold <= 0:
+            report.blockers.append("UMBRAL_GPS_INVALIDO")
+        else:
+            survey.cell(row=row, column=sh["body::accuracyThreshold"], value=threshold)
+            expr = f"pulldata('@geopoint',.,'horizontalAccuracy') <= {threshold}"
+            if gps_accuracy_block:
+                original = str(survey.cell(row=row, column=sh["constraint"]).value or "").strip()
+                combined = expr if not original or original == expr else f"({original}) and ({expr})"
+                survey.cell(row=row, column=sh["constraint"], value=combined)
+                survey.cell(row=row, column=sh["constraint_message"], value=(str(survey.cell(row=row, column=sh["constraint_message"]).value or "").strip() + f" La precision horizontal debe ser <= {threshold} m.").strip())
+            else:
+                survey.cell(row=row, column=sh["bind::esri:warning"], value=expr)
+                survey.cell(row=row, column=sh["bind::esri:warning_message"], value=f"Precision GPS superior a {threshold:g} m; espere una mejor posicion si el proyecto lo exige.")
     report.geopoint = geopoint["name"] if geopoint else None
 
     # Detectar preguntas territoriales originales (no las calculadas GINF).

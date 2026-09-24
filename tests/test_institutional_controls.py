@@ -3,7 +3,7 @@ import tempfile
 import unittest
 
 import pandas as pd
-from fastapi.testclient import TestClient
+from auth_client import TestClient
 
 from survey_ginf.web_api import create_api
 

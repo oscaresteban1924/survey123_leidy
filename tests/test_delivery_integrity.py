@@ -1,4 +1,5 @@
 from pathlib import Path
+from contextlib import closing
 import json
 import shutil
 import sqlite3
@@ -139,7 +140,7 @@ class DeliveryIntegrityTests(unittest.TestCase):
                     process_batch([source], output, territory, recipes=recipes, workers=1)
 
             ledger = output / ".survey_ginf" / "control_v7.sqlite"
-            with sqlite3.connect(ledger) as connection:
+            with closing(sqlite3.connect(ledger)) as connection:
                 statuses = [row[0] for row in connection.execute("SELECT status FROM runs")]
             self.assertEqual(statuses, ["FINALIZATION_FAILED"])
             self.assertFalse((output / "ATTESTATION_GINF.json").exists())

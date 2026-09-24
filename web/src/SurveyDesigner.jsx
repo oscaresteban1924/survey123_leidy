@@ -1,0 +1,217 @@
+import VersionWorkspace from './VersionWorkspace'
+import { cloneElement, useId, useEffect, useRef, useState } from 'react'
+import './designer.css'
+import DesignEvidence from './DesignEvidence'
+
+const steps = ['Proyecto', 'Condiciones de captura', 'Preguntas del formulario', 'Revisión y validación']
+const kinds = { text: 'Texto', integer: 'Número entero', decimal: 'Número decimal', select_one: 'Elegir una opción', select_multiple: 'Elegir varias opciones', date: 'Fecha', image: 'Fotografía' }
+const question = (patch = {}) => ({ id: `q_${crypto.randomUUID().replaceAll('-', '').slice(0, 12)}`, label: '', kind: 'text', hint: '', required: true, choices: [], minimum: null, maximum: null, show_if: '', show_value: null, ...patch })
+const templates = {
+  visita: { name: 'Visita de campo', questions: [{ label: '¿Qué observó durante la visita?', kind: 'text' }, { label: '¿Requiere seguimiento?', kind: 'select_one', choices: ['Sí', 'No'] }, { label: 'Fotografía de la visita', kind: 'image', required: false }] },
+  inventario: { name: 'Inventario de elementos', questions: [{ label: 'Nombre del elemento' }, { label: 'Estado del elemento', kind: 'select_one', choices: ['Bueno', 'Regular', 'Malo'] }, { label: 'Cantidad', kind: 'integer', minimum: 1 }] },
+}
+function Field({ label, hint, children }) { const id = useId(); return <div className="wizard-field"><label htmlFor={id}>{label}</label>{cloneElement(children, { id, "aria-describedby": hint ? `${id}-hint` : undefined })}{hint && <small id={`${id}-hint`}>{hint}</small>}</div> }
+
+export default function SurveyDesigner({ entry, session, request, busy, setBusy, notify, goWorkflow }) {
+  const [draft, setDraft] = useState(null), [revision, setRevision] = useState(0)
+  const [step, setStep] = useState(0), [dirty, setDirty] = useState(false), [error, setError] = useState('')
+  const [assessment, setAssessment] = useState(null), [bundle, setBundle] = useState(null), [answers, setAnswers] = useState({})
+  const [recoveryWarnings, setRecoveryWarnings] = useState([])
+  const [deleted, setDeleted] = useState(null), [preview, setPreview] = useState(false)
+  const heading = useRef(null)
+  const draftRef = useRef(null), revisionRef = useRef(0), savingRef = useRef(null)
+  const [saving, setSaving] = useState(false), [saveError, setSaveError] = useState(''), [versions, setVersions] = useState(null), [library, setLibrary] = useState(null)
+  draftRef.current = draft
+  revisionRef.current = revision
+  const base = `/api/sessions/${session?.id}/designer`
+  const load = async () => {
+    try { const saved = await request(base); setRecoveryWarnings(saved.warnings || []); setDraft(saved.design); setRevision(saved.revision); revisionRef.current = saved.revision; setDirty(false); setSaveError(''); setError(''); setAssessment(saved.bundle?.assessment || null); setBundle(saved.bundle || null); if (saved.bundle) setStep(3) }
+    catch (e) { setError(e.message) }
+  }
+  useEffect(() => { if (session) load() }, [session?.id])
+  useEffect(() => { heading.current?.focus(); window.scrollTo(0, 0) }, [step])
+  useEffect(() => {
+    const warn = e => { if (dirty) { e.preventDefault(); e.returnValue = '' } }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+  const edit = patch => { setDraft(d => ({ ...d, ...patch })); setDirty(true); setAssessment(null); setBundle(null); setError(''); setAnswers({}) }
+  const editQuestion = (id, patch) => edit({ questions: draft.questions.map(q => q.id === id ? { ...q, ...patch } : q.show_if === id && ('choices' in patch || 'kind' in patch) ? { ...q, show_value: null } : q) })
+  const json = body => ({ headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const perform = async action => {
+    setBusy(true); setError('')
+    try { await action() } catch (e) { setError(typeof e.message === 'string' ? e.message : 'Revise los datos e intente nuevamente.') }
+    finally { setBusy(false) }
+  }
+  const save = async () => {
+    if (savingRef.current) await savingRef.current
+    const snapshot = draftRef.current
+    setSaving(true)
+    const operation = request(`${base}?revision=${revisionRef.current}`, { method: 'PUT', ...json(snapshot) })
+    savingRef.current = operation
+    try {
+      const saved = await operation
+      revisionRef.current = saved.revision; setRevision(saved.revision)
+      if (JSON.stringify(draftRef.current) === JSON.stringify(snapshot)) setDirty(false)
+      setSaveError('')
+    } catch (e) { setSaveError(e.message); throw e }
+    finally { if (savingRef.current === operation) savingRef.current = null; setSaving(false) }
+  }
+  useEffect(() => {
+    if (!dirty || busy || saving || saveError) return
+    const timer = setTimeout(() => { save().catch(() => {}) }, 1200)
+    return () => clearTimeout(timer)
+  }, [draft, dirty, busy, saving, saveError])
+  const restore = record => perform(async () => {
+    await save()
+    const saved = await request(`${base}?revision=${revisionRef.current}`, { method: 'PUT', ...json(record.design) })
+    setDraft(saved.design); draftRef.current = saved.design; setRevision(saved.revision); revisionRef.current = saved.revision
+    setDirty(false); setVersions(null); setBundle(null); setAssessment(null); setAnswers({}); setStep(0)
+    notify('Versión recuperada. La versión anterior permanece en el historial.', 'success')
+  })
+  const handledEntry = useRef(null)
+  useEffect(() => {
+    if (!entry || !draft || handledEntry.current === entry.token) return
+    handledEntry.current = entry.token
+    restore(entry.kind === 'copy' ? entry.record : {design:{}})
+  }, [entry, draft])
+  const exportDesign = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' }))
+    const link = document.createElement('a'); link.href = url; link.download = 'diseno.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+  const importDesign = event => {
+    const file = event.target.files?.[0]; event.target.value = ''
+    if (!file) return
+    perform(async () => {
+      if (file.size > 5 * 1024 * 1024) throw new Error('El diseño debe ocupar menos de 5 MB.')
+      let design
+      if (file.name.toLowerCase().endsWith('.xlsx')) {
+        const data = new FormData(); data.append('file', file)
+        const imported = await request(`${base}/import-xlsform`, { method: 'POST', body: data }); design = imported.design
+      } else design = JSON.parse(await file.text())
+      await request(`${base}/check`, { method: 'POST', ...json(design) })
+      await save()
+      const saved = await request(`${base}?revision=${revisionRef.current}`, { method: 'PUT', ...json(design) })
+      setDraft(saved.design); draftRef.current = saved.design; setRevision(saved.revision); revisionRef.current = saved.revision
+      setDirty(false); setBundle(null); setAssessment(null); setStep(0); setAnswers({})
+      notify('Diseño importado. El borrador anterior permanece en el historial.', 'success')
+    })
+  }
+  const check = async () => { const result = await request(`${base}/check`, { method: 'POST', ...json(draft) }); setAssessment(result); return result }
+  useEffect(() => {
+    if (!draft || bundle) return
+    let alive = true
+    const timer = setTimeout(() => { request(`${base}/check`, { method: 'POST', ...json(draft) }).then(result => { if (alive) setAssessment(result) }).catch(() => {}) }, 350)
+    return () => { alive = false; clearTimeout(timer) }
+  }, [draft, bundle, base])
+  const next = () => perform(async () => {
+    await save()
+    const result = await check()
+    const first = result.checks.find(c => c.step === step && c.status === 'BLOCK')
+    if (first) { setTimeout(() => (document.getElementById(first.code) || heading.current)?.focus(), 0); return }
+    setStep(s => Math.min(3, s + 1))
+  })
+  const build = () => perform(async () => {
+    await save(); const result = await check()
+    if (!result.can_export) return
+    const output = await request(`${base}/build`, { method: 'POST', ...json(draft) })
+    setBundle(output); setAssessment(output.assessment); notify('Formulario preparado para validación. Siga las instrucciones para realizar la prueba.', 'success')
+  })
+  const move = (index, offset) => {
+    const items = [...draft.questions]; [items[index], items[index + offset]] = [items[index + offset], items[index]]
+    edit({ questions: items })
+  }
+  const visibleIds = values => {
+    const ids = new Set()
+    for (const q of draft.questions) if (!q.show_if || (ids.has(q.show_if) && values[q.show_if] === String(q.show_value))) ids.add(q.id)
+    return ids
+  }
+  const visible = q => visibleIds(answers).has(q.id)
+  const answer = (id, value) => setAnswers(previous => {
+    const updated = { ...previous, [id]: value }, ids = visibleIds(updated)
+    return Object.fromEntries(Object.entries(updated).filter(([key]) => ids.has(key)))
+  })
+  const renderPreview = () => <aside className="designer-preview" aria-label="Vista previa orientativa">
+    <p className="eyebrow">VISTA PREVIA ORIENTATIVA</p><h2>{draft.title || 'Su nueva encuesta'}</h2><p>{draft.purpose || 'Aquí aparecerá el objetivo de su encuesta.'}</p>
+    <div className="protected-fields"><strong>Ubicación y datos de captura</strong><p>GPS · comuna · barrio · fecha y horas · dispositivo · X/Y · identificador</p><small>Se agregan automáticamente al formulario. La prueba real se realiza en Survey123.</small></div>
+    {draft.questions.filter(visible).map(q => <Field key={q.id} label={`${q.label || 'Pregunta sin título'}${q.required ? ' *' : ''}`} hint={q.hint}>
+      {q.kind === 'select_one' ? <select value={answers[q.id] || ''} onChange={e => answer(q.id, e.target.value)}><option value="">Seleccione una opción</option>{q.choices.map((c, i) => <option key={i} value={i + 1}>{c}</option>)}</select>
+        : q.kind === 'select_multiple' ? <select multiple aria-label={q.label}>{q.choices.map((c, i) => <option key={i}>{c}</option>)}</select>
+          : q.kind === 'image' ? <span className="preview-photo">Aquí se tomará o adjuntará una fotografía</span>
+            : <input type={q.kind === 'date' ? 'date' : ['integer', 'decimal'].includes(q.kind) ? 'number' : 'text'} min={q.minimum ?? undefined} max={q.maximum ?? undefined} step={q.kind === 'decimal' ? 'any' : 1} />}
+    </Field>)}<small>Los datos escritos aquí no se envían ni se guardan. No simula GPS ni valida fórmulas de Survey123.</small>
+  </aside>
+  if (!draft) return <main className="page"><h1>Crear nueva encuesta</h1><p role="status">{error || 'Cargando su espacio de diseño…'}</p>{error && <button onClick={load}>Reintentar</button>}</main>
+  const blockers = assessment?.checks.filter(c => c.status === 'BLOCK') || []
+  return <main className="page survey-designer">
+    <header className="task-heading"><p className="eyebrow">CREAR ENCUESTA · MEDELLÍN</p><h1>Crear una encuesta</h1><p>Defina el objetivo y los requisitos de la encuesta. El asistente le orientará durante el diseño y la revisión.</p></header>
+    <div role="status">{recoveryWarnings.map((message, index) => <p className="inline-guidance" key={index}>{message}</p>)}</div><div className="designer-save"><span role="status">{saving ? 'Guardando…' : dirty ? 'Guardado automático pendiente' : revision ? 'Borrador guardado en este equipo' : 'Borrador sin guardar'} · Paso {step + 1} de 4</span><button className="secondary" disabled={busy || !dirty} onClick={() => perform(async () => { await save(); notify('Borrador guardado', 'success') })}>Guardar borrador</button></div>
+    {saveError && <div role="alert"><p>{saveError}</p><button disabled={busy || saving} onClick={load}>Recargar versión guardada</button><button onClick={exportDesign}>Descargar mis cambios antes de recargar</button></div>}
+    <details className="wizard-card designer-library"><summary>Biblioteca de encuestas y versiones</summary><p>Las versiones se conservan en este equipo. Descargue el diseño para trasladarlo o conservar una copia independiente.</p>
+      <button disabled={busy || saving} onClick={() => restore({design:{}})}>Crear otra encuesta y conservar la actual en el historial</button>
+      <button disabled={busy || saving} onClick={() => perform(async () => { await save(); setVersions(await request(`${base}/history`)) })}>Consultar versiones guardadas</button>
+      <button disabled={busy || saving} onClick={() => perform(async () => { await save(); await request(`${base}/library`, { method: 'POST', ...json(draft) }); setLibrary(await request(`${base}/library`)); notify('Copia conservada en la biblioteca de esta sesión.', 'success') })}>Conservar una copia en la biblioteca</button>
+      <button disabled={busy || saving} onClick={() => perform(async () => setLibrary(await request(`${base}/library`)))}>Ver encuestas guardadas</button>
+      {library && <><p>Abra una copia para adaptarla. La versión conservada en la biblioteca permanece disponible.</p>{library.warnings.map((warning, i) => <p key={i} role="alert">{warning}</p>)}<ul>{library.items.map(record => <li key={record.id}>{record.design.title || 'Sin título'} <button disabled={busy || saving} onClick={() => restore(record)}>Adaptar una copia de {record.design.title || 'encuesta sin título'}</button></li>)}</ul>{!library.items.length && <p>Aún no hay encuestas en esta biblioteca.</p>}</>}
+      <button onClick={exportDesign}>Descargar diseño JSON</button>
+      <label className="wizard-field">Importar diseño JSON o XLSForm <input type="file" accept=".json,.xlsx" disabled={busy || saving} onChange={importDesign}/></label>
+      <p>La importación XLSForm admite preguntas básicas y condiciones simples. Si existen cálculos, grupos, repeticiones u otras propiedades no compatibles, se detiene sin simplificarlas. La adaptación crea identificadores nuevos; revise los requisitos antes de generar el paquete.</p>
+      {versions && <ul>{versions.map(record => <li key={record.revision}>Versión {record.revision}: {record.design.title || 'Sin título'} <button disabled={busy || saving} onClick={() => restore(record)}>Recuperar versión {record.revision}</button></li>)}</ul>}
+    </details>
+    <ol className="wizard-stages" aria-label="Pasos para crear la encuesta">{steps.map((label, i) => <li key={label} className={i <= step ? 'reached' : ''} aria-current={i === step ? 'step' : undefined}><span>{i + 1}</span>{label}</li>)}</ol>
+    <div className={`designer-layout ${preview ? 'with-preview' : ''}`}><section className="wizard-card" aria-busy={busy}>
+      <fieldset disabled={busy} className="designer-fields">
+      {step === 0 && <>
+        <h2 tabIndex={-1} ref={heading}>Objetivo de la encuesta</h2><p>Defina el propósito de la encuesta. Puede guardar y retomar este borrador después.</p>
+        <Field label="Nombre de la encuesta" hint="Un nombre que su equipo reconozca fácilmente."><input maxLength={120} placeholder="Ej. Visitas a espacios comunitarios" value={draft.title} onChange={e => edit({ title: e.target.value })}/></Field>
+        <Field label="Información que se requiere obtener" hint="Describa qué decisiones tomará con las respuestas."><textarea maxLength={1500} placeholder="Queremos conocer el estado de… para priorizar…" value={draft.purpose} onChange={e => edit({ purpose: e.target.value })}/></Field>
+        <Field label="Persona responsable del diseño"><input maxLength={120} value={draft.author} onChange={e => edit({ author: e.target.value })}/></Field>
+        <div className="protected-fields"><strong>La base territorial viene incluida</strong><p>No necesita crear los campos de identificación, ubicación, códigos territoriales, tiempos, dispositivo ni observaciones. Se incorporan en el formulario y se revisan junto con su diseño.</p></div>
+      </>}
+      {step === 1 && <>
+        <h2 tabIndex={-1} ref={heading}>¿Cómo se recogerán las respuestas?</h2><p>Estas decisiones determinan los controles de ubicación. Si tiene dudas sobre la precisión, consulte al responsable técnico del proyecto.</p>
+        <Field label="¿Dónde responderá su equipo?"><select value={draft.capture_target} onChange={e => edit({ capture_target: e.target.value })}><option value="MOBILE">Aplicación de campo de Survey123</option><option value="WEB">Navegador web</option><option value="HYBRID">Ambos: aplicación y navegador</option></select></Field>
+        <Field label="¿Quién responderá?"><select value={draft.audience} onChange={e => edit({ audience: e.target.value })}><option value="organization">Personas con cuenta de la organización</option><option value="public">Público sin iniciar sesión</option></select></Field>
+        {draft.audience === 'public' && <p className="inline-guidance" role="status">Puede guardar este diseño, pero este perfil no permite generar un piloto público: el cálculo automático X/Y utiliza una función que requiere acceso organizacional.</p>}
+        <div className="wizard-form"><Field label="Precisión máxima permitida (metros)" hint="La define el proyecto. Un número menor exige mejor precisión."><input type="number" min="0.1" max="1000" step="any" value={draft.accuracy ?? ''} onChange={e => edit({ accuracy: e.target.value === '' ? null : Number(e.target.value) })}/></Field><Field label="¿Por qué esa precisión es adecuada?"><textarea maxLength={1000} value={draft.accuracy_reason} onChange={e => edit({ accuracy_reason: e.target.value })}/></Field></div>
+        <p>El formulario impedirá el envío cuando el GPS no alcance la precisión definida. Debe comprobar este comportamiento en los dispositivos reales.</p>
+        <label className="wizard-check"><input type="checkbox" checked={draft.manzana} onChange={e => edit({ manzana: e.target.checked })}/>Incluir manzana catastral</label>
+        {!draft.manzana && <Field label="¿Por qué no aplica la manzana catastral?"><input maxLength={500} value={draft.manzana_reason} onChange={e => edit({ manzana_reason: e.target.value })}/></Field>}
+      </>}
+      {step === 2 && <>
+        <div className="designer-section-title"><h2 tabIndex={-1} ref={heading}>Preguntas del formulario</h2><button className="secondary" aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? 'Ocultar vista previa' : 'Vista previa del formulario'}</button></div>
+        <p>Escriba en lenguaje cotidiano. Los campos territoriales ya están protegidos. Puede ordenar las preguntas y mostrar algunas solo cuando corresponda.</p>
+        {!draft.questions.length && <div className="designer-templates"><h3>Seleccione una plantilla de ejemplo</h3><p>Son ejemplos editables, no plantillas certificadas por el Distrito.</p>{Object.entries(templates).map(([key, t]) => <button key={key} className="secondary" onClick={() => edit({ questions: t.questions.map(q => question(q)) })}>{t.name}</button>)}</div>}
+        {draft.questions.map((q, index) => <article className="question-card" id={q.id} tabIndex={-1} key={q.id} aria-label={`Editar pregunta ${index + 1}`}>
+          {assessment?.checks.filter(c => c.code === q.id && c.status === 'BLOCK').map(c => <div key={c.code} className="inline-guidance question-issue" role="status"><strong>Revise esta pregunta</strong><p>{c.action}.</p>{q.kind.startsWith('select_') && (q.choices.some(c => !c.trim()) || new Set(q.choices.map(c => c.trim().toLocaleLowerCase())).size !== q.choices.length) && <button onClick={() => editQuestion(q.id, { choices: q.choices.map(c => c.trim()).filter((c, i, all) => c && all.findIndex(other => other.toLocaleLowerCase() === c.toLocaleLowerCase()) === i) })}>Eliminar opciones vacías y duplicadas; revisar condiciones</button>}</div>)}
+          <div className="question-toolbar"><strong>Pregunta {index + 1}</strong><div><button aria-label={`Subir pregunta ${index + 1}`} disabled={index === 0} onClick={() => move(index, -1)}>↑</button><button aria-label={`Bajar pregunta ${index + 1}`} disabled={index === draft.questions.length - 1} onClick={() => move(index, 1)}>↓</button><button disabled={draft.questions.length >= 100} onClick={() => edit({ questions: [...draft.questions, question({ ...q, id: question().id })] })}>Duplicar</button><button onClick={() => { setDeleted({ q, index }); edit({ questions: draft.questions.filter(item => item.id !== q.id) }) }}>Quitar</button></div></div>
+          <Field label={`Texto de la pregunta ${index + 1}`}><input maxLength={250} placeholder="Ej. ¿En qué estado se encuentra el lugar?" value={q.label} onChange={e => editQuestion(q.id, { label: e.target.value })}/></Field>
+          <div className="wizard-form"><Field label={`Tipo de respuesta ${index + 1}`}><select value={q.kind} onChange={e => editQuestion(q.id, { kind: e.target.value, choices: [], minimum: null, maximum: null })}>{Object.entries(kinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field><label className="wizard-check"><input type="checkbox" checked={q.required} onChange={e => editQuestion(q.id, { required: e.target.checked })}/>Respuesta obligatoria</label></div>
+          {q.kind.startsWith('select_') && <Field label={`Opciones de la pregunta ${index + 1}`} hint="Escriba una opción por línea. Evite opciones duplicadas."><textarea value={q.choices.join('\n')} onChange={e => editQuestion(q.id, { choices: e.target.value.split('\n') })}/></Field>}
+          {['integer', 'decimal'].includes(q.kind) && <div className="wizard-form">{[['minimum', 'Valor mínimo'], ['maximum', 'Valor máximo']].map(([key, label]) => <Field key={key} label={`${label} de la pregunta ${index + 1}`} hint="Opcional"><input type="number" step={q.kind === 'integer' ? 1 : 'any'} value={q[key] ?? ''} onChange={e => editQuestion(q.id, { [key]: e.target.value === '' ? null : Number(e.target.value) })}/></Field>)}</div>}
+          <details className="wizard-advanced"><summary>Ayuda y cuándo mostrar esta pregunta</summary>
+            <Field label={`Ayuda para la pregunta ${index + 1}`}><input maxLength={500} value={q.hint} onChange={e => editQuestion(q.id, { hint: e.target.value })}/></Field>
+            <Field label={`Mostrar pregunta ${index + 1} cuando`}><select value={q.show_if} onChange={e => editQuestion(q.id, { show_if: e.target.value, show_value: null })}><option value="">Mostrar siempre</option>{draft.questions.slice(0, index).filter(p => p.kind === 'select_one').map(p => <option key={p.id} value={p.id}>{p.label || 'Pregunta sin título'}</option>)}{q.show_if && !draft.questions.slice(0, index).some(p => p.id === q.show_if && p.kind === 'select_one') && <option value={q.show_if}>Condición inválida: seleccione nuevamente</option>}</select></Field>
+            {q.show_if && <Field label={`Respuesta que activa la pregunta ${index + 1}`}><select value={q.show_value ?? ''} onChange={e => editQuestion(q.id, { show_value: e.target.value ? Number(e.target.value) : null })}><option value="">Seleccione una respuesta</option>{(draft.questions.find(p => p.id === q.show_if)?.choices || []).map((c, n) => <option key={n} value={n + 1}>{c}</option>)}</select></Field>}
+          </details>
+        </article>)}
+        {deleted && <div className="inline-guidance">Pregunta retirada. <button onClick={() => { const items = [...draft.questions]; items.splice(deleted.index, 0, deleted.q); edit({ questions: items }); setDeleted(null) }}>Deshacer</button></div>}
+        <button className="secondary" disabled={draft.questions.length >= 100} onClick={() => edit({ questions: [...draft.questions, question()] })}>+ Agregar pregunta</button>
+      </>}
+      {step === 3 && <>
+        <h2 tabIndex={-1} ref={heading}>Revisión de requisitos y preparación para validación</h2><p>La descarga contiene el formulario, los archivos de apoyo, un diccionario de campos y el informe de requisitos. La autorización institucional y la prueba en campo siguen pendientes.</p>
+        <dl className="wizard-summary"><div><dt>Encuesta</dt><dd>{draft.title}</dd></div><div><dt>Responsable</dt><dd>{draft.author}</dd></div><div><dt>Preguntas propias</dt><dd>{draft.questions.length}</dd></div><div><dt>Precisión exigida</dt><dd>{draft.accuracy} m</dd></div></dl>
+        <button className="secondary" onClick={() => perform(check)}>Volver a comprobar requisitos</button>
+        <div className="requirement-list">{assessment?.checks.map(c => <article className={`requirement ${c.status.toLowerCase()}`} key={c.code}><span>{c.status === 'PASS' ? 'Comprobado en el diseño' : c.status === 'BLOCK' ? 'Requiere corrección' : 'Revisión externa pendiente'}</span><h3>{c.title}</h3>{c.status !== 'PASS' && <p>{c.action}</p>}{c.traceability && <details><summary>Origen, evidencia y responsable</summary><p>{c.traceability.basis} · {c.traceability.document} · {c.traceability.section}</p><p>{c.traceability.method}</p><p>Responsable: {c.traceability.responsible}</p><p>{c.traceability.applicability}{c.traceability.justification && `: ${c.traceability.justification}`}</p><p>Evidencia o acción: {c.traceability.evidence}</p>{c.traceability.source && <a href={c.traceability.source} target="_blank" rel="noreferrer">Consultar sección del documento</a>}</details>}{c.status === 'BLOCK' && <button className="text-action" onClick={() => setStep(c.step)}>Ir a corregir →</button>}</article>)}</div>
+        {assessment && <a href={assessment.source} target="_blank" rel="noreferrer">Consultar DE-GINF-018 V4 en el sitio del Distrito</a>}
+        {bundle && <section className="designer-package" role="status"><h3>Formulario preparado para validación</h3><a className="primary wizard-download" href={`${import.meta.env.VITE_API_BASE || ''}${base}/${bundle.id}/download`} download>Descargar formulario y archivos de validación</a><ol><li>Descomprima el paquete y abra LEEME.md.</li><li>Cree la encuesta desde el archivo en Survey123 Connect y copie las carpetas de apoyo.</li><li>Pruebe la captura y el envío con acceso restringido.</li><li>Conserve las evidencias y solicite la autorización del responsable.</li></ol><p>Este paquete no se publica automáticamente ni acredita cumplimiento total.</p><button className="secondary" onClick={goWorkflow}>Revisar respuestas de prueba</button><p>Exporte las respuestas de Survey123 y cárguelas en el módulo de archivos para revisar su calidad.</p></section>}
+      </>}
+      </fieldset>
+      {step === 3 && bundle && <VersionWorkspace key={`work-${bundle.id}`} session={session} request={request} versionKey={`pilot_${bundle.id}`}/>}
+      {step === 3 && bundle && <DesignEvidence key={bundle.id} base={base} bundle={bundle} request={request}/> }
+      {step < 3 && blockers.some(c => c.step === step) && <div className="wizard-error" role="alert"><strong>Complete los campos indicados para continuar</strong><ul>{blockers.filter(c => c.step === step).map(c => <li key={c.code}>{c.title}: {c.action}</li>)}</ul></div>}
+      {error && <div className="wizard-error" role="alert"><p>{error}</p>{error.includes('otra ventana') && <button onClick={() => perform(load)}>Descartar cambios locales y cargar el borrador guardado</button>}</div>}
+      <div className="wizard-actions"><button className="secondary" disabled={busy || step === 0} onClick={() => setStep(step - 1)}>Atrás</button>{step < 3 ? <button className="primary" disabled={busy} onClick={next}>{busy ? 'Comprobando…' : ['Guardar y definir la captura', 'Guardar y crear preguntas', 'Guardar y revisar requisitos'][step]}</button> : <button className="primary" disabled={busy || !assessment?.can_export || Boolean(bundle)} onClick={build}>{busy ? 'Preparando…' : bundle ? 'Preparado para validación' : 'Preparar formulario para validación'}</button>}</div>
+    </section>{preview && step === 2 && renderPreview()}</div>
+  </main>
+}

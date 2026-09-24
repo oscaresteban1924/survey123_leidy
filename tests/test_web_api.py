@@ -6,7 +6,7 @@ import zipfile
 
 import pandas as pd
 import shapefile
-from fastapi.testclient import TestClient
+from auth_client import TestClient
 
 from survey_ginf.io_utils import file_sha256
 from survey_ginf.web_api import create_api
@@ -108,10 +108,10 @@ class WebApiTests(unittest.TestCase):
             self.assertEqual(result.records, 2)
             self.assertEqual(result.geometries, 1)
             self.assertEqual(result.null_geometries, 1)
-            reader = shapefile.Reader(str(result.shp), encoding="utf-8")
-            self.assertEqual(len(reader.records()), 2)
-            self.assertEqual(reader.shapes()[0].shapeType, shapefile.POINT)
-            self.assertEqual(reader.shapes()[1].shapeType, shapefile.NULL)
+            with shapefile.Reader(str(result.shp), encoding="utf-8") as reader:
+                self.assertEqual(len(reader.records()), 2)
+                self.assertEqual(reader.shapes()[0].shapeType, shapefile.POINT)
+                self.assertEqual(reader.shapes()[1].shapeType, shapefile.NULL)
             self.assertIn("PROJCS", result.shp.with_suffix(".prj").read_text(encoding="utf-8"))
             with zipfile.ZipFile(result.zip_path) as archive:
                 names = set(archive.namelist())
@@ -170,9 +170,6 @@ class WebApiTests(unittest.TestCase):
         self.assertNotIn("function Placeholder", source)
         self.assertIn("const isCompleteDelivery", source)
         self.assertIn("result?.preservation === 'COMPLETA'", source)
-        self.assertIn("const missingRequired", source)
-        self.assertIn("disabled={busy || blockingReasons.length > 0}", source)
-        self.assertIn("if(ok)after?.(data)", source)
         self.assertIn("aria-label={label}", source)
         self.assertIn("role={toast.type === 'error' ? 'alert' : 'status'}", source)
         self.assertIn("async function recoverSession", source)

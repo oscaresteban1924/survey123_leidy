@@ -9,6 +9,7 @@ import re
 import shutil
 import tempfile
 import zipfile
+import uuid
 from typing import Any
 
 from .io_utils import file_sha256
@@ -16,6 +17,7 @@ from .schema import APP_VERSION
 from .territory import TerritoryResolver
 from .xlsform import PatchReport, patch_xlsform
 from .approval import verify_approval, write_approval
+from .publication_guard import PublicationReservation
 
 
 @dataclass(frozen=True)
@@ -106,6 +108,7 @@ def build_release_candidate(
     gps_accuracy_block: bool = False,
     capture_target: str = "HYBRID",
     prepared_by: str = "local",
+    strict_prospective: bool = False,
 ) -> ReleaseCandidate:
     """Materializa exactamente lo que se publicaría, sin mutar ArcGIS.
 
@@ -125,10 +128,14 @@ def build_release_candidate(
             gps_accuracy_threshold=gps_accuracy_threshold, gps_accuracy_block=gps_accuracy_block,
             capture_target=capture_target,
         )
+        if strict_prospective:
+            from .prospective import prospective_blockers
+            report.blockers.extend(prospective_blockers(patched, report, accuracy=gps_accuracy_threshold, accuracy_block=gps_accuracy_block))
         settings = {
             "manzana_aplica": bool(manzana_aplica), "use_js_projection": bool(use_js_projection),
             "gps_accuracy_threshold": gps_accuracy_threshold, "gps_accuracy_block": bool(gps_accuracy_block),
             "capture_target": str(capture_target).upper(),
+            "strict_prospective": strict_prospective,
         }
 
         staging = tmp / "candidate_content"
@@ -163,7 +170,8 @@ def build_release_candidate(
             existing_manifest = existing["manifest"]
             if str(existing_manifest.get("release_id")) != release_id:
                 raise RuntimeError("RELEASE_EXISTENTE_IDENTIDAD_NO_COINCIDE")
-            if not existing["ok"]:
+            expected_status = "BLOCKED" if report.blockers else "READY"
+            if existing["failures"] or existing_manifest.get("status") != expected_status or list(existing_manifest.get("blockers") or []) != list(report.blockers):
                 raise RuntimeError("RELEASE_EXISTENTE_ALTERADO_O_BLOQUEADO:" + ";".join(existing["failures"] + list(existing_manifest.get("blockers") or [])))
             _write_deterministic_zip(candidate, zip_path)
             return ReleaseCandidate(
@@ -214,7 +222,7 @@ def verify_release_candidate(candidate_dir: str | Path) -> dict[str, Any]:
         elif file_sha256(p) != expected: failures.append(f"HASH:{rel}")
     # Fail-closed: un archivo NUEVO en form/media/scripts también altera lo que se publicaría.
     allowed_untracked = {"RELEASE_MANIFEST.json", "RELEASE_APPROVAL.json"}
-    actual_files = {str(p.relative_to(root)).replace("\\", "/") for p in root.rglob("*") if p.is_file() and p.name not in allowed_untracked}
+    actual_files = {str(p.relative_to(root)).replace("\\", "/") for p in root.rglob("*") if p.is_file() and p.relative_to(root).as_posix() not in allowed_untracked}
     unexpected = sorted(actual_files - set(expected_files))
     for rel in unexpected:
         failures.append(f"ARCHIVO_NO_MANIFESTADO:{rel}")
@@ -254,16 +262,18 @@ def approve_release_candidate(candidate_dir: str | Path, *, approver: str, note:
     return approval_path
 
 
-def publish_release_candidate(
+def _publish_snapshot(
     service: Any,
     candidate_dir: str | Path,
     *,
+    receipt_root: Path,
     new_title: str | None = None,
     folder: str | None = None,
     enable_delete_protection: bool = True,
     allow_duplicate: bool = False,
     require_approval: bool = True,
     emergency_override_reason: str | None = None,
+    resume_attempt_id: str | None = None,
 ) -> PublicationReceipt:
     """Publica los mismos bytes revisados en el release candidate."""
     service._require()
@@ -281,52 +291,100 @@ def publish_release_candidate(
         raise RuntimeError(f"CONTROL_DUAL: Release Candidate sin aprobacion valida: {approval.reason}")
     if not require_approval and not emergency_override_reason:
         raise RuntimeError("El override de aprobacion exige emergency_override_reason")
-    source = service._source_item(str(manifest["source"]["item_id"]))
-    release_id = str(manifest["release_id"])
-    release_tag = f"GINF_RC_{release_id[:24]}"
-    source_tag = f"GINF_SOURCE_{source.id}"
-    me = service.gis.users.me
-    if not allow_duplicate:
+    portal = str(getattr(service.gis, "url", "https://www.arcgis.com")).rstrip("/").casefold()
+    owner = str(service.gis.users.me.username).casefold()
+    key = _canonical_json([portal, owner, manifest["release_id"]])
+    with PublicationReservation(key, allow_duplicate=allow_duplicate, resume_attempt_id=resume_attempt_id) as reservation:
+        source = service._source_item(str(manifest["source"]["item_id"]))
+        release_id = str(manifest["release_id"])
+        release_tag = f"GINF_RC_{release_id[:24]}"
+        source_tag = f"GINF_SOURCE_{source.id}"
+        me = service.gis.users.me
+        if not allow_duplicate and not resume_attempt_id:
+            try:
+                hits = service.gis.content.search(query=f'tags:"{release_tag}" AND owner:{me.username}', item_type="Form", max_items=10)
+            except Exception as exc:
+                raise RuntimeError("NO_SE_PUDO_VERIFICAR_IDEMPOTENCIA_EN_ARCGIS; publicacion abortada en modo fail-closed") from exc
+            if hits:
+                raise RuntimeError(f"Ya existe una publicacion para este release candidate: {getattr(hits[0], 'id', '')}")
+
+        title = new_title or f"{source.title} - GINF"
+        tags = list(getattr(source, "tags", []) or [])
+        for tag in ("GINF", "GINF_V7", release_tag, source_tag):
+            if tag not in tags: tags.append(tag)
+        description = (getattr(source, "description", None) or "").strip()
+        description = (description + f"\n\nCopia creada por Survey GINF {APP_VERSION}. Release {release_id}. Fuente {source.id} intacta.").strip()
+        summary = (getattr(source, "snippet", None) or "Copia normalizada al estandar DE-GINF-018.")[:250]
+
+        if resume_attempt_id:
+            from .publication_guard import inspect_publication
+            # La reserva ya está RESUMING; cotejar identidad y ausencia de copias extra.
+            observed = inspect_publication(service, resume_attempt_id)
+            draft_id = reservation.details["draft_id"]
+            if draft_id == str(source.id):
+                raise RuntimeError("El formulario fuente nunca puede usarse como borrador")
+            if len(observed["remoteItems"]) != 1 or observed["remoteItems"][0]["id"] != draft_id:
+                raise RuntimeError("El borrador remoto no coincide o existen duplicados; se requiere revisión")
+            item = service.gis.content.get(draft_id)
+            if item is None or str(item.owner).casefold() != owner or release_tag not in (item.tags or []):
+                raise RuntimeError("El borrador no conserva la identidad del intento")
+            new_survey = service.manager.get(draft_id)
+        else:
+            reservation.update("CREATING", candidate=str(receipt_root))
+            new_survey = service.manager.create(title=title, folder=folder, tags=", ".join(tags), summary=summary, description=description)
+        reservation.update("PUBLISHING", draft_id=str(new_survey.properties.get("id", "")), candidate=str(receipt_root))
         try:
-            hits = service.gis.content.search(query=f'tags:"{release_tag}" AND owner:{me.username}', item_type="Form", max_items=10)
+            info_path = root / "info.json"
+            info = json.loads(info_path.read_text(encoding="utf-8")) if info_path.exists() else None
+            media = root / "media"; scripts = root / "scripts"
+            published = new_survey.publish(
+                xlsform=str(root / "form" / "standardized.xlsx"), info=info,
+                media=str(media) if any(media.iterdir()) else None,
+                scripts=str(scripts) if any(scripts.iterdir()) else None,
+                create_web_form=True, enable_delete_protection=enable_delete_protection, schema_changes=False,
+            )
+            new_id = str(published.properties.get("id") or new_survey.properties.get("id"))
         except Exception as exc:
-            raise RuntimeError("NO_SE_PUDO_VERIFICAR_IDEMPOTENCIA_EN_ARCGIS; publicacion abortada en modo fail-closed") from exc
-        if hits:
-            raise RuntimeError(f"Ya existe una publicacion para este release candidate: {getattr(hits[0], 'id', '')}")
+            draft_id = str(new_survey.properties.get("id", "desconocido"))
+            reservation.update("CREATED", draft_id=draft_id, error=str(exc))
+            receipt = {"release_id": release_id, "source_item_id": str(source.id), "draft_form_item_id": draft_id,
+                       "error": str(exc), "candidate": str(receipt_root)}
+            failure = receipt_root.parent / f"PUBLICATION_FAILED_{release_id[:12]}_{reservation.attempt_id[:12]}_{uuid.uuid4().hex[:8]}.json"
+            failure.write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding="utf-8")
+            raise RuntimeError(f"Fallo la publicacion; fuente intacta. Recibo: {failure}") from exc
 
-    title = new_title or f"{source.title} - GINF"
-    tags = list(getattr(source, "tags", []) or [])
-    for tag in ("GINF", "GINF_V7", release_tag, source_tag):
-        if tag not in tags: tags.append(tag)
-    description = (getattr(source, "description", None) or "").strip()
-    description = (description + f"\n\nCopia creada por Survey GINF {APP_VERSION}. Release {release_id}. Fuente {source.id} intacta.").strip()
-    summary = (getattr(source, "snippet", None) or "Copia normalizada al estandar DE-GINF-018.")[:250]
+        receipt_path = receipt_root.parent / f"PUBLICATION_RECEIPT_{release_id[:12]}_{reservation.attempt_id[:12]}.json"
+        payload = {"release_id": release_id, "source_item_id": str(source.id), "new_item_id": new_id, "title": title,
+                   "published_at_utc": datetime.now(timezone.utc).isoformat(), "candidate": str(receipt_root),
+                   "candidate_manifest_sha256": file_sha256(root / "RELEASE_MANIFEST.json"),
+                   "approval": approval.approval if approval.ok else None,
+                   "emergency_override_reason": emergency_override_reason if not require_approval else None}
+        receipt_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        reservation.update("PUBLISHED", item_id=new_id, receipt=str(receipt_path))
+        return PublicationReceipt(release_id, str(source.id), new_id, title, payload["published_at_utc"], receipt_path)
 
-    new_survey = service.manager.create(title=title, folder=folder, tags=", ".join(tags), summary=summary, description=description)
-    try:
-        info_path = root / "info.json"
-        info = json.loads(info_path.read_text(encoding="utf-8")) if info_path.exists() else None
-        media = root / "media"; scripts = root / "scripts"
-        published = new_survey.publish(
-            xlsform=str(root / "form" / "standardized.xlsx"), info=info,
-            media=str(media) if any(media.iterdir()) else None,
-            scripts=str(scripts) if any(scripts.iterdir()) else None,
-            create_web_form=True, enable_delete_protection=enable_delete_protection, schema_changes=False,
+
+def publish_release_candidate(
+    service: Any,
+    candidate_dir: str | Path,
+    *,
+    new_title: str | None = None,
+    folder: str | None = None,
+    enable_delete_protection: bool = True,
+    allow_duplicate: bool = False,
+    require_approval: bool = True,
+    emergency_override_reason: str | None = None,
+    resume_attempt_id: str | None = None,
+) -> PublicationReceipt:
+    """Verifica y publica una copia privada; el candidato puede editarse sin alterar el envío."""
+    original = Path(candidate_dir).resolve()
+    with tempfile.TemporaryDirectory(prefix="ginf_publish_") as temporary:
+        snapshot = Path(temporary) / "candidate"
+        shutil.copytree(original, snapshot)
+        # La copia completa se valida DESPUÉS de capturar sus bytes, antes del portal.
+        return _publish_snapshot(
+            service, snapshot, receipt_root=original, new_title=new_title, folder=folder,
+            enable_delete_protection=enable_delete_protection, allow_duplicate=allow_duplicate,
+            require_approval=require_approval, emergency_override_reason=emergency_override_reason,
+            resume_attempt_id=resume_attempt_id,
         )
-        new_id = str(published.properties.get("id") or new_survey.properties.get("id"))
-    except Exception as exc:
-        draft_id = str(new_survey.properties.get("id", "desconocido"))
-        receipt = {"release_id": release_id, "source_item_id": str(source.id), "draft_form_item_id": draft_id,
-                   "error": str(exc), "candidate": str(root)}
-        failure = root.parent / f"PUBLICATION_FAILED_{release_id[:12]}.json"
-        failure.write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding="utf-8")
-        raise RuntimeError(f"Fallo la publicacion; fuente intacta. Recibo: {failure}") from exc
-
-    receipt_path = root.parent / f"PUBLICATION_RECEIPT_{release_id[:12]}.json"
-    payload = {"release_id": release_id, "source_item_id": str(source.id), "new_item_id": new_id, "title": title,
-               "published_at_utc": datetime.now(timezone.utc).isoformat(), "candidate": str(root),
-               "candidate_manifest_sha256": file_sha256(root / "RELEASE_MANIFEST.json"),
-               "approval": approval.approval if approval.ok else None,
-               "emergency_override_reason": emergency_override_reason if not require_approval else None}
-    receipt_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    return PublicationReceipt(release_id, str(source.id), new_id, title, payload["published_at_utc"], receipt_path)

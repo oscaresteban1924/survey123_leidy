@@ -7,6 +7,7 @@ import math
 import os
 import shutil
 import tempfile
+import uuid
 import zipfile
 
 import pandas as pd
@@ -182,10 +183,9 @@ def export_point_shapefile(
     )
 
 
-def build_final_delivery(output_dir: str | Path, manifest: dict) -> tuple[Path, Path]:
+def _stage_final_delivery(output_dir: str | Path, manifest: dict, delivery: Path) -> tuple[Path, Path]:
     """Construye el índice humano/máquina de la entrega definitiva."""
     root = Path(output_dir)
-    delivery = root / "ENTREGA_FINAL_GINF"
     tables = delivery / "TABLAS_XLSX"
     originals = delivery / "FUENTES_ORIGINALES"
     evidence = delivery / "EVIDENCIA"
@@ -209,25 +209,25 @@ def build_final_delivery(output_dir: str | Path, manifest: dict) -> tuple[Path, 
         if not source.is_file():
             raise FileNotFoundError(f"Falta el artefacto espacial de la entrega: {source}")
         try:
-            return delivery_path(source)
+            relative = source.resolve().relative_to((root / "ENTREGA_FINAL_GINF").resolve())
         except ValueError:
-            # Compatibilidad defensiva para manifiestos importados: si una capa fue
-            # generada fuera de la entrega, se incorpora junto con sus sidecars.
-            layer_dir = delivery / "CAPAS_SHP" / source.parent.name
-            layer_dir.mkdir(parents=True, exist_ok=True)
-            if is_shapefile:
-                siblings = sorted(source.parent.glob(f"{source.stem}.*"))
-                if not siblings:
-                    siblings = [source]
-                for sibling in siblings:
-                    if sibling.is_file():
-                        shutil.copy2(sibling, layer_dir / sibling.name)
-            else:
-                shutil.copy2(source, layer_dir / source.name)
-            target = layer_dir / source.name
-            if not target.is_file():
-                raise IOError(f"No fue posible incorporar el artefacto espacial: {source}")
-            return delivery_path(target)
+            relative = Path("CAPAS_SHP") / source.parent.name / source.name
+        target = delivery / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if is_shapefile:
+            # Copiar solo componentes de esta capa, nunca residuos de otras capas.
+            for suffix in (".shp", ".shx", ".dbf", ".prj", ".cpg"):
+                sibling = source.with_suffix(suffix)
+                if sibling.is_file():
+                    shutil.copy2(sibling, target.with_suffix(suffix))
+            dictionary = source.with_name(source.stem + "_campos.json")
+            if dictionary.is_file():
+                shutil.copy2(dictionary, target.with_name(target.stem + "_campos.json"))
+        else:
+            shutil.copy2(source, target)
+        if not target.is_file():
+            raise IOError(f"No fue posible incorporar el artefacto espacial: {source}")
+        return delivery_path(target)
 
     layers = []
     for row in manifest.get("resultados") or []:
@@ -236,8 +236,13 @@ def build_final_delivery(output_dir: str | Path, manifest: dict) -> tuple[Path, 
         workbook = Path(str(row.get("salida") or ""))
         if not workbook.is_file():
             raise FileNotFoundError(f"Falta la tabla normalizada de la entrega: {workbook}")
+        expected_output_sha = row.get("output_sha256")
+        if expected_output_sha and file_sha256(workbook) != expected_output_sha:
+            raise IOError(f"La tabla normalizada no coincide con el manifiesto: {workbook.name}")
         target = tables / workbook.name
         shutil.copy2(workbook, target)
+        if expected_output_sha and file_sha256(target) != expected_output_sha:
+            raise IOError(f"La copia de tabla no coincide con el manifiesto: {target.name}")
         source_archive = Path(str(row.get("fuente_preservada") or ""))
         expected_source_sha = str(row.get("source_sha256") or "")
         if not source_archive.is_file():
@@ -258,7 +263,9 @@ def build_final_delivery(output_dir: str | Path, manifest: dict) -> tuple[Path, 
             "sin_geometria": int(row.get("sin_geometria") or 0),
             "crs": "EPSG:9377",
         })
-    for name in ("MANIFIESTO_LOTE_GINF.json", "RESUMEN_LOTE_GINF.csv", "BITACORA_GINF.jsonl", "REPORTE_EJECUTIVO_GINF.html"):
+    for name in ("MANIFIESTO_LOTE_GINF.json", "RESUMEN_LOTE_GINF.csv", "BITACORA_GINF.jsonl", "REPORTE_EJECUTIVO_GINF.html",
+                 "MANIFIESTO_BASE.json", "REVISION_APLICADA.json", "REVIEW_MANIFEST.json", "REVIEW_APPROVAL.json",
+                 "REVIEW_DIFF.csv", "APPLY_RECEIPT.json", "COLA_REVISION_SNAPSHOT.xlsx"):
         source = root / name
         if source.is_file():
             shutil.copy2(source, evidence / name)
@@ -286,3 +293,30 @@ def build_final_delivery(output_dir: str | Path, manifest: dict) -> tuple[Path, 
         encoding="utf-8",
     )
     return delivery, index
+
+
+def build_final_delivery(output_dir: str | Path, manifest: dict) -> tuple[Path, Path]:
+    """Reconstruye la entrega únicamente con los artefactos del manifiesto actual."""
+    root = Path(output_dir).resolve()
+    final = root / "ENTREGA_FINAL_GINF"
+    if final.is_symlink() or final.resolve().parent != root:
+        raise ValueError("La entrega debe ser un directorio propio de la salida")
+    with tempfile.TemporaryDirectory(prefix=".delivery-stage-", dir=root) as temporary:
+        staging = Path(temporary) / "new"
+        _stage_final_delivery(root, manifest, staging)
+        # El respaldo queda fuera del temporal: si también falla restaurarlo,
+        # permanece disponible para recuperación en lugar de ser eliminado.
+        previous = root / f".delivery-backup-{uuid.uuid4().hex}"
+        if final.exists():
+            final.rename(previous)
+        try:
+            staging.rename(final)
+        except Exception:
+            if previous.exists():
+                previous.rename(final)
+            raise
+        if previous.exists():
+            if previous.resolve().parent != root:
+                raise ValueError("Respaldo de entrega fuera de la salida")
+            shutil.rmtree(previous)
+    return final, final / "INDICE_ENTREGA_GINF.json"

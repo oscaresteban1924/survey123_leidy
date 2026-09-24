@@ -1,0 +1,24 @@
+{
+  "version": "7.9.0",
+  "time_utc": "2026-09-24T18:40:50.425646+00:00",
+  "scope": "Local working tree, including uncommitted changes; audit only",
+  "files": {
+    "survey_ginf/web_api.py": "7a886d1ec31eda5c2590b2d01bc5fabfb50568d8c06adfa429d33c1b6117f2b2",
+    "survey_ginf/web_app.py": "16d67833f65a3a17d46a6038537b4e2259acdb7ef679dc5a0d75fbecff9af1db",
+    "survey_ginf/project_extensions.py": "40b912e9e69d1e815d32fa0dd28f57a62b219ab824d0438a0a8d85686e439c14",
+    "survey_ginf/project_workflow.py": "e83400287d8884acb0e31c154fee0b8b38bf31595b50003d3ac14737e3bd658c",
+    "survey_ginf/project_progress.py": "c2812ec38dea48f449f715c93c0c341bee160b667e34da1798ef9d716953dd9d",
+    "survey_ginf/workspace_guidance.py": "0f969595e6ad51ab77681a46292ef2131d113292989b7e7277b39d639a7a7815",
+    "survey_ginf/survey_project.py": "8cd51da3c745bc1086515fc2061ca81bca7c87a35e6802a4270176a895206b2e",
+    "survey_ginf/custom_rules.py": "a0d06e3046793403614c81f37ce96b76ec3120b14ac9450a3fb4e811914989f0",
+    "survey_ginf/arcgis_service.py": "14e3afc6b8a16c6393414ee78c4f9ca07b3f7cea8266221a5672b1af3ab260e5",
+    "survey_ginf/version_validation.py": "dbb87287adef8c2b6714e88f296139967f7c8598e417ab46a285aef4dbf5ba54",
+    "survey_ginf/design_history.py": "2ff909d56073c228b77fa56ba15dbe42c118f8ad7503728d4042912ca5d17988",
+    "web/src/VersionWorkspace.jsx": "e24c179ee4d0db7e7e99cc906016e7c64be9e3ecafb477aa23b201ac72487591",
+    "web/src/ProjectTools.jsx": "cec2b2ce871bd9cd346699716d463faa1faa6147288b855cf17329c9844e922e",
+    "web/src/WorkspaceGuidance.jsx": "ad0864e0e22abe7872535a2f4912e9f8b7041968a586be0da5e717cc68ee9229",
+    "web/src/useAdaptationProgress.js": "0c10deec856f99ff1c5f65caba967a3e7d73beaafff50b3fd43d14ea6e79144f",
+    "pyproject.toml": "ae3716d7091d438136d587fe69480b5857e96a6461714ae62bf3eee619ba049b",
+    ".github/workflows/verify.yml": "87b0ebf6f3f820507f9019995dc28797882f6e4fc2c22cef246262015684b62c"
+  }
+}

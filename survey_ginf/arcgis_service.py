@@ -69,6 +69,15 @@ class Survey123Service:
         profile: str | None = None,
         save_profile: bool = False,
     ) -> str:
+        from urllib.parse import urlsplit
+        parsed = urlsplit(portal_url)
+        if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+            raise ValueError('El portal debe ser una dirección HTTPS sin credenciales ni parámetros.')
+        import os
+        approved = {host.strip().casefold() for host in os.environ.get('SURVEY_GINF_PORTAL_HOSTS', '').split(',') if host.strip()}
+        host = parsed.hostname.casefold()
+        if host != 'www.arcgis.com' and not host.endswith('.maps.arcgis.com') and host not in approved:
+            raise ValueError('Portal no autorizado. El administrador debe incluir su dominio en SURVEY_GINF_PORTAL_HOSTS.')
         GIS, SurveyManager = self._imports()
         if profile and not username and not password:
             self.gis = GIS(profile=profile)
@@ -143,13 +152,18 @@ class Survey123Service:
         extract = tmp / "source"
         extract.mkdir(parents=True, exist_ok=True)
         try:
-            with zipfile.ZipFile(package) as zf:
+            from .survey_project import safe_archive
+            if package.stat().st_size > 60 * 1024 * 1024:
+                raise ValueError('El paquete ArcGIS supera 60 MB.')
+            with safe_archive(package.read_bytes()) as zf:
                 root = extract.resolve()
                 for member in zf.infolist():
                     target = (extract / member.filename).resolve()
                     if target != root and root not in target.parents:
                         raise RuntimeError(f"ZIP Survey123 contiene ruta insegura: {member.filename}")
                 zf.extractall(extract)
+        except ValueError as exc:
+            raise RuntimeError("ZIP Survey123 contiene ruta insegura o supera los límites de seguridad.") from exc
         except zipfile.BadZipFile as exc:
             raise RuntimeError("El item Form descargado no es un ZIP Survey123 valido.") from exc
 

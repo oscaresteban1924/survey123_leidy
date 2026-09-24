@@ -1,0 +1,108 @@
+.task-start { max-width: 1360px; margin: 0 auto; }
+.task-heading { padding: 22px 0 30px; }
+.task-heading h1 { font-size: clamp(30px, 3.5vw, 44px); letter-spacing: -.04em; margin: 8px 0 12px; }
+.task-heading > p:last-child { font-size: 17px; color: #526175; }
+.task-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.task-option { display: flex; flex-direction: column; align-items: flex-start; padding: 28px; border: 1px solid #dce3ed; border-radius: 18px; background: white; }
+.task-number { color: #4058d6; background: #eef2ff; border-radius: 10px; padding: 10px 12px; font-weight: 700; }
+.task-option h2 { font-size: 23px; line-height: 1.3; margin: 22px 0 12px; }
+.task-option p { color: #526175; font-size: 15px; line-height: 1.65; margin: 0 0 18px; }
+.task-option small { color: #526175; font-size: 12px; margin-top: auto; padding-top: 12px; }
+.task-option button { margin-top: 22px; width: 100%; min-height: 46px; white-space: normal; text-align: center; }
+.task-option:first-child { border: 2px solid #7185e8; background: #fafbff; }
+.resume-work, .task-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 24px; margin: 0 0 22px; border-radius: 14px; background: #edf3fc; }
+.resume-work p, .task-footer p { margin: 5px 0 0; color: #526175; line-height: 1.6; }
+.task-footer { background: transparent; padding: 28px 0; }
+.text-action { background: none; border: 0; color: #4058d6; font-weight: 650; padding: 12px 0; text-align: left; }
+.file-group { display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; }
+.file-group strong, .file-group span { display: block; overflow-wrap: anywhere; }
+.file-group span { color: #526175; font-size: 13px; margin-top: 6px; }
+.file-group label { font-size: 13px; display: grid; gap: 6px; }
+.file-group select, .column-choice select { border: 1px solid #b8c4d5; border-radius: 8px; background: white; padding: 11px; width: 100%; min-width: 0; font-size: 14px; }
+.column-table { border: 1px solid #dce3ed; border-radius: 12px; overflow: hidden; }
+.column-row { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(160px, 1fr) minmax(130px, .85fr); gap: 20px; padding: 20px; background: white; }
+.column-row + .column-row { border-top: 1px solid #e6ebf2; }
+.column-description label { font-weight: 700; font-size: 15px; }
+.column-description p, .column-example p { font-size: 13px; line-height: 1.6; color: #526175; margin: 6px 0 0; overflow-wrap: anywhere; }
+.column-choice small { display: block; font-size: 12px; color: #526175; margin-top: 8px; line-height: 1.5; }
+.column-example > span { font-size: 12px; color: #526175; font-weight: 650; }
+.additional-columns { margin-top: 18px; }
+.additional-columns > summary { cursor: pointer; padding: 14px 0; color: #4058d6; font-weight: 650; }
+.inline-guidance { background: #fff6df; border: 1px solid #eed59f; color: #76510d; border-radius: 10px; padding: 14px; line-height: 1.6; }
+.stepper button b { font-size: 13px; }
+.workflow-content .section-heading span { font-size: 15px; line-height: 1.6; }
+.workflow-actions button:disabled { cursor: not-allowed; }
+.app-shell .sidebar nav button:disabled { opacity: .6; cursor: wait; }
+.survey-wizard { max-width: 1160px; margin: auto; }
+.survey-wizard .task-heading { padding-top: 8px; padding-bottom: 18px; }
+.wizard-stages { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; margin: 0 0 24px; padding: 0; gap: 14px; }
+.wizard-stages li { display: flex; align-items: center; gap: 9px; color: #64748b; font-size: 14px; line-height: 1.4; }
+.wizard-stages li > span { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; background: #e8edf4; font-weight: 700; }
+.wizard-stages li[aria-current=step] { color: #2f48b8; font-weight: 700; }
+.wizard-stages .reached > span { background: #e3e9ff; color: #3049b7; }
+.wizard-stages li[aria-current=step] > span { color: white; background: #4058d6; }
+.wizard-card { border: 1px solid #dce3ed; border-radius: 18px; padding: clamp(22px, 4vw, 42px); background: white; }
+.wizard-card h2 { font-size: clamp(22px, 2.3vw, 28px); margin: 0 0 12px; letter-spacing: -.025em; }
+.wizard-card > p, .wizard-success > p { color: #526175; font-size: 15px; line-height: 1.7; }
+.wizard-account { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; font-size: 14px; }
+.wizard-form { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.wizard-field { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; min-width: 0; }
+.wizard-field > span { font-size: 14px; font-weight: 650; color: #263449; }
+.wizard-field > small { font-size: 13px; color: #526175; line-height: 1.5; }
+.wizard-field input, .wizard-field select, .wizard-field textarea { min-height: 46px; width: 100%; padding: 11px 13px; border: 1px solid #bac6d6; border-radius: 9px; font-size: 15px; background: white; }
+.wizard-field textarea { resize: vertical; min-height: 90px; }
+.wizard-advanced { margin: 22px 0; padding: 18px 0; border-top: 1px solid #e2e8f0; }
+.wizard-advanced summary { cursor: pointer; color: #4058d6; font-size: 14px; font-weight: 650; line-height: 1.6; }
+.wizard-advanced p { overflow-wrap: anywhere; color: #526175; font-size: 13px; }
+.wizard-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; margin-top: 28px; padding-top: 22px; border-top: 1px solid #e2e8f0; }
+.wizard-actions > span { color: #526175; font-size: 13px; line-height: 1.5; flex: 1; }
+.wizard-actions button { min-height: 46px; font-size: 14px; }
+.wizard-check { display: flex; align-items: flex-start; gap: 12px; margin: 18px 0; line-height: 1.6; font-size: 14px; }
+.wizard-check input, .survey-options input { accent-color: #4058d6; width: 19px; height: 19px; flex: 0 0 auto; margin-top: 2px; }
+.login-options { display: flex; gap: 10px; margin: 22px 0 10px; flex-wrap: wrap; }
+.login-options button { border: 1px solid #ccd5e1; border-radius: 10px; background: white; padding: 12px 16px; color: #475569; font-size: 14px; }
+.login-options button[aria-pressed=true] { border-color: #4058d6; background: #eef2ff; color: #3048b7; font-weight: 650; }
+.survey-options { border: 0; padding: 0; margin: 24px 0; max-height: 350px; overflow-y: auto; }
+.survey-options legend { padding-bottom: 12px; font-size: 13px; color: #526175; }
+.survey-options label { display: flex; gap: 14px; align-items: flex-start; border: 1px solid #dce3ed; border-radius: 10px; padding: 16px; margin: 8px 0; cursor: pointer; }
+.survey-options label.selected { border-color: #6277da; background: #f0f4ff; }
+.survey-options strong, .survey-options small { display: block; }
+.survey-options strong { font-size: 15px; overflow-wrap: anywhere; }
+.survey-options small { margin-top: 6px; color: #526175; font-size: 13px; }
+.wizard-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 22px; border-radius: 12px; background: #f4f7fb; margin: 24px 0; }
+.wizard-summary dt { font-size: 13px; color: #526175; margin-bottom: 6px; }
+.wizard-summary dd { font-size: 15px; margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+.wizard-download { display: inline-flex; margin: 4px 0 16px; }
+.wizard-progress { padding: 14px 18px; background: #edf2ff; border-radius: 9px; }
+.wizard-error { margin-top: 22px; background: #fff1ef; border: 1px solid #fac9c2; border-radius: 12px; padding: 20px; color: #992c20; line-height: 1.6; overflow-wrap: anywhere; }
+.wizard-success > span { display: grid; place-items: center; border-radius: 50%; color: #087a5b; background: #e5f8ef; width: 52px; height: 52px; font-size: 26px; margin-bottom: 22px; }
+.survey-wizard :focus-visible { outline: 3px solid #4869db; outline-offset: 3px; }
+@media (max-width: 680px) { .wizard-stages { grid-template-columns: 1fr 1fr; gap: 18px 10px; } .wizard-stages li { font-size: 12px; } .wizard-form, .wizard-summary { grid-template-columns: 1fr; gap: 8px; } .wizard-actions { align-items: stretch; flex-direction: column; } .wizard-actions > button, .wizard-download { width: 100%; justify-content: center; } .login-options button { flex: 1; } }
+.task-start button:focus-visible, .column-review :focus-visible { outline: 3px solid #4869db; outline-offset: 3px; }
+@media (max-width: 1100px) { .task-options { grid-template-columns: 1fr; } .task-option h2 { margin-top: 14px; } .task-option button { width: auto; } }
+@media (max-width: 680px) {
+  .resume-work, .task-footer, .file-group { align-items: stretch; flex-direction: column; }
+  .column-row { grid-template-columns: 1fr; gap: 12px; padding: 18px; }
+  .column-example { border-left: 3px solid #e2e8f0; padding-left: 10px; }
+  .task-option { padding: 24px; }
+  .task-option button { width: 100%; }
+  .app-shell .stepper button b { display: block; font-size: 11px; }
+  .app-shell .stepper button { flex-direction: column; gap: 5px; }
+  .app-shell .stepper { height: 92px; }
+  .app-shell .sidebar nav button span { display: inline; font-size: 12px; }
+  .app-shell .sidebar nav button { min-width: max-content; }
+  .column-review .workflow-actions > button { width: 100%; }
+}
+
+.workspace-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;border-bottom:1px solid #dce3ef;padding-bottom:14px}
+.workspace-tabs button{min-height:44px;flex:1 1 130px}
+.workspace-panel{min-width:0;scroll-margin-top:90px}
+.workspace-panel:focus{outline:2px solid #6266ea;outline-offset:4px}
+.adapt-objectives{border:1px solid #dce3ef;border-radius:12px;padding:18px;margin:20px 0;display:grid;gap:10px}
+.objective-choice{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid #dce3ef;border-radius:8px;cursor:pointer}
+.objective-choice:has(input:checked){border-color:#6266ea;background:#f2f3ff}
+.objective-choice input{flex:0 0 auto;margin-top:4px}
+.objective-choice small{display:block;margin-top:5px;line-height:1.5}
+.version-workspace [hidden]{display:none!important}
+.local-adaptation [hidden]{display:none!important}
+.version-workspace td input:focus{outline:3px solid #6266ea;outline-offset:2px}

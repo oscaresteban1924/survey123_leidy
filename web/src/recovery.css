@@ -1,0 +1,4 @@
+.recovery-page > .panel { margin-top: 20px; }
+.recovery-page article + article { border-top: 1px solid #e2e8f0; margin-top: 20px; padding-top: 8px; }
+.recovery-page article h3 { overflow-wrap: anywhere; font-size: 15px; }
+.recovery-page article p { line-height: 1.6; }

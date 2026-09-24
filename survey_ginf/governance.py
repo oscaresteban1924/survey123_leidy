@@ -100,6 +100,9 @@ class GovernanceLedger:
                 CREATE INDEX IF NOT EXISTS idx_artifacts_source ON artifacts(source_sha256);
                 """
             )
+            columns = {row[1] for row in con.execute("PRAGMA table_info(artifacts)")}
+            if "files_sha256" not in columns:
+                con.execute("ALTER TABLE artifacts ADD COLUMN files_sha256 TEXT")
 
     @staticmethod
     def _event_hash(event_id: str, ts: str, event_type: str, actor: str, run_id: str | None,
@@ -184,14 +187,21 @@ class GovernanceLedger:
                      output_path: str, output_sha256: str, audit_path: str | None = None,
                      summary_path: str | None = None, lineage_csv: str | None = None,
                      run_id: str | None = None) -> None:
+        from .io_utils import file_sha256
+
+        paths = [audit_path, summary_path, lineage_csv]
+        if lineage_csv:
+            paths.append(str(Path(lineage_csv).with_suffix(".json")))
+        hashes = {str(p): file_sha256(p) for p in paths if p and Path(p).is_file()}
         ts = datetime.now(timezone.utc).isoformat()
         with self._connect() as con:
             con.execute(
                 """INSERT OR REPLACE INTO artifacts(signature,source_sha256,recipe_sha256,catalog_fingerprint,
-                   policy_fingerprint,app_version,output_path,output_sha256,audit_path,summary_path,lineage_csv,created_at_utc,run_id)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   policy_fingerprint,app_version,output_path,output_sha256,audit_path,summary_path,lineage_csv,created_at_utc,run_id,files_sha256)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (signature, source_sha256, recipe_sha256, catalog_fingerprint, policy_fingerprint,
-                 app_version, output_path, output_sha256, audit_path, summary_path, lineage_csv, ts, run_id),
+                 app_version, output_path, output_sha256, audit_path, summary_path, lineage_csv, ts, run_id,
+                 _canonical_json(hashes)),
             )
         self.append("ARTIFACT_CACHED", {"signature": signature, "output_path": output_path,
                     "output_sha256": output_sha256}, run_id=run_id)

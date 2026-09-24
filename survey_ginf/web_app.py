@@ -29,7 +29,7 @@ def run_web_app() -> int:
     app = create_api()
     app.mount("/", StaticFiles(directory=static_dir, html=True), name="react")
     port = _available_port()
-    url = f"http://127.0.0.1:{port}"
+    url = f"http://127.0.0.1:{port}/#access_token={app.state.access_token}"
 
     def open_when_ready():
         time.sleep(0.8)

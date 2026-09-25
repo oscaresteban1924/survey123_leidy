@@ -29,6 +29,7 @@ test('condiciones encadenadas y guardado automático', async ({ page, request },
   await expect.poll(async () => (await (await request.get(base)).json()).design.questions[2].label).toBe('Cambio guardado automáticamente')
   page.on('dialog',dialog=>dialog.accept())
   await page.reload()
+  if (await page.getByRole('button',{name:'Menú',exact:true}).isVisible()) await page.getByRole('button',{name:'Menú',exact:true}).click()
   await page.getByRole('button',{name:'Crear encuesta',exact:true}).click()
   await page.getByRole('button',{name:'Guardar y definir la captura'}).click()
   await page.getByRole('button',{name:'Guardar y crear preguntas'}).click()

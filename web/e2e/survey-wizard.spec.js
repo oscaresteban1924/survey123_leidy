@@ -22,7 +22,7 @@ async function simulateArcGIS(page, request, { verifyOk = true, connectOk = true
     return route.fulfill({ status: 200, json: payloads[path] })
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Comenzar con Survey123' }).click()
+  await page.getByRole('button', { name: 'Conectar ArcGIS' }).click()
   return calls
 }
 
@@ -48,8 +48,9 @@ test('Survey123 guiado exige verificación y otra persona antes de publicar (por
   await page.setViewportSize({ width: 1280, height: 800 })
   await chooseForm(page)
   await expect(page.getByRole('radio', { name: /Encuesta de vivienda/ })).toHaveCount(0)
+  if (await page.getByRole('button',{name:'Menú',exact:true}).isVisible()) await page.getByRole('button',{name:'Menú',exact:true}).click()
   await page.getByRole('button', { name: 'Inicio', exact: true }).click()
-  await page.getByRole('button', { name: 'Comenzar con Survey123' }).click()
+  await page.getByRole('button', { name: 'Conectar ArcGIS' }).click()
   await expect(page.getByRole('radio', { name: /Visitas de campo/ })).toBeChecked()
   await page.screenshot({ path: testInfo.outputPath('survey-choice.png'), fullPage: true })
   await page.getByRole('button', { name: 'Preparar copia para revisar' }).click()

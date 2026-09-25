@@ -1,3 +1,56 @@
+## 7.16.0 — Módulos, elementos y correspondencia del XLSForm
+
+- Grupos simples con orden, asignación de elementos y protección de dependencias.
+- Paleta para insertar elementos; texto multilínea, hora y nota informativa.
+- Introducción exportada, presentación de texto y selección única alineada con la vista previa.
+- Lectura del XLSForm final y bloqueo de paquetes con divergencias estructurales.
+- Informe correspondencia.json y regeneración de paquetes anteriores sin control.
+- Documentación explícita del alcance y aceptación en Survey123.
+
+## 7.15.0 — Vista previa en vivo del constructor
+
+- Panel visible desde Proyecto y disponible durante los cuatro pasos.
+- Acceso directo a editor y vista previa en pantallas pequeñas.
+- Presentación de teléfono y pantalla amplia, estado vacío y contador de preguntas visibles.
+- Selección múltiple mediante casillas, ayudas y errores junto al campo.
+- Conservación de las respuestas al alternar vistas y explicación de funciones que requieren Survey123.
+
+## 7.14.0 — Controles del constructor
+
+- Límites de longitud y selección múltiple, validados por el servidor y exportados al XLSForm.
+- Mensajes de corrección y longitud de almacenamiento para texto largo.
+- Vista previa con respuestas controladas y comprobación de respuestas de ejemplo.
+- Protección de eliminación y orden de preguntas con dependencias.
+- Compatibilidad con borradores y huellas de paquetes anteriores sin controles nuevos.
+
+## 7.13.0 — Estudio de formularios y documentación integrada
+
+- Inicio con navegación contrastada, jerarquía de acciones y recorrido de adaptación.
+- Editor por tareas con comparación del original, restablecimiento individual y vista de redacción.
+- Datos del proyecto separados del contenido, responsable disponible en la revisión final.
+- Guía local con ocho artículos, búsqueda sin distinción de tildes, ejemplos y términos.
+- Documentación de usuario, diseño, accesibilidad y mantenimiento.
+- Protección contra eventos de paneles interiores que cerraban la adaptación.
+
+## 7.12.0 — Espacio de trabajo directo
+
+- Inicio compacto con importación de XLSForm/ZIP que abre directamente el editor.
+- Selección explícita entre archivo local y cuenta ArcGIS.
+- Trabajo guardado en lista con búsqueda y continuación, sin identificadores técnicos en los botones visibles.
+- Formularios, pruebas/revisión y respaldos en secciones separadas.
+- Navegación clara en escritorio y menú plegable accesible en móvil.
+- Diseño claro, tipografía moderada, menos bloques informativos y detalles técnicos bajo consulta.
+
+## 7.11.0 — Interfaz orientada al trabajo con formularios
+
+- Inicio reorganizado: adaptar y copiar como acción principal, recorrido explicado y tareas secundarias diferenciadas.
+- Adaptaciones guardadas con búsqueda, estados de carga, recuperación ante errores y continuación directa.
+- Navegación móvil con etiquetas visibles y acceso por teclado al contenido principal.
+- Progreso de cuatro pasos en la adaptación local y selección de archivos con instrucciones.
+- Errores persistentes con cierre explícito; avisos de éxito legibles y diferenciados.
+- Respaldo bajo una sección desplegable y seguimiento compacto cuando no hay versiones.
+- Pruebas de navegador para búsqueda, recuperación de consultas, teclado, móvil y permanencia de errores.
+
 ## 7.10.0 — Correcciones de seguridad y separación de responsabilidades
 
 - API local protegida por clave aleatoria por arranque; interfaz y descargas autenticadas.

@@ -1,0 +1,9 @@
+
+Running 4 tests using 1 worker
+
+  ok 1 e2e\interface.spec.js:4:1 › inicio permite buscar trabajo, retomar adaptación y navegar con teclado en móvil (946ms)
+  ok 2 e2e\interface.spec.js:35:1 › una consulta fallida ofrece recuperación sin presentar una lista vacía como resultado (384ms)
+  ok 3 e2e\interface.spec.js:50:1 › los errores no desaparecen antes de poder leerlos y se pueden cerrar (7.3s)
+  ok 4 e2e\interface.spec.js:63:1 › importar desde inicio abre el editor sin recorrer pantallas intermedias (561ms)
+
+  4 passed (12.6s)

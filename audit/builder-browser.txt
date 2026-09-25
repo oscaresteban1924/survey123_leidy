@@ -1,0 +1,73 @@
+[WebServer] INFO:     Started server process [28020]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8766 (Press CTRL+C to quit)
+
+Running 20 tests using 1 worker
+
+(node:50636) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 e2e\builder-limits.spec.js:2:1 › límites, vista previa y protección de dependencias del constructor (1.2s)
+  ok  2 e2e\designer.spec.js:3:1 › crear encuesta: guía, bloqueos, vista previa, exportación real y recuperación (4.3s)
+  ok  3 e2e\experience.spec.js:3:1 › preparar archivos en tres pasos y conservar el avance al cambiar de sección (4.0s)
+  ok  4 e2e\interface.spec.js:4:1 › inicio permite buscar trabajo, retomar adaptación y navegar con teclado en móvil (978ms)
+  ok  5 e2e\interface.spec.js:35:1 › una consulta fallida ofrece recuperación sin presentar una lista vacía como resultado (436ms)
+  ok  6 e2e\interface.spec.js:50:1 › los errores no desaparecen antes de poder leerlos y se pueden cerrar (7.4s)
+  ok  7 e2e\interface.spec.js:63:1 › importar desde inicio abre el editor sin recorrer pantallas intermedias (670ms)
+  ok  8 e2e\local-adaptation.spec.js:3:1 › adaptar XLSForm complejo conserva reglas y muestra comparación antes de descargar (873ms)
+  x   9 e2e\project-workflow.spec.js:3:1 › proyecto completo, regla guiada, respuestas corregidas y revisión vinculada (7.9s)
+(node:4664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 10 e2e\review.spec.js:3:1 › editar invalida aprobación y aplicar crea una entrega recuperable (5.8s)
+  ok 11 e2e\security.spec.js:3:1 › launcher fragment authenticates requests and downloads without injected headers (537ms)
+  ok 12 e2e\studio.spec.js:2:1 › guía contextual, comparación y restablecimiento conservan el trabajo (1.8s)
+  ok 13 e2e\survey-wizard.spec.js:41:1 › Survey123 guiado exige verificación y otra persona antes de publicar (portal simulado) (1.5s)
+  ok 14 e2e\survey-wizard.spec.js:75:1 › la verificación fallida conserva el formulario y bloquea la aprobación (689ms)
+  ok 15 e2e\survey-wizard.spec.js:85:1 › fallo de conexión visible y contraseña retirada de la pantalla (509ms)
+  ok 16 e2e\z-design-recovery.spec.js:3:1 › condiciones encadenadas y guardado automático (9.0s)
+  ok 17 e2e\zz-project-tools.spec.js:4:1 › reanudar adaptación, corregir sin perder original y recuperar respaldo (3.9s)
+  ok 18 e2e\zz-project-tools.spec.js:60:1 › tablas anidadas orientan la corrección de vínculos (2.5s)
+  ok 19 e2e\zzz-workspace-guidance.spec.js:4:1 › siguiente paso, error en otra página y requisitos con evidencia (3.5s)
+  ok 20 e2e\zzz-workspace-guidance.spec.js:56:1 › adaptar por objetivos conserva textos y recupera la tarea desde el inicio (1.5s)
+
+
+  1) e2e\project-workflow.spec.js:3:1 › proyecto completo, regla guiada, respuestas corregidas y revisión vinculada 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Componentes encontrados y textos que puede adaptar' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Componentes encontrados y textos que puede adaptar' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Componentes encontrados y textos que puede adaptar' })
+
+
+      46 |   await tracking.getByRole('button',{name:'Resumen',exact:true}).click()
+      47 |   await tracking.getByRole('button',{name:'Editar una copia de esta versión'}).click()
+    > 48 |   await expect(page.getByRole('heading',{name:'Componentes encontrados y textos que puede adaptar'})).toBeVisible()
+         |                                                                                                       ^
+      49 |   await page.setViewportSize({width:390,height:844})
+      50 |   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+      51 |   await page.screenshot({path:info.outputPath('proyecto-continuar-mobile.png'),fullPage:true})
+        at D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\web\e2e\project-workflow.spec.js:48:103
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\project-workflow-proyecto--8cf72-egidas-y-revisión-vinculada\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\project-workflow-proyecto--8cf72-egidas-y-revisión-vinculada\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\project-workflow-proyecto--8cf72-egidas-y-revisión-vinculada\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\project-workflow-proyecto--8cf72-egidas-y-revisión-vinculada\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    e2e\project-workflow.spec.js:3:1 › proyecto completo, regla guiada, respuestas corregidas y revisión vinculada 
+  19 passed (1.1m)

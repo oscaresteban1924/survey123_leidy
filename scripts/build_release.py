@@ -74,6 +74,8 @@ with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr('instalar.ps1', installer)
     z.writestr('iniciar.bat', launcher.replace('\n', '\r\n'))
     z.writestr('LEEME.txt', readme)
+    for guide in ('GUIA_USUARIO.md', 'SISTEMA_DISENO.md', 'CREACION_ROBUSTA.md', 'MODULOS_Y_CORRESPONDENCIA.md'):
+        z.write(root / 'docs' / guide, 'documentacion/' + guide)
     z.writestr('SHA256SUMS.txt', f'{digest}  {wheel.name}\n')
 checksums = {wheel.name: digest, archive.name: hashlib.sha256(archive.read_bytes()).hexdigest()}
 (root / 'dist' / f'SHA256SUMS-{version}.txt').write_text(''.join(f'{v}  {k}\n' for k, v in checksums.items()))

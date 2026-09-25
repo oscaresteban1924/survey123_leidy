@@ -47,7 +47,7 @@ from .policy import load_policy
 from .custom_rules import load_rulepack
 from .shapefile_input import inspect_shapefile_archive
 from .attestation import verify_attestation
-from .survey_builder import SurveyDesign, assess as assess_design, build_pilot, _write_json
+from .survey_builder import SurveyDesign, assess as assess_design, build_pilot, _write_json, compatible_design_hashes
 from .design_history import load_record, write_record, history
 from .design_import import import_xlsform
 from .requirement_trace import TEST_CASES
@@ -591,7 +591,7 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
         state = store.get(session_id)
         with state.lock:
             saved, recovery_warnings = load_record(state.root)
-            design_hash = hashlib.sha256(SurveyDesign.model_validate(saved['design']).model_dump_json().encode()).hexdigest()
+            design_hashes = compatible_design_hashes(SurveyDesign.model_validate(saved['design']))
             receipts = sorted((state.root / 'survey_pilots').glob('*/receipt.json'), key=lambda p: p.stat().st_mtime, reverse=True)
             saved['bundle'] = None
             saved['warnings'] = recovery_warnings
@@ -610,7 +610,7 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
                                    or type(check.get('step')) is not int or not 0 <= check['step'] <= 3
                                    for check in receipt['assessment'].get('checks', []))):
                         raise ValueError('Recibo incompleto')
-                    if receipt['assessment']['design_sha256'] == design_hash and saved['bundle'] is None:
+                    if receipt['assessment']['design_sha256'] in design_hashes and saved['bundle'] is None:
                         saved['bundle'] = receipt
                 except (OSError, ValueError, TypeError):
                     saved['warnings'].append('Se omitió un recibo de piloto dañado. Su borrador se conserva; puede generar otro paquete.')

@@ -1,0 +1,17 @@
+Collecting build
+  Downloading build-1.6.1-py3-none-any.whl.metadata (5.6 kB)
+Collecting psutil
+  Downloading psutil-7.2.2-cp37-abi3-win_amd64.whl.metadata (22 kB)
+Requirement already satisfied: packaging>=24.0 in .\.venv\Lib\site-packages (from build) (26.3)
+Collecting pyproject_hooks (from build)
+  Downloading pyproject_hooks-1.3.3-py3-none-any.whl.metadata (1.3 kB)
+Requirement already satisfied: colorama in .\.venv\Lib\site-packages (from build) (0.4.6)
+Downloading build-1.6.1-py3-none-any.whl (31 kB)
+Downloading psutil-7.2.2-cp37-abi3-win_amd64.whl (137 kB)
+Downloading pyproject_hooks-1.3.3-py3-none-any.whl (10 kB)
+Installing collected packages: pyproject_hooks, psutil, build
+
+Successfully installed build-1.6.1 psutil-7.2.2 pyproject_hooks-1.3.3
+
+[notice] A new release of pip is available: 26.1.2 -> 26.2.1
+[notice] To update, run: D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\.venv\Scripts\python.exe -m pip install --upgrade pip

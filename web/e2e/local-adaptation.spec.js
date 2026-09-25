@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 test('adaptar XLSForm complejo conserva reglas y muestra comparación antes de descargar', async ({page, request}, info) => {
   await page.goto('/')
-  await page.getByRole('button', {name:'Comenzar con Survey123'}).click()
+  await page.getByRole('button', {name:'Conectar ArcGIS'}).click()
   await page.getByText('Adaptar un archivo XLSForm de este equipo, sin conectar ArcGIS', {exact:true}).click()
   await page.getByLabel('Seleccione el XLSForm original o proyecto ZIP').setInputFiles('e2e/fixtures/complex-survey.xlsx')
   await expect(page.getByText('1 repeticiones', {exact:true})).toBeVisible()

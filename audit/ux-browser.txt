@@ -1,0 +1,16 @@
+[WebServer] INFO:     Started server process [49564]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8766 (Press CTRL+C to quit)
+
+Running 5 tests using 1 worker
+
+(node:30396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 e2e\experience.spec.js:3:1 › preparar archivos en tres pasos y conservar el avance al cambiar de sección (5.5s)
+  ok 2 e2e\review.spec.js:3:1 › editar invalida aprobación y aplicar crea una entrega recuperable (6.2s)
+  ok 3 e2e\survey-wizard.spec.js:38:1 › Survey123 guiado exige verificación y otra persona antes de publicar (portal simulado) (2.1s)
+  ok 4 e2e\survey-wizard.spec.js:70:1 › la verificación fallida conserva el formulario y bloquea la aprobación (818ms)
+  ok 5 e2e\survey-wizard.spec.js:80:1 › fallo de conexión visible y contraseña retirada de la pantalla (754ms)
+
+  5 passed (23.4s)

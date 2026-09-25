@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ok 1 e2e\evaluation.spec.js:3:1 › evaluación: condiciones encadenadas y recuperación de edición no guardada (1.3s)
+
+  1 passed (4.5s)

@@ -25,14 +25,28 @@ class Question(BaseModel):
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
     id: str = Field(pattern=r'^q_[a-z0-9_]{1,28}$')
     label: str = Field(default='', max_length=250)
-    kind: Literal['text', 'integer', 'decimal', 'select_one', 'select_multiple', 'date', 'image'] = 'text'
+    kind: Literal['text', 'integer', 'decimal', 'select_one', 'select_multiple', 'date', 'time', 'image', 'note'] = 'text'
     hint: str = Field(default='', max_length=500)
     required: bool = True
     choices: list[str] = Field(default_factory=list, max_length=100)
     minimum: float | None = Field(default=None, allow_inf_nan=False)
     maximum: float | None = Field(default=None, allow_inf_nan=False)
+    min_length: int | None = Field(default=None, ge=0, le=4000)
+    max_length: int | None = Field(default=None, ge=1, le=4000)
+    min_selections: int | None = Field(default=None, ge=0, le=100)
+    max_selections: int | None = Field(default=None, ge=1, le=100)
+    constraint_message: str = Field(default='', max_length=500)
     show_if: str = ''
     show_value: int | None = Field(default=None, ge=1, le=100)
+    module: str = Field(default='', pattern=r'^(|m_[a-z0-9_]{1,28})$')
+    appearance: Literal['', 'multiline'] = ''
+
+
+class SurveyModule(BaseModel):
+    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+    id: str = Field(pattern=r'^m_[a-z0-9_]{1,28}$')
+    label: str = Field(default='', max_length=120)
+    hint: str = Field(default='', max_length=500)
 
 
 class SurveyDesign(BaseModel):
@@ -47,12 +61,33 @@ class SurveyDesign(BaseModel):
     manzana: bool = False
     manzana_reason: str = Field(default='', max_length=500)
     questions: list[Question] = Field(default_factory=list, max_length=100)
+    modules: list[SurveyModule] = Field(default_factory=list, max_length=20)
 
     @model_validator(mode='after')
     def safe_text(self):
         if re.search(r'\\u00(?:0[0-8bcef]|1[0-9a-f])', self.model_dump_json(), re.I):
             raise ValueError('El diseño contiene caracteres de control no admitidos. Vuelva a escribir el texto afectado.')
         return self
+
+
+
+def compatible_design_hashes(design: SurveyDesign) -> set[str]:
+    """Match pre-limit pilots only when no new constraint has been configured."""
+    hashes = {hashlib.sha256(design.model_dump_json().encode()).hexdigest()}
+    legacy = design.model_dump()
+    if design.modules or any(q.module or q.appearance for q in design.questions):
+        return hashes
+    legacy.pop('modules')
+    for question in legacy['questions']:
+        question.pop('module'); question.pop('appearance')
+    hashes.add(hashlib.sha256(json.dumps(legacy, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest())
+    fields = {'min_length', 'max_length', 'min_selections', 'max_selections', 'constraint_message'}
+    if all(all(getattr(q, field) in (None, '') for field in fields) for q in design.questions):
+        for question in legacy['questions']:
+            for field in fields:
+                question.pop(field)
+        hashes.add(hashlib.sha256(json.dumps(legacy, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest())
+    return hashes
 
 
 def question_relevance(question, questions):
@@ -74,6 +109,8 @@ def assess(design: SurveyDesign, territory: TerritoryResolver | None = None) -> 
     def check(code, title, passed, action, step):
         checks.append(dict(code=code, title=title, status='PASS' if passed else 'BLOCK', action=action, step=step))
 
+    literal_texts = [design.purpose, *(m.label for m in design.modules), *(m.hint for m in design.modules), *(text for q in design.questions for text in [q.label, q.hint, q.constraint_message, *q.choices])]
+    check('LITERAL_TEXT', 'Textos sin instrucciones de presentación no admitidas', not any(re.search(r'<[A-Za-z/!]|\$\{', text) for text in literal_texts), 'Utilice texto plano. Las etiquetas HTML y referencias ${...} no se representan en esta vista previa.', 2)
     check('PROJECT', 'Objetivo y responsable identificados', bool(design.title and design.purpose and design.author),
           'Complete el nombre, el objetivo y la persona responsable.', 0)
     check('ACCURACY', 'Precisión definida para este proyecto', bool(design.accuracy and design.accuracy_reason),
@@ -88,9 +125,20 @@ def assess(design: SurveyDesign, territory: TerritoryResolver | None = None) -> 
     ids = [q.id for q in design.questions]
     check('QUESTIONS', 'Preguntas del proyecto', bool(ids) and len(ids) == len(set(ids)),
           'Agregue al menos una pregunta; los identificadores no pueden repetirse.', 2)
+    module_ids = [m.id for m in design.modules]
+    sequence = [q.module for i, q in enumerate(design.questions) if i == 0 or q.module != design.questions[i-1].module]
+    expected = [key for key in ['', *module_ids] if any(q.module == key for q in design.questions)]
+    check('MODULES', 'Módulos definidos y ordenados', len(module_ids) == len(set(module_ids)) and all(m.label and any(q.module == m.id for q in design.questions) for m in design.modules) and sequence == expected,
+          'Nombre cada módulo, agregue al menos un elemento y mantenga sus preguntas juntas en el orden de los módulos.', 2)
     preceding = {}
     for index, q in enumerate(design.questions):
         issues = []
+        if q.module and q.module not in module_ids:
+            issues.append('seleccione un módulo existente')
+        if q.appearance and q.kind != 'text':
+            issues.append('el texto de varias líneas solo aplica al tipo texto')
+        if q.kind == 'note' and q.required:
+            issues.append('una nota informativa no puede ser obligatoria')
         if not q.label:
             issues.append('escriba el texto de la pregunta')
         if q.kind.startswith('select_') and (len(q.choices) < 2 or any(not c.strip() or len(c) > 200 for c in q.choices) or len({c.strip().casefold() for c in q.choices}) != len(q.choices)):
@@ -102,6 +150,20 @@ def assess(design: SurveyDesign, territory: TerritoryResolver | None = None) -> 
                 issues.append('los límites de un número entero deben ser enteros')
         elif q.minimum is not None or q.maximum is not None:
             issues.append('los límites solo aplican a números')
+        for expected, low, high, description in [
+            ('text', q.min_length, q.max_length, 'longitud del texto'),
+            ('select_multiple', q.min_selections, q.max_selections, 'cantidad de opciones'),
+        ]:
+            if q.kind != expected and (low is not None or high is not None):
+                issues.append(f'los límites de {description} no aplican a este tipo de respuesta')
+            if low is not None and high is not None and low > high:
+                issues.append(f'el mínimo de {description} no puede superar el máximo')
+        if q.kind == 'text' and q.min_length is not None and q.min_length > (q.max_length or 255):
+            issues.append('defina un máximo de texto que permita alcanzar el mínimo')
+        if q.kind == 'select_multiple' and any(n is not None and n > len(q.choices) for n in (q.min_selections, q.max_selections)):
+            issues.append('la cantidad de selecciones no puede superar las opciones disponibles')
+        if not q.kind.startswith('select_') and q.choices:
+            issues.append('retire las opciones que no aplican a este tipo de respuesta')
         if q.show_if:
             parent = preceding.get(q.show_if)
             if not parent or parent.kind != 'select_one' or not q.show_value or q.show_value > len(parent.choices):
@@ -154,6 +216,7 @@ def build_pilot(design: SurveyDesign, root: Path) -> dict:
     def add(**values):
         survey.append([values.get(h, '') for h in headers])
 
+    add(type='note', name='design_introduction', label=design.purpose)
     add(type='geopoint', name='ubicacion_gps', label='Espere a que el GPS encuentre su ubicación',
         hint='La posición se toma del dispositivo. Si la precisión no alcanza el límite, espere o busque un lugar con mejor señal.',
         required='yes', default='position', readonly='yes')
@@ -195,7 +258,20 @@ def build_pilot(design: SurveyDesign, root: Path) -> dict:
     def add(**values):
         sheet.append([values.get(cell.value, '') for cell in sheet[1]])
 
+    if 'bind::esri:fieldLength' not in columns:
+        sheet.cell(1, sheet.max_column + 1, 'bind::esri:fieldLength')
+    if 'appearance' not in columns:
+        sheet.cell(1, sheet.max_column + 1, 'appearance')
+    active_module = ''
+    modules = {m.id: m for m in design.modules}
     for q in design.questions:
+        if q.module != active_module:
+            if active_module:
+                add(type='end group')
+            active_module = q.module
+            if active_module:
+                module = modules[active_module]
+                add(type='begin group', name=module.id, label=module.label, hint=module.hint)
         kind = q.kind
         if kind.startswith('select_'):
             kind += f' opciones_{q.id}'
@@ -206,9 +282,22 @@ def build_pilot(design: SurveyDesign, root: Path) -> dict:
             bounds.append(f". >= {_number_literal(q.minimum)}")
         if q.maximum is not None:
             bounds.append(f". <= {_number_literal(q.maximum)}")
-        add(type=kind, name=q.id, label=q.label, hint=q.hint, required='yes' if q.required else '',
+        if q.kind == 'text':
+            if q.min_length is not None:
+                bounds.append(f'string-length(.) >= {q.min_length}')
+            bounds.append(f'string-length(.) <= {q.max_length or 255}')
+        if q.kind == 'select_multiple':
+            if q.min_selections is not None:
+                bounds.append(f'count-selected(.) >= {q.min_selections}')
+            if q.max_selections is not None:
+                bounds.append(f'count-selected(.) <= {q.max_selections}')
+        default_message = 'Revise la longitud del texto.' if q.kind == 'text' else 'Revise la cantidad de opciones seleccionadas.' if q.kind == 'select_multiple' else 'Revise el valor: está fuera del rango permitido.'
+        add(type=kind, name=q.id, appearance='minimal' if q.kind == 'select_one' else q.appearance, label=q.label, hint=q.hint, required='yes' if q.required else '',
             relevant=question_relevance(q, design.questions),
-            constraint=' and '.join(bounds), constraint_message='Revise el valor: está fuera del rango permitido.' if bounds else '')
+            constraint=' and '.join(bounds), constraint_message=(q.constraint_message or default_message) if bounds else '',
+            **{'bind::esri:fieldLength': max(255, (q.max_length or 254) + 1) if q.kind == 'text' else ''})
+    if active_module:
+        add(type='end group')
     barrio_formula = "''"
     for comuna in reversed(territory.comunas):
         code = comuna['code']
@@ -232,6 +321,12 @@ def build_pilot(design: SurveyDesign, root: Path) -> dict:
     issues.extend(x.message for x in scan_xlsform(directory / 'encuesta.xlsx', target=design.capture_target, public=False).blockers)
     if issues:
         raise ValueError('El formulario generado no superó los controles: ' + '; '.join(issues))
+    from .design_fidelity import verify_design_export
+    fidelity = verify_design_export(design, directory / 'encuesta.xlsx')
+    if not fidelity['ok']:
+        raise ValueError('El XLSForm no coincide con el diseño: ' + '; '.join(fidelity['differences']))
+    _write_json(directory / 'correspondencia.json', fidelity)
+    assessment['fidelity'] = fidelity
     assessment['checks'].extend(dict(code=code, title=title, status='PASS', action=action, step=3) for code, title, action in [
         ('GENERATED_GPS', 'GPS obligatorio, precisión y edición protegida', 'Comprobado en encuesta.xlsx; falta la prueba en dispositivo.'),
         ('GENERATED_TERRITORY', 'Comuna y barrio obligatorios, con códigos relacionados', 'Códigos tomados del catálogo; el cálculo de barrio depende de la comuna actual.'),

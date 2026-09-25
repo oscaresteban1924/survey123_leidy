@@ -47,9 +47,9 @@ jobs:
         with:
           name: release-and-browser-results
           path: |
-            dist/*7.10.0*.whl
-            dist/*7.10.0*.zip
-            dist/*7.10.0*.txt
-            dist/BUILD_INFO-7.10.0.json
+            dist/*7.16.0*.whl
+            dist/*7.16.0*.zip
+            dist/*7.16.0*.txt
+            dist/BUILD_INFO-7.16.0.json
             web/playwright-report/
             web/test-results/

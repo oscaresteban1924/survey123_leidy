@@ -1,11 +1,14 @@
+import SurveyPreview from './SurveyPreview'
+import { dependencyIssue, visibleQuestionIds } from './designValidation'
+import HelpCenter from './HelpCenter'
 import VersionWorkspace from './VersionWorkspace'
 import { cloneElement, useId, useEffect, useRef, useState } from 'react'
 import './designer.css'
 import DesignEvidence from './DesignEvidence'
 
 const steps = ['Proyecto', 'Condiciones de captura', 'Preguntas del formulario', 'Revisión y validación']
-const kinds = { text: 'Texto', integer: 'Número entero', decimal: 'Número decimal', select_one: 'Elegir una opción', select_multiple: 'Elegir varias opciones', date: 'Fecha', image: 'Fotografía' }
-const question = (patch = {}) => ({ id: `q_${crypto.randomUUID().replaceAll('-', '').slice(0, 12)}`, label: '', kind: 'text', hint: '', required: true, choices: [], minimum: null, maximum: null, show_if: '', show_value: null, ...patch })
+const kinds = { text: 'Texto', integer: 'Número entero', decimal: 'Número decimal', select_one: 'Elegir una opción', select_multiple: 'Elegir varias opciones', date: 'Fecha', time: 'Hora', image: 'Fotografía', note: 'Nota informativa' }
+const question = (patch = {}) => ({ id: `q_${crypto.randomUUID().replaceAll('-', '').slice(0, 12)}`, label: '', kind: 'text', hint: '', required: true, choices: [], minimum: null, maximum: null, min_length:null,max_length:null,min_selections:null,max_selections:null,constraint_message:'', show_if: '', show_value: null, ...patch })
 const templates = {
   visita: { name: 'Visita de campo', questions: [{ label: '¿Qué observó durante la visita?', kind: 'text' }, { label: '¿Requiere seguimiento?', kind: 'select_one', choices: ['Sí', 'No'] }, { label: 'Fotografía de la visita', kind: 'image', required: false }] },
   inventario: { name: 'Inventario de elementos', questions: [{ label: 'Nombre del elemento' }, { label: 'Estado del elemento', kind: 'select_one', choices: ['Bueno', 'Regular', 'Malo'] }, { label: 'Cantidad', kind: 'integer', minimum: 1 }] },
@@ -18,6 +21,8 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
   const [assessment, setAssessment] = useState(null), [bundle, setBundle] = useState(null), [answers, setAnswers] = useState({})
   const [recoveryWarnings, setRecoveryWarnings] = useState([])
   const [deleted, setDeleted] = useState(null), [preview, setPreview] = useState(false)
+  const [previewChecked,setPreviewChecked] = useState(false)
+  const [targetModule,setTargetModule] = useState('')
   const heading = useRef(null)
   const draftRef = useRef(null), revisionRef = useRef(0), savingRef = useRef(null)
   const [saving, setSaving] = useState(false), [saveError, setSaveError] = useState(''), [versions, setVersions] = useState(null), [library, setLibrary] = useState(null)
@@ -25,7 +30,7 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
   revisionRef.current = revision
   const base = `/api/sessions/${session?.id}/designer`
   const load = async () => {
-    try { const saved = await request(base); setRecoveryWarnings(saved.warnings || []); setDraft(saved.design); setRevision(saved.revision); revisionRef.current = saved.revision; setDirty(false); setSaveError(''); setError(''); setAssessment(saved.bundle?.assessment || null); setBundle(saved.bundle || null); if (saved.bundle) setStep(3) }
+    try { const saved = await request(base); setRecoveryWarnings(saved.warnings || []); setDeleted(null); setPreviewChecked(false); setDraft(saved.design); setRevision(saved.revision); revisionRef.current = saved.revision; setDirty(false); setSaveError(''); setError(''); setAssessment(saved.bundle?.assessment || null); setBundle(saved.bundle || null); if (saved.bundle) setStep(3) }
     catch (e) { setError(e.message) }
   }
   useEffect(() => { if (session) load() }, [session?.id])
@@ -35,7 +40,18 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty])
-  const edit = patch => { setDraft(d => ({ ...d, ...patch })); setDirty(true); setAssessment(null); setBundle(null); setError(''); setAnswers({}) }
+  const edit = patch => { setDraft(d => ({ ...d, ...patch })); setDirty(true); setPreviewChecked(false); setAssessment(null); setBundle(null); setError(''); setAnswers({}) }
+  const organize = (questions, modules) => ['', ...modules.map(m=>m.id)].flatMap(id=>questions.filter(q=>(q.module || '')===id))
+  const applyStructure = (questions, modules) => {
+    const ordered=organize(questions, modules), invalid=dependencyIssue(ordered)
+    if(invalid){setError(`No se puede reorganizar: «${invalid.label || 'Pregunta sin título'}» debe estar después de la pregunta de su condición.`);return false}
+    edit({questions:ordered,modules}); return true
+  }
+  const addElement = (kind, appearance='') => {
+    const module=(draft.modules || []).some(m=>m.id===targetModule) ? targetModule : ''
+    const item=question({kind,appearance,module,required:kind!=='note'})
+    if(applyStructure([...draft.questions,item],draft.modules || [])) requestAnimationFrame(()=>document.getElementById(item.id)?.focus())
+  }
   const editQuestion = (id, patch) => edit({ questions: draft.questions.map(q => q.id === id ? { ...q, ...patch } : q.show_if === id && ('choices' in patch || 'kind' in patch) ? { ...q, show_value: null } : q) })
   const json = body => ({ headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   const perform = async action => {
@@ -66,7 +82,7 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
     await save()
     const saved = await request(`${base}?revision=${revisionRef.current}`, { method: 'PUT', ...json(record.design) })
     setDraft(saved.design); draftRef.current = saved.design; setRevision(saved.revision); revisionRef.current = saved.revision
-    setDirty(false); setVersions(null); setBundle(null); setAssessment(null); setAnswers({}); setStep(0)
+    setDirty(false); setVersions(null); setDeleted(null); setBundle(null); setAssessment(null); setAnswers({}); setStep(0)
     notify('Versión recuperada. La versión anterior permanece en el historial.', 'success')
   })
   const handledEntry = useRef(null)
@@ -93,7 +109,7 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
       await save()
       const saved = await request(`${base}?revision=${revisionRef.current}`, { method: 'PUT', ...json(design) })
       setDraft(saved.design); draftRef.current = saved.design; setRevision(saved.revision); revisionRef.current = saved.revision
-      setDirty(false); setBundle(null); setAssessment(null); setStep(0); setAnswers({})
+      setDirty(false); setDeleted(null); setBundle(null); setAssessment(null); setStep(0); setAnswers({})
       notify('Diseño importado. El borrador anterior permanece en el historial.', 'success')
     })
   }
@@ -119,28 +135,23 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
   })
   const move = (index, offset) => {
     const items = [...draft.questions]; [items[index], items[index + offset]] = [items[index + offset], items[index]]
+    if ((items[index].module || '') !== (items[index+offset].module || '')) {setError('Para cambiar de módulo utilice «Módulo del elemento».');return}
+    const invalid = dependencyIssue(items)
+    if (invalid) { setError(`No se puede cambiar ese orden: «${invalid.label || 'Pregunta sin título'}» debe permanecer después de la pregunta que controla su aparición.`); return }
     edit({ questions: items })
   }
-  const visibleIds = values => {
-    const ids = new Set()
-    for (const q of draft.questions) if (!q.show_if || (ids.has(q.show_if) && values[q.show_if] === String(q.show_value))) ids.add(q.id)
-    return ids
-  }
-  const visible = q => visibleIds(answers).has(q.id)
+  const visibleIds = values => visibleQuestionIds(draft.questions, values)
   const answer = (id, value) => setAnswers(previous => {
     const updated = { ...previous, [id]: value }, ids = visibleIds(updated)
     return Object.fromEntries(Object.entries(updated).filter(([key]) => ids.has(key)))
   })
-  const renderPreview = () => <aside className="designer-preview" aria-label="Vista previa orientativa">
-    <p className="eyebrow">VISTA PREVIA ORIENTATIVA</p><h2>{draft.title || 'Su nueva encuesta'}</h2><p>{draft.purpose || 'Aquí aparecerá el objetivo de su encuesta.'}</p>
-    <div className="protected-fields"><strong>Ubicación y datos de captura</strong><p>GPS · comuna · barrio · fecha y horas · dispositivo · X/Y · identificador</p><small>Se agregan automáticamente al formulario. La prueba real se realiza en Survey123.</small></div>
-    {draft.questions.filter(visible).map(q => <Field key={q.id} label={`${q.label || 'Pregunta sin título'}${q.required ? ' *' : ''}`} hint={q.hint}>
-      {q.kind === 'select_one' ? <select value={answers[q.id] || ''} onChange={e => answer(q.id, e.target.value)}><option value="">Seleccione una opción</option>{q.choices.map((c, i) => <option key={i} value={i + 1}>{c}</option>)}</select>
-        : q.kind === 'select_multiple' ? <select multiple aria-label={q.label}>{q.choices.map((c, i) => <option key={i}>{c}</option>)}</select>
-          : q.kind === 'image' ? <span className="preview-photo">Aquí se tomará o adjuntará una fotografía</span>
-            : <input type={q.kind === 'date' ? 'date' : ['integer', 'decimal'].includes(q.kind) ? 'number' : 'text'} min={q.minimum ?? undefined} max={q.maximum ?? undefined} step={q.kind === 'decimal' ? 'any' : 1} />}
-    </Field>)}<small>Los datos escritos aquí no se envían ni se guardan. No simula GPS ni valida fórmulas de Survey123.</small>
-  </aside>
+  const selectPanel = showPreview => {
+    setPreview(showPreview)
+    requestAnimationFrame(()=>{
+      const element=document.querySelector(showPreview ? '#survey-live-preview h2' : '#survey-design-editor h2')
+      element?.focus(); element?.scrollIntoView({block:'nearest'})
+    })
+  }
   if (!draft) return <main className="page"><h1>Crear nueva encuesta</h1><p role="status">{error || 'Cargando su espacio de diseño…'}</p>{error && <button onClick={load}>Reintentar</button>}</main>
   const blockers = assessment?.checks.filter(c => c.status === 'BLOCK') || []
   return <main className="page survey-designer">
@@ -159,7 +170,8 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
       {versions && <ul>{versions.map(record => <li key={record.revision}>Versión {record.revision}: {record.design.title || 'Sin título'} <button disabled={busy || saving} onClick={() => restore(record)}>Recuperar versión {record.revision}</button></li>)}</ul>}
     </details>
     <ol className="wizard-stages" aria-label="Pasos para crear la encuesta">{steps.map((label, i) => <li key={label} className={i <= step ? 'reached' : ''} aria-current={i === step ? 'step' : undefined}><span>{i + 1}</span>{label}</li>)}</ol>
-    <div className={`designer-layout ${preview ? 'with-preview' : ''}`}><section className="wizard-card" aria-busy={busy}>
+    <nav className="designer-view-switch" aria-label="Vistas del constructor"><button aria-pressed={!preview} aria-controls="survey-design-editor" onClick={()=>selectPanel(false)}>Editar formulario</button><button aria-pressed={preview} aria-controls="survey-live-preview" onClick={()=>selectPanel(true)}>Vista previa del formulario</button><span>Edite y pruebe antes de generar la encuesta.</span></nav>
+    <div className={`designer-layout with-preview ${preview ? 'preview-focused' : 'editor-focused'}`}><section id="survey-design-editor" className="wizard-card" aria-busy={busy}>
       <fieldset disabled={busy} className="designer-fields">
       {step === 0 && <>
         <h2 tabIndex={-1} ref={heading}>Objetivo de la encuesta</h2><p>Defina el propósito de la encuesta. Puede guardar y retomar este borrador después.</p>
@@ -179,24 +191,35 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
         {!draft.manzana && <Field label="¿Por qué no aplica la manzana catastral?"><input maxLength={500} value={draft.manzana_reason} onChange={e => edit({ manzana_reason: e.target.value })}/></Field>}
       </>}
       {step === 2 && <>
-        <div className="designer-section-title"><h2 tabIndex={-1} ref={heading}>Preguntas del formulario</h2><button className="secondary" aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? 'Ocultar vista previa' : 'Vista previa del formulario'}</button></div>
-        <p>Escriba en lenguaje cotidiano. Los campos territoriales ya están protegidos. Puede ordenar las preguntas y mostrar algunas solo cuando corresponda.</p>
-        {!draft.questions.length && <div className="designer-templates"><h3>Seleccione una plantilla de ejemplo</h3><p>Son ejemplos editables, no plantillas certificadas por el Distrito.</p>{Object.entries(templates).map(([key, t]) => <button key={key} className="secondary" onClick={() => edit({ questions: t.questions.map(q => question(q)) })}>{t.name}</button>)}</div>}
+        <div className="designer-section-title"><h2 tabIndex={-1} ref={heading}>Preguntas del formulario</h2></div>
+        <HelpCenter initial="crear" label="Guía para diseñar la encuesta"/><p>Escriba en lenguaje cotidiano. Los campos territoriales ya están protegidos. Puede ordenar las preguntas y mostrar algunas solo cuando corresponda.</p>
+        <details className="element-library" open={!draft.questions.length}><summary>Agregar elementos y organizar módulos</summary><div className="element-library-title"><div><h3>Construya por módulos</h3><p>Agrupe los elementos por tema. Cada módulo se exporta como un grupo de Survey123.</p></div><button className="secondary" disabled={(draft.modules || []).length>=20} onClick={()=>{const id=`m_${crypto.randomUUID().replaceAll('-','').slice(0,12)}`;edit({modules:[...(draft.modules || []),{id,label:`Módulo ${(draft.modules || []).length+1}`,hint:''}]});setTargetModule(id)}}>+ Agregar módulo</button></div>
+        <Field label="Agregar nuevos elementos en"><select value={(draft.modules || []).some(m=>m.id===targetModule) ? targetModule : ''} onChange={e=>setTargetModule(e.target.value)}><option value="">Sin módulo</option>{(draft.modules || []).map(m=><option key={m.id} value={m.id}>{m.label || 'Módulo sin título'}</option>)}</select></Field>
+        <HelpCenter initial="modulos" label="Guía de módulos y exportación"/><h3>Elija el elemento que necesita</h3><div className="element-palette">{[['text','','Texto corto','Una respuesta de una línea'],['text','multiline','Texto largo','Descripción en varias líneas'],['select_one','','Una opción','Lista desplegable'],['select_multiple','','Varias opciones','Casillas de selección'],['integer','','Número entero','Cantidad sin decimales'],['decimal','','Número decimal','Medidas y valores'],['date','','Fecha','Día, mes y año'],['time','','Hora','Hora y minutos'],['image','','Fotografía','Captura en Survey123'],['note','','Nota informativa','Instrucciones sin respuesta']].map(([kind,appearance,label,hint])=><button key={label} aria-label={`Agregar ${label.toLocaleLowerCase('es')}`} disabled={draft.questions.length>=100} onClick={()=>addElement(kind,appearance)}><strong>Agregar {label.toLocaleLowerCase('es')}</strong><small>{hint}</small></button>)}</div>
+        {(draft.modules || []).map((module,n)=><details className="module-editor" key={module.id} open={targetModule===module.id}><summary>{module.label || `Módulo ${n+1}`} · {draft.questions.filter(q=>q.module===module.id).length} elementos</summary><Field label={`Nombre del módulo ${n+1}`}><input maxLength={120} value={module.label} onChange={e=>edit({modules:draft.modules.map(m=>m.id===module.id ? {...m,label:e.target.value} : m)})}/></Field><Field label={`Descripción del módulo ${n+1}`}><input maxLength={500} value={module.hint} onChange={e=>edit({modules:draft.modules.map(m=>m.id===module.id ? {...m,hint:e.target.value} : m)})}/></Field><span>{draft.questions.filter(q=>q.module===module.id).length} elementos</span><div className="module-actions">{[-1,1].map(offset=><button className="secondary" key={offset} aria-label={`${offset<0 ? 'Subir' : 'Bajar'} módulo ${n+1}`} disabled={n+offset<0 || n+offset>=draft.modules.length} onClick={()=>{const modules=[...draft.modules];[modules[n],modules[n+offset]]=[modules[n+offset],modules[n]];applyStructure(draft.questions,modules)}}>{offset<0 ? '↑' : '↓'}</button>)}<button className="secondary" disabled={draft.questions.some(q=>q.module===module.id)} onClick={()=>{edit({modules:draft.modules.filter(m=>m.id!==module.id)});setDeleted(null);if(targetModule===module.id)setTargetModule('')}}>Quitar módulo {n+1}</button></div><small>Para quitar un módulo, reasigne primero sus elementos.</small></details>)}
+        </details>
+        {!draft.questions.length && <div className="designer-templates"><h3>Seleccione una plantilla de ejemplo</h3><p>Son ejemplos editables, no plantillas certificadas por el Distrito.</p>{Object.entries(templates).map(([key, t]) => <button key={key} className="secondary" onClick={() => edit({ questions: t.questions.map(q => question({...q,module:(draft.modules || []).some(m=>m.id===targetModule) ? targetModule : ''})) })}>{t.name}</button>)}</div>}
         {draft.questions.map((q, index) => <article className="question-card" id={q.id} tabIndex={-1} key={q.id} aria-label={`Editar pregunta ${index + 1}`}>
           {assessment?.checks.filter(c => c.code === q.id && c.status === 'BLOCK').map(c => <div key={c.code} className="inline-guidance question-issue" role="status"><strong>Revise esta pregunta</strong><p>{c.action}.</p>{q.kind.startsWith('select_') && (q.choices.some(c => !c.trim()) || new Set(q.choices.map(c => c.trim().toLocaleLowerCase())).size !== q.choices.length) && <button onClick={() => editQuestion(q.id, { choices: q.choices.map(c => c.trim()).filter((c, i, all) => c && all.findIndex(other => other.toLocaleLowerCase() === c.toLocaleLowerCase()) === i) })}>Eliminar opciones vacías y duplicadas; revisar condiciones</button>}</div>)}
-          <div className="question-toolbar"><strong>Pregunta {index + 1}</strong><div><button aria-label={`Subir pregunta ${index + 1}`} disabled={index === 0} onClick={() => move(index, -1)}>↑</button><button aria-label={`Bajar pregunta ${index + 1}`} disabled={index === draft.questions.length - 1} onClick={() => move(index, 1)}>↓</button><button disabled={draft.questions.length >= 100} onClick={() => edit({ questions: [...draft.questions, question({ ...q, id: question().id })] })}>Duplicar</button><button onClick={() => { setDeleted({ q, index }); edit({ questions: draft.questions.filter(item => item.id !== q.id) }) }}>Quitar</button></div></div>
+          <div className="question-toolbar"><strong>Pregunta {index + 1}</strong><div><button aria-label={`Subir pregunta ${index + 1}`} disabled={index === 0} onClick={() => move(index, -1)}>↑</button><button aria-label={`Bajar pregunta ${index + 1}`} disabled={index === draft.questions.length - 1} onClick={() => move(index, 1)}>↓</button><button disabled={draft.questions.length >= 100} onClick={() => applyStructure([...draft.questions, question({ ...q, id: question().id })],draft.modules || [])}>Duplicar</button><button onClick={() => { const dependents=draft.questions.filter(item=>item.show_if===q.id); if(dependents.length) {setError(`No se puede quitar «${q.label || 'Pregunta sin título'}»: ${dependents.length} preguntas dependen de ella. Cambie primero sus condiciones.`);return} setDeleted({ q, index }); edit({ questions: draft.questions.filter(item => item.id !== q.id) }) }}>Quitar</button></div></div>
+          {(draft.modules || []).length>0 && <Field label={`Módulo del elemento ${index+1}`}><select value={q.module || ''} onChange={e=>applyStructure(draft.questions.map(item=>item.id===q.id ? {...item,module:e.target.value} : item),draft.modules)}><option value="">Sin módulo</option>{draft.modules.map(m=><option key={m.id} value={m.id}>{m.label || 'Módulo sin título'}</option>)}</select></Field>}
           <Field label={`Texto de la pregunta ${index + 1}`}><input maxLength={250} placeholder="Ej. ¿En qué estado se encuentra el lugar?" value={q.label} onChange={e => editQuestion(q.id, { label: e.target.value })}/></Field>
-          <div className="wizard-form"><Field label={`Tipo de respuesta ${index + 1}`}><select value={q.kind} onChange={e => editQuestion(q.id, { kind: e.target.value, choices: [], minimum: null, maximum: null })}>{Object.entries(kinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field><label className="wizard-check"><input type="checkbox" checked={q.required} onChange={e => editQuestion(q.id, { required: e.target.checked })}/>Respuesta obligatoria</label></div>
+          <div className="wizard-form"><Field label={`Tipo de respuesta ${index + 1}`}><select value={q.kind} onChange={e => editQuestion(q.id, { kind: e.target.value, required:e.target.value==='note' ? false : q.required, appearance:'', choices: [], minimum: null, maximum: null, min_length:null,max_length:null,min_selections:null,max_selections:null,constraint_message:'' })}>{Object.entries(kinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field><label className="wizard-check"><input type="checkbox" checked={q.required} disabled={q.kind==='note'} onChange={e => editQuestion(q.id, { required: e.target.checked })}/>Respuesta obligatoria</label></div>
+          {q.kind==='text' && <Field label={`Presentación del texto ${index+1}`}><select value={q.appearance || ''} onChange={e=>editQuestion(q.id,{appearance:e.target.value})}><option value="">Una línea</option><option value="multiline">Varias líneas</option></select></Field>}
           {q.kind.startsWith('select_') && <Field label={`Opciones de la pregunta ${index + 1}`} hint="Escriba una opción por línea. Evite opciones duplicadas."><textarea value={q.choices.join('\n')} onChange={e => editQuestion(q.id, { choices: e.target.value.split('\n') })}/></Field>}
           {['integer', 'decimal'].includes(q.kind) && <div className="wizard-form">{[['minimum', 'Valor mínimo'], ['maximum', 'Valor máximo']].map(([key, label]) => <Field key={key} label={`${label} de la pregunta ${index + 1}`} hint="Opcional"><input type="number" step={q.kind === 'integer' ? 1 : 'any'} value={q[key] ?? ''} onChange={e => editQuestion(q.id, { [key]: e.target.value === '' ? null : Number(e.target.value) })}/></Field>)}</div>}
+          {['text','integer','decimal','select_multiple'].includes(q.kind) && <details className="wizard-advanced"><summary>Límites y mensaje de validación</summary>
+          {['text','select_multiple'].includes(q.kind) && <div className="wizard-form">{(q.kind === 'text' ? [['min_length','Mínimo de caracteres'],['max_length','Máximo de caracteres']] : [['min_selections','Mínimo de opciones'],['max_selections','Máximo de opciones']]).map(([key,label])=><Field key={key} label={`${label} de la pregunta ${index+1}`} hint={q.kind==='text' && key==='max_length' ? 'Si no lo define, el almacenamiento admite 255 caracteres.' : 'Opcional; se comprueba al generar el formulario.'}><input type="number" min={key.startsWith('min_') ? 0 : 1} max={q.kind==='text' ? 4000 : 100} step="1" value={q[key] ?? ''} onChange={e=>editQuestion(q.id,{[key]:e.target.value === '' ? null : Number(e.target.value)})}/></Field>)}</div>}
+          {['text','integer','decimal','select_multiple'].includes(q.kind) && <Field label={`Mensaje de validación de la pregunta ${index+1}`} hint="Explique cómo corregir una respuesta que no cumpla los límites."><input maxLength={500} value={q.constraint_message || ''} placeholder="Ej. Seleccione máximo dos opciones." onChange={e=>editQuestion(q.id,{constraint_message:e.target.value})}/></Field>}
+          </details>}
           <details className="wizard-advanced"><summary>Ayuda y cuándo mostrar esta pregunta</summary>
             <Field label={`Ayuda para la pregunta ${index + 1}`}><input maxLength={500} value={q.hint} onChange={e => editQuestion(q.id, { hint: e.target.value })}/></Field>
             <Field label={`Mostrar pregunta ${index + 1} cuando`}><select value={q.show_if} onChange={e => editQuestion(q.id, { show_if: e.target.value, show_value: null })}><option value="">Mostrar siempre</option>{draft.questions.slice(0, index).filter(p => p.kind === 'select_one').map(p => <option key={p.id} value={p.id}>{p.label || 'Pregunta sin título'}</option>)}{q.show_if && !draft.questions.slice(0, index).some(p => p.id === q.show_if && p.kind === 'select_one') && <option value={q.show_if}>Condición inválida: seleccione nuevamente</option>}</select></Field>
             {q.show_if && <Field label={`Respuesta que activa la pregunta ${index + 1}`}><select value={q.show_value ?? ''} onChange={e => editQuestion(q.id, { show_value: e.target.value ? Number(e.target.value) : null })}><option value="">Seleccione una respuesta</option>{(draft.questions.find(p => p.id === q.show_if)?.choices || []).map((c, n) => <option key={n} value={n + 1}>{c}</option>)}</select></Field>}
           </details>
         </article>)}
-        {deleted && <div className="inline-guidance">Pregunta retirada. <button onClick={() => { const items = [...draft.questions]; items.splice(deleted.index, 0, deleted.q); edit({ questions: items }); setDeleted(null) }}>Deshacer</button></div>}
-        <button className="secondary" disabled={draft.questions.length >= 100} onClick={() => edit({ questions: [...draft.questions, question()] })}>+ Agregar pregunta</button>
+        {deleted && <div className="inline-guidance">Pregunta retirada. <button disabled={draft.questions.length >= 100 || draft.questions.some(q=>q.id===deleted.q.id)} onClick={() => { const items = [...draft.questions]; items.splice(deleted.index, 0, deleted.q); if(applyStructure(items,draft.modules || [])) setDeleted(null) }}>Deshacer</button></div>}
+        <button className="secondary" disabled={draft.questions.length >= 100} onClick={() => addElement('text')}>+ Agregar pregunta</button>
       </>}
       {step === 3 && <>
         <h2 tabIndex={-1} ref={heading}>Revisión de requisitos y preparación para validación</h2><p>La descarga contiene el formulario, los archivos de apoyo, un diccionario de campos y el informe de requisitos. La autorización institucional y la prueba en campo siguen pendientes.</p>
@@ -204,6 +227,8 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
         <button className="secondary" onClick={() => perform(check)}>Volver a comprobar requisitos</button>
         <div className="requirement-list">{assessment?.checks.map(c => <article className={`requirement ${c.status.toLowerCase()}`} key={c.code}><span>{c.status === 'PASS' ? 'Comprobado en el diseño' : c.status === 'BLOCK' ? 'Requiere corrección' : 'Revisión externa pendiente'}</span><h3>{c.title}</h3>{c.status !== 'PASS' && <p>{c.action}</p>}{c.traceability && <details><summary>Origen, evidencia y responsable</summary><p>{c.traceability.basis} · {c.traceability.document} · {c.traceability.section}</p><p>{c.traceability.method}</p><p>Responsable: {c.traceability.responsible}</p><p>{c.traceability.applicability}{c.traceability.justification && `: ${c.traceability.justification}`}</p><p>Evidencia o acción: {c.traceability.evidence}</p>{c.traceability.source && <a href={c.traceability.source} target="_blank" rel="noreferrer">Consultar sección del documento</a>}</details>}{c.status === 'BLOCK' && <button className="text-action" onClick={() => setStep(c.step)}>Ir a corregir →</button>}</article>)}</div>
         {assessment && <a href={assessment.source} target="_blank" rel="noreferrer">Consultar DE-GINF-018 V4 en el sitio del Distrito</a>}
+        {bundle && !bundle.assessment?.fidelity && <p className="inline-guidance" role="status">Este paquete se generó antes del control de correspondencia. Use «Regenerar y comprobar XLSForm» para preparar una versión con los controles actuales.</p>}
+        {bundle?.assessment?.fidelity && <div className="fidelity-summary" role="status"><strong>Correspondencia con el XLSForm comprobada</strong><p>{bundle.assessment.fidelity.questions_checked} elementos y {bundle.assessment.fidelity.modules_checked} módulos comparados con el archivo generado. El paquete incluye correspondencia.json con el resultado y la huella del XLSForm.</p><p>Esta comprobación verifica estructura y propiedades; la apariencia y la ejecución deben probarse en Survey123.</p></div>}
         {bundle && <section className="designer-package" role="status"><h3>Formulario preparado para validación</h3><a className="primary wizard-download" href={`${import.meta.env.VITE_API_BASE || ''}${base}/${bundle.id}/download`} download>Descargar formulario y archivos de validación</a><ol><li>Descomprima el paquete y abra LEEME.md.</li><li>Cree la encuesta desde el archivo en Survey123 Connect y copie las carpetas de apoyo.</li><li>Pruebe la captura y el envío con acceso restringido.</li><li>Conserve las evidencias y solicite la autorización del responsable.</li></ol><p>Este paquete no se publica automáticamente ni acredita cumplimiento total.</p><button className="secondary" onClick={goWorkflow}>Revisar respuestas de prueba</button><p>Exporte las respuestas de Survey123 y cárguelas en el módulo de archivos para revisar su calidad.</p></section>}
       </>}
       </fieldset>
@@ -211,7 +236,7 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
       {step === 3 && bundle && <DesignEvidence key={bundle.id} base={base} bundle={bundle} request={request}/> }
       {step < 3 && blockers.some(c => c.step === step) && <div className="wizard-error" role="alert"><strong>Complete los campos indicados para continuar</strong><ul>{blockers.filter(c => c.step === step).map(c => <li key={c.code}>{c.title}: {c.action}</li>)}</ul></div>}
       {error && <div className="wizard-error" role="alert"><p>{error}</p>{error.includes('otra ventana') && <button onClick={() => perform(load)}>Descartar cambios locales y cargar el borrador guardado</button>}</div>}
-      <div className="wizard-actions"><button className="secondary" disabled={busy || step === 0} onClick={() => setStep(step - 1)}>Atrás</button>{step < 3 ? <button className="primary" disabled={busy} onClick={next}>{busy ? 'Comprobando…' : ['Guardar y definir la captura', 'Guardar y crear preguntas', 'Guardar y revisar requisitos'][step]}</button> : <button className="primary" disabled={busy || !assessment?.can_export || Boolean(bundle)} onClick={build}>{busy ? 'Preparando…' : bundle ? 'Preparado para validación' : 'Preparar formulario para validación'}</button>}</div>
-    </section>{preview && step === 2 && renderPreview()}</div>
+      <div className="wizard-actions"><button className="secondary" disabled={busy || step === 0} onClick={() => setStep(step - 1)}>Atrás</button>{step < 3 ? <button className="primary" disabled={busy} onClick={next}>{busy ? 'Comprobando…' : ['Guardar y definir la captura', 'Guardar y crear preguntas', 'Guardar y revisar requisitos'][step]}</button> : <button className="primary" disabled={busy || !assessment?.can_export || Boolean(bundle?.assessment?.fidelity?.ok)} onClick={build}>{busy ? 'Preparando…' : bundle?.assessment?.fidelity?.ok ? 'Preparado para validación' : bundle ? 'Regenerar y comprobar XLSForm' : 'Preparar formulario para validación'}</button>}</div>
+    </section><SurveyPreview draft={draft} answers={answers} onAnswer={answer} checked={previewChecked} onCheck={()=>setPreviewChecked(true)} onReset={()=>{setAnswers({});setPreviewChecked(false)}}/></div>
   </main>
 }

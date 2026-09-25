@@ -1,0 +1,2 @@
+5e29913328c8c40ee4522df61efaebe099e34fd5e857c6445b499cf33bb66553  survey_ginf-7.4.1-py3-none-any.whl
+1bd3c33cf308a95d492d79e1e99f37f1119f37f041b1c531fc3f7baef481ef3b  survey-ginf-7.4.1-windows.zip

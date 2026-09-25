@@ -1,0 +1,11 @@
+
+Running 6 tests using 1 worker
+
+  ok 1 e2e\designer.spec.js:3:1 › crear encuesta: guía, bloqueos, vista previa, exportación real y recuperación (3.4s)
+  ok 2 e2e\experience.spec.js:3:1 › preparar archivos en tres pasos y conservar el avance al cambiar de sección (2.8s)
+  ok 3 e2e\review.spec.js:3:1 › editar invalida aprobación y aplicar crea una entrega recuperable (3.4s)
+  ok 4 e2e\survey-wizard.spec.js:41:1 › Survey123 guiado exige verificación y otra persona antes de publicar (portal simulado) (1.3s)
+  ok 5 e2e\survey-wizard.spec.js:74:1 › la verificación fallida conserva el formulario y bloquea la aprobación (574ms)
+  ok 6 e2e\survey-wizard.spec.js:84:1 › fallo de conexión visible y contraseña retirada de la pantalla (407ms)
+
+  6 passed (15.7s)

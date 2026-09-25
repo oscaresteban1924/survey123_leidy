@@ -1,0 +1,97 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0 -- D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 8 items
+
+audit/test_audit_regressions.py::test_reject_snapshot_modified_after_approval FAILED [ 12%]
+audit/test_audit_regressions.py::test_blank_justification_blocks_review_packet FAILED [ 25%]
+audit/test_audit_regressions.py::test_fallback_port_allows_same_origin_posts FAILED [ 37%]
+audit/test_audit_regressions.py::test_text_ids_are_preserved_on_input[xlsx] FAILED [ 50%]
+audit/test_audit_regressions.py::test_text_ids_are_preserved_on_input[csv] FAILED [ 62%]
+audit/test_audit_regressions.py::test_batch_keeps_distinct_sources_with_same_basename FAILED [ 75%]
+audit/test_audit_regressions.py::test_cache_rejects_modified_audit FAILED [ 87%]
+audit/test_audit_regressions.py::test_review_keeps_custom_error_rule FAILED [100%]
+
+================================== FAILURES ===================================
+________________ test_reject_snapshot_modified_after_approval _________________
+audit\test_audit_regressions.py:64: in test_reject_snapshot_modified_after_approval
+    with pytest.raises((ValueError, RuntimeError), match='(?i)(hash|snapshot|cambi|alter|integr)'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE any of (ValueError, RuntimeError)
+---------------------------- Captured stdout call -----------------------------
+Valor aplicado sin aprobaci�n: CAMBIO NO APROBADO
+________________ test_blank_justification_blocks_review_packet ________________
+audit\test_audit_regressions.py:73: in test_blank_justification_blocks_review_packet
+    assert packet.status == 'BLOCKED', packet
+E   AssertionError: ReviewPacket(directory=WindowsPath('C:/Users/ingos/AppData/Local/Temp/pytest-of-ingos/pytest-0/test_blank_justification_block0/packets/REVIEW_PACKET_67777c28e895'), manifest_path=WindowsPath('C:/Users/ingos/AppData/Local/Temp/pytest-of-ingos/pytest-0/test_blank_justification_block0/packets/REVIEW_PACKET_67777c28e895/REVIEW_MANIFEST.json'), diff_csv=WindowsPath('C:/Users/ingos/AppData/Local/Temp/pytest-of-ingos/pytest-0/test_blank_justification_block0/packets/REVIEW_PACKET_67777c28e895/REVIEW_DIFF.csv'), queue_snapshot=WindowsPath('C:/Users/ingos/AppData/Local/Temp/pytest-of-ingos/pytest-0/test_blank_justification_block0/packets/REVIEW_PACKET_67777c28e895/COLA_REVISION_SNAPSHOT.xlsx'), packet_id='67777c28e895e779d67f6562faeed86a544f898253c59607e2324789d96a575e', status='READY_FOR_APPROVAL', blockers=[])
+E   assert 'READY_FOR_APPROVAL' == 'BLOCKED'
+E     
+E     - BLOCKED
+E     + READY_FOR_APPROVAL
+_________________ test_fallback_port_allows_same_origin_posts _________________
+audit\test_audit_regressions.py:80: in test_fallback_port_allows_same_origin_posts
+    assert response.status_code == 200, response.text
+E   AssertionError: {"detail":"Origen no autorizado."}
+E   assert 403 == 200
+E    +  where 403 = <Response [403 Forbidden]>.status_code
+_________________ test_text_ids_are_preserved_on_input[xlsx] __________________
+audit\test_audit_regressions.py:92: in test_text_ids_are_preserved_on_input
+    assert str(actual.loc[0, 'GlobalID']) == '00123', repr(actual.loc[0, 'GlobalID'])
+E   AssertionError: np.int64(123)
+E   assert '123' == '00123'
+E     
+E     - 00123
+E     ? --
+E     + 123
+__________________ test_text_ids_are_preserved_on_input[csv] __________________
+audit\test_audit_regressions.py:92: in test_text_ids_are_preserved_on_input
+    assert str(actual.loc[0, 'GlobalID']) == '00123', repr(actual.loc[0, 'GlobalID'])
+E   AssertionError: np.int64(123)
+E   assert '123' == '00123'
+E     
+E     - 00123
+E     ? --
+E     + 123
+____________ test_batch_keeps_distinct_sources_with_same_basename _____________
+audit\test_audit_regressions.py:106: in test_batch_keeps_distinct_sources_with_same_basename
+    assert len({row['tabla_xlsx'] for row in layers}) == 2, layers
+E   AssertionError: [{'archivo_fuente': 'survey.xlsx', 'registros': 1, 'tabla_xlsx': 'TABLAS_XLSX/survey_GINF.xlsx', 'capa_shp': 'CAPAS_SHP/survey_GINF/survey_GINF.shp', ...}, {'archivo_fuente': 'survey.xlsx', 'registros': 1, 'tabla_xlsx': 'TABLAS_XLSX/survey_GINF.xlsx', 'capa_shp': 'CAPAS_SHP/survey_GINF/survey_GINF.shp', ...}]
+E   assert 1 == 2
+E    +  where 1 = len({'TABLAS_XLSX/survey_GINF.xlsx'})
+______________________ test_cache_rejects_modified_audit ______________________
+audit\test_audit_regressions.py:121: in test_cache_rejects_modified_audit
+    assert not second.cache_hit, second.audit['estado'].tolist()
+E   AssertionError: ['CONFORME_VERIFICABLE']
+E   assert not True
+E    +  where True = ProcessedFile(source=WindowsPath('C:/Users/ingos/AppData/Local/Temp/pytest-of-ingos/pytest-0/test_cache_rejects_modified_au0/source.xlsx'), output=WindowsPath('C:/Users/ingos/AppData/Local/Temp/pytest-of-ingos/pytest-0/test_cache_rejects_modified_au0/out/source_GINF.xlsx'), audit_csv=WindowsPath('C:/Users/ingos/AppData/Local/Temp/pytest-of-ingos/pytest-0/test_cache_rejects_modified_au0/out/source_GINF_auditoria.csv'), summary_json=WindowsPath('C:/Users/ingos/AppData/Local/Temp/pytest-of-ingos/pytest-0/test_cache_rejects_modified_au0/out/source_GINF_resumen.json'), lineage_csv=WindowsPath('C:/Users/ingos/AppData/Local/Temp/pytest-of-ingos/pytest-0/test_cache_rejects_modified_au0/out/source_GINF_linaje.csv'), lineage_json=WindowsPath('C:/Users/ingos/AppData/Local/Temp/pytest-of-ingos/pytest-0/test_cache_rejects_modified_au0/out/source_GINF_linaje.json'), fingerprint='cfd45af012803b63', summary={'registros': 1, 'conformes_verificables': 0, 'conformes_datos_no_verificables_origen': 0, 'conformes': 0, 'no_conformes': 1, 'porcentaje_conforme_verificable': 0.0, 'estandarizados_con_brecha_historica': 0, 'requieren_revision': 1, 'porcentaje_base_geo_ok': 0.0, 'faltan_inicio': 1, 'faltan_f...e WGS84 mediante transformacion a EPSG:9377.', 'coord_y': 'Derivable de WGS84 mediante transformacion a EPSG:9377.', 'fecha': 'CreationDate puede respaldar la fecha de creacion, pero no sustituye los metadatos start/end.', 'hr_inicio': 'No se sintetiza desde CreationDate: se requiere start/hora inicio real.', 'hr_fin': 'No se sintetiza desde EditDate: una edicion posterior no equivale al fin de captura.', 'disposit': 'No recuperable si el Survey original no capturo deviceid u otro campo equivalente.'}, mapping_risks=['MAPPING_AMBIGUO:cod_manz,coord_x,coord_y,disposit,hr_fin,hr_inicio,observ'], mapping_low_confidence=['cod_manz', 'coord_x', 'coord_y', 'disposit', 'hr_fin', 'hr_inicio', 'observ']), data=  id_enc  cod_com  ...   orig__CreationDate  orig__observ\n0     g1        1  ...  2026-08-25 10:00:00      original\n\n[1 rows x 20 columns], audit=   fila  ... custom_rules\n0     2  ...           '-\n\n[1 rows x 68 columns], output_sha256='d04d3a4bfde45b48f3014f1cf9018cc0bb1b086c223a92e64058ffb8d9694694', recipe_sha256='701e8c5c3ab92d97c3dc23c14ca039e58fa7faf91a50563cfe72fdf920805528', artifact_signature='ac0a8296890afc3fe590e532e7b0d4497610bcf79f3c7aa5797a1967f69c1833', cache_hit=True).cache_hit
+_____________________ test_review_keeps_custom_error_rule _____________________
+audit\test_audit_regressions.py:142: in test_review_keeps_custom_error_rule
+    assert audit.loc[0, 'estado'] == 'REQUIERE_REVISION', audit[['estado', 'hallazgos']].to_dict('records')
+E   AssertionError: [{'estado': 'ESTANDARIZADO_BRECHA_HIST', 'hallazgos': 'hr_inicio, hr_fin, disposit'}]
+E   assert 'ESTANDARIZADO_BRECHA_HIST' == 'REQUIERE_REVISION'
+E     
+E     - REQUIERE_REVISION
+E     + ESTANDARIZADO_BRECHA_HIST
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+.venv\Lib\site-packages\starlette\testclient.py:53
+  D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\.venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED audit/test_audit_regressions.py::test_reject_snapshot_modified_after_approval
+FAILED audit/test_audit_regressions.py::test_blank_justification_blocks_review_packet
+FAILED audit/test_audit_regressions.py::test_fallback_port_allows_same_origin_posts
+FAILED audit/test_audit_regressions.py::test_text_ids_are_preserved_on_input[xlsx]
+FAILED audit/test_audit_regressions.py::test_text_ids_are_preserved_on_input[csv]
+FAILED audit/test_audit_regressions.py::test_batch_keeps_distinct_sources_with_same_basename
+FAILED audit/test_audit_regressions.py::test_cache_rejects_modified_audit - A...
+FAILED audit/test_audit_regressions.py::test_review_keeps_custom_error_rule
+================== 8 failed, 2 warnings in 72.36s (0:01:12) ===================

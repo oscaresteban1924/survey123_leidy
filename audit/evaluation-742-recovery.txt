@@ -1,0 +1,3 @@
+initial_get 200
+damaged_draft_get 500
+damaged_draft_save 500

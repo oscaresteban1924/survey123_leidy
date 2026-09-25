@@ -1,0 +1,337 @@
+* Creating isolated environment: venv+pip...
+* Installing packages in isolated environment:
+  - setuptools>=75
+  - wheel
+* Getting build dependencies for wheel...
+running egg_info
+creating survey_ginf.egg-info
+writing survey_ginf.egg-info\PKG-INFO
+writing dependency_links to survey_ginf.egg-info\dependency_links.txt
+writing entry points to survey_ginf.egg-info\entry_points.txt
+writing requirements to survey_ginf.egg-info\requires.txt
+writing top-level names to survey_ginf.egg-info\top_level.txt
+writing manifest file 'survey_ginf.egg-info\SOURCES.txt'
+reading manifest file 'survey_ginf.egg-info\SOURCES.txt'
+writing manifest file 'survey_ginf.egg-info\SOURCES.txt'
+* Installed build dependency versions:
+  - setuptools==84.0.0
+  - wheel==0.48.0
+* Building wheel...
+running bdist_wheel
+running build
+running build_py
+creating build\lib\survey_ginf
+copying survey_ginf\anomalies.py -> build\lib\survey_ginf
+copying survey_ginf\approval.py -> build\lib\survey_ginf
+copying survey_ginf\arcgis_service.py -> build\lib\survey_ginf
+copying survey_ginf\attestation.py -> build\lib\survey_ginf
+copying survey_ginf\batch.py -> build\lib\survey_ginf
+copying survey_ginf\cli.py -> build\lib\survey_ginf
+copying survey_ginf\compatibility.py -> build\lib\survey_ginf
+copying survey_ginf\contract.py -> build\lib\survey_ginf
+copying survey_ginf\custom_rules.py -> build\lib\survey_ginf
+copying survey_ginf\design_history.py -> build\lib\survey_ginf
+copying survey_ginf\design_import.py -> build\lib\survey_ginf
+copying survey_ginf\detector.py -> build\lib\survey_ginf
+copying survey_ginf\families.py -> build\lib\survey_ginf
+copying survey_ginf\governance.py -> build\lib\survey_ginf
+copying survey_ginf\gui.py -> build\lib\survey_ginf
+copying survey_ginf\harmonizer.py -> build\lib\survey_ginf
+copying survey_ginf\intelligence.py -> build\lib\survey_ginf
+copying survey_ginf\inventory.py -> build\lib\survey_ginf
+copying survey_ginf\io_utils.py -> build\lib\survey_ginf
+copying survey_ginf\lineage.py -> build\lib\survey_ginf
+copying survey_ginf\local_adaptation.py -> build\lib\survey_ginf
+copying survey_ginf\metrics.py -> build\lib\survey_ginf
+copying survey_ginf\policy.py -> build\lib\survey_ginf
+copying survey_ginf\portfolio.py -> build\lib\survey_ginf
+copying survey_ginf\preflight.py -> build\lib\survey_ginf
+copying survey_ginf\prospective.py -> build\lib\survey_ginf
+copying survey_ginf\publication_guard.py -> build\lib\survey_ginf
+copying survey_ginf\quality.py -> build\lib\survey_ginf
+copying survey_ginf\recipes.py -> build\lib\survey_ginf
+copying survey_ginf\release.py -> build\lib\survey_ginf
+copying survey_ginf\reporting.py -> build\lib\survey_ginf
+copying survey_ginf\requirement_trace.py -> build\lib\survey_ginf
+copying survey_ginf\review.py -> build\lib\survey_ginf
+copying survey_ginf\review_control.py -> build\lib\survey_ginf
+copying survey_ginf\review_delivery.py -> build\lib\survey_ginf
+copying survey_ginf\schema.py -> build\lib\survey_ginf
+copying survey_ginf\shapefile_input.py -> build\lib\survey_ginf
+copying survey_ginf\snapshot.py -> build\lib\survey_ginf
+copying survey_ginf\spatial_export.py -> build\lib\survey_ginf
+copying survey_ginf\survey_builder.py -> build\lib\survey_ginf
+copying survey_ginf\territory.py -> build\lib\survey_ginf
+copying survey_ginf\textnorm.py -> build\lib\survey_ginf
+copying survey_ginf\web_api.py -> build\lib\survey_ginf
+copying survey_ginf\web_app.py -> build\lib\survey_ginf
+copying survey_ginf\workspace.py -> build\lib\survey_ginf
+copying survey_ginf\xlsform.py -> build\lib\survey_ginf
+copying survey_ginf\__init__.py -> build\lib\survey_ginf
+running egg_info
+writing survey_ginf.egg-info\PKG-INFO
+writing dependency_links to survey_ginf.egg-info\dependency_links.txt
+writing entry points to survey_ginf.egg-info\entry_points.txt
+writing requirements to survey_ginf.egg-info\requires.txt
+writing top-level names to survey_ginf.egg-info\top_level.txt
+reading manifest file 'survey_ginf.egg-info\SOURCES.txt'
+writing manifest file 'survey_ginf.egg-info\SOURCES.txt'
+creating build\lib\survey_ginf\resources
+copying survey_ginf\resources\custom_rules_v7.toml -> build\lib\survey_ginf\resources
+copying survey_ginf\resources\data_contract_v7.json -> build\lib\survey_ginf\resources
+copying survey_ginf\resources\policy_v7.toml -> build\lib\survey_ginf\resources
+copying survey_ginf\resources\territory_catalog_medellin_v1.json -> build\lib\survey_ginf\resources
+creating build\lib\survey_ginf\web_dist
+copying survey_ginf\web_dist\index.html -> build\lib\survey_ginf\web_dist
+creating build\lib\survey_ginf\web_dist\assets
+copying survey_ginf\web_dist\assets\index-B-hOcl5C.css -> build\lib\survey_ginf\web_dist\assets
+copying survey_ginf\web_dist\assets\index-SI62JDat.js -> build\lib\survey_ginf\web_dist\assets
+installing to build\bdist.win-amd64\wheel
+running install
+running install_lib
+creating build\bdist.win-amd64\wheel
+creating build\bdist.win-amd64\wheel\survey_ginf
+copying build\lib\survey_ginf\anomalies.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\approval.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\arcgis_service.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\attestation.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\batch.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\cli.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\compatibility.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\contract.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\custom_rules.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\design_history.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\design_import.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\detector.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\families.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\governance.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\gui.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\harmonizer.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\intelligence.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\inventory.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\io_utils.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\lineage.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\local_adaptation.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\metrics.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\policy.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\portfolio.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\preflight.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\prospective.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\publication_guard.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\quality.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\recipes.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\release.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\reporting.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\requirement_trace.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+creating build\bdist.win-amd64\wheel\survey_ginf\resources
+copying build\lib\survey_ginf\resources\custom_rules_v7.toml -> build\bdist.win-amd64\wheel\.\survey_ginf\resources
+copying build\lib\survey_ginf\resources\data_contract_v7.json -> build\bdist.win-amd64\wheel\.\survey_ginf\resources
+copying build\lib\survey_ginf\resources\policy_v7.toml -> build\bdist.win-amd64\wheel\.\survey_ginf\resources
+copying build\lib\survey_ginf\resources\territory_catalog_medellin_v1.json -> build\bdist.win-amd64\wheel\.\survey_ginf\resources
+copying build\lib\survey_ginf\review.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\review_control.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\review_delivery.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\schema.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\shapefile_input.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\snapshot.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\spatial_export.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\survey_builder.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\territory.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\textnorm.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\web_api.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\web_app.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+creating build\bdist.win-amd64\wheel\survey_ginf\web_dist
+creating build\bdist.win-amd64\wheel\survey_ginf\web_dist\assets
+copying build\lib\survey_ginf\web_dist\assets\index-B-hOcl5C.css -> build\bdist.win-amd64\wheel\.\survey_ginf\web_dist\assets
+copying build\lib\survey_ginf\web_dist\assets\index-SI62JDat.js -> build\bdist.win-amd64\wheel\.\survey_ginf\web_dist\assets
+copying build\lib\survey_ginf\web_dist\index.html -> build\bdist.win-amd64\wheel\.\survey_ginf\web_dist
+copying build\lib\survey_ginf\workspace.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\xlsform.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+copying build\lib\survey_ginf\__init__.py -> build\bdist.win-amd64\wheel\.\survey_ginf
+running install_egg_info
+Copying survey_ginf.egg-info to build\bdist.win-amd64\wheel\.\survey_ginf-7.6.0-py3.14.egg-info
+running install_scripts
+creating build\bdist.win-amd64\wheel\survey_ginf-7.6.0.dist-info\WHEEL
+creating 'D:\\X_PYTHON\\A_CODIGOS_ALCALDIA\\A_14_SEPTIEMBRE\\A_SURVEY_LEIDY\\dist\\.tmp-h8hpdilr\\survey_ginf-7.6.0-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
+adding 'survey_ginf/__init__.py'
+adding 'survey_ginf/anomalies.py'
+adding 'survey_ginf/approval.py'
+adding 'survey_ginf/arcgis_service.py'
+adding 'survey_ginf/attestation.py'
+adding 'survey_ginf/batch.py'
+adding 'survey_ginf/cli.py'
+adding 'survey_ginf/compatibility.py'
+adding 'survey_ginf/contract.py'
+adding 'survey_ginf/custom_rules.py'
+adding 'survey_ginf/design_history.py'
+adding 'survey_ginf/design_import.py'
+adding 'survey_ginf/detector.py'
+adding 'survey_ginf/families.py'
+adding 'survey_ginf/governance.py'
+adding 'survey_ginf/gui.py'
+adding 'survey_ginf/harmonizer.py'
+adding 'survey_ginf/intelligence.py'
+adding 'survey_ginf/inventory.py'
+adding 'survey_ginf/io_utils.py'
+adding 'survey_ginf/lineage.py'
+adding 'survey_ginf/local_adaptation.py'
+adding 'survey_ginf/metrics.py'
+adding 'survey_ginf/policy.py'
+adding 'survey_ginf/portfolio.py'
+adding 'survey_ginf/preflight.py'
+adding 'survey_ginf/prospective.py'
+adding 'survey_ginf/publication_guard.py'
+adding 'survey_ginf/quality.py'
+adding 'survey_ginf/recipes.py'
+adding 'survey_ginf/release.py'
+adding 'survey_ginf/reporting.py'
+adding 'survey_ginf/requirement_trace.py'
+adding 'survey_ginf/review.py'
+adding 'survey_ginf/review_control.py'
+adding 'survey_ginf/review_delivery.py'
+adding 'survey_ginf/schema.py'
+adding 'survey_ginf/shapefile_input.py'
+adding 'survey_ginf/snapshot.py'
+adding 'survey_ginf/spatial_export.py'
+adding 'survey_ginf/survey_builder.py'
+adding 'survey_ginf/territory.py'
+adding 'survey_ginf/textnorm.py'
+adding 'survey_ginf/web_api.py'
+adding 'survey_ginf/web_app.py'
+adding 'survey_ginf/workspace.py'
+adding 'survey_ginf/xlsform.py'
+adding 'survey_ginf/resources/custom_rules_v7.toml'
+adding 'survey_ginf/resources/data_contract_v7.json'
+adding 'survey_ginf/resources/policy_v7.toml'
+adding 'survey_ginf/resources/territory_catalog_medellin_v1.json'
+adding 'survey_ginf/web_dist/index.html'
+adding 'survey_ginf/web_dist/assets/index-B-hOcl5C.css'
+adding 'survey_ginf/web_dist/assets/index-SI62JDat.js'
+adding 'survey_ginf-7.6.0.dist-info/METADATA'
+adding 'survey_ginf-7.6.0.dist-info/WHEEL'
+adding 'survey_ginf-7.6.0.dist-info/entry_points.txt'
+adding 'survey_ginf-7.6.0.dist-info/top_level.txt'
+adding 'survey_ginf-7.6.0.dist-info/RECORD'
+removing build\bdist.win-amd64\wheel
+WARNING Package 'survey_ginf.resources' is absent from the `packages` configuration.
+!!
+
+        ********************************************************************************
+        ############################
+        # Package would be ignored #
+        ############################
+        Python recognizes 'survey_ginf.resources' as an importable package[^1],
+        but it is absent from setuptools' `packages` configuration.
+
+        This leads to an ambiguous overall configuration. If you want to distribute this
+        package, please make sure that 'survey_ginf.resources' is explicitly added
+        to the `packages` configuration field.
+
+        Alternatively, you can also rely on setuptools' discovery methods
+        (for example by using `find_namespace_packages(...)`/`find_namespace:`
+        instead of `find_packages(...)`/`find:`).
+
+        You can read more about "package discovery" on setuptools documentation page:
+
+        - https://setuptools.pypa.io/en/latest/userguide/package_discovery.html
+
+        If you don't want 'survey_ginf.resources' to be distributed and are
+        already explicitly excluding 'survey_ginf.resources' via
+        `find_namespace_packages(...)/find_namespace` or `find_packages(...)/find`,
+        you can try to use `exclude_package_data`, or `include-package-data=False` in
+        combination with a more fine grained `package-data` configuration.
+
+        You can read more about "package data files" on setuptools documentation page:
+
+        - https://setuptools.pypa.io/en/latest/userguide/datafiles.html
+
+
+        [^1]: For Python, any directory (with suitable naming) can be imported,
+              even if it does not contain any `.py` files.
+              On the other hand, currently there is no concept of package data
+              directory, all directories are treated like packages.
+        ********************************************************************************
+
+!!
+WARNING Package 'survey_ginf.web_dist' is absent from the `packages` configuration.
+!!
+
+        ********************************************************************************
+        ############################
+        # Package would be ignored #
+        ############################
+        Python recognizes 'survey_ginf.web_dist' as an importable package[^1],
+        but it is absent from setuptools' `packages` configuration.
+
+        This leads to an ambiguous overall configuration. If you want to distribute this
+        package, please make sure that 'survey_ginf.web_dist' is explicitly added
+        to the `packages` configuration field.
+
+        Alternatively, you can also rely on setuptools' discovery methods
+        (for example by using `find_namespace_packages(...)`/`find_namespace:`
+        instead of `find_packages(...)`/`find:`).
+
+        You can read more about "package discovery" on setuptools documentation page:
+
+        - https://setuptools.pypa.io/en/latest/userguide/package_discovery.html
+
+        If you don't want 'survey_ginf.web_dist' to be distributed and are
+        already explicitly excluding 'survey_ginf.web_dist' via
+        `find_namespace_packages(...)/find_namespace` or `find_packages(...)/find`,
+        you can try to use `exclude_package_data`, or `include-package-data=False` in
+        combination with a more fine grained `package-data` configuration.
+
+        You can read more about "package data files" on setuptools documentation page:
+
+        - https://setuptools.pypa.io/en/latest/userguide/datafiles.html
+
+
+        [^1]: For Python, any directory (with suitable naming) can be imported,
+              even if it does not contain any `.py` files.
+              On the other hand, currently there is no concept of package data
+              directory, all directories are treated like packages.
+        ********************************************************************************
+
+!!
+WARNING Package 'survey_ginf.web_dist.assets' is absent from the `packages` configuration.
+!!
+
+        ********************************************************************************
+        ############################
+        # Package would be ignored #
+        ############################
+        Python recognizes 'survey_ginf.web_dist.assets' as an importable package[^1],
+        but it is absent from setuptools' `packages` configuration.
+
+        This leads to an ambiguous overall configuration. If you want to distribute this
+        package, please make sure that 'survey_ginf.web_dist.assets' is explicitly added
+        to the `packages` configuration field.
+
+        Alternatively, you can also rely on setuptools' discovery methods
+        (for example by using `find_namespace_packages(...)`/`find_namespace:`
+        instead of `find_packages(...)`/`find:`).
+
+        You can read more about "package discovery" on setuptools documentation page:
+
+        - https://setuptools.pypa.io/en/latest/userguide/package_discovery.html
+
+        If you don't want 'survey_ginf.web_dist.assets' to be distributed and are
+        already explicitly excluding 'survey_ginf.web_dist.assets' via
+        `find_namespace_packages(...)/find_namespace` or `find_packages(...)/find`,
+        you can try to use `exclude_package_data`, or `include-package-data=False` in
+        combination with a more fine grained `package-data` configuration.
+
+        You can read more about "package data files" on setuptools documentation page:
+
+        - https://setuptools.pypa.io/en/latest/userguide/datafiles.html
+
+
+        [^1]: For Python, any directory (with suitable naming) can be imported,
+              even if it does not contain any `.py` files.
+              On the other hand, currently there is no concept of package data
+              directory, all directories are treated like packages.
+        ********************************************************************************
+
+!!
+Successfully built survey_ginf-7.6.0-py3-none-any.whl
+D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\dist\survey-ginf-7.6.0-windows.zip

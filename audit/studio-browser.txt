@@ -1,0 +1,211 @@
+[WebServer] INFO:     Started server process [20016]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8766 (Press CTRL+C to quit)
+
+Running 18 tests using 1 worker
+
+(node:28488) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 e2e\designer.spec.js:3:1 › crear encuesta: guía, bloqueos, vista previa, exportación real y recuperación (3.7s)
+  ok  2 e2e\experience.spec.js:3:1 › preparar archivos en tres pasos y conservar el avance al cambiar de sección (3.9s)
+  x   3 e2e\interface.spec.js:4:1 › inicio permite buscar trabajo, retomar adaptación y navegar con teclado en móvil (6.1s)
+(node:59648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  4 e2e\interface.spec.js:35:1 › una consulta fallida ofrece recuperación sin presentar una lista vacía como resultado (503ms)
+  ok  5 e2e\interface.spec.js:50:1 › los errores no desaparecen antes de poder leerlos y se pueden cerrar (7.4s)
+  x   6 e2e\interface.spec.js:63:1 › importar desde inicio abre el editor sin recorrer pantallas intermedias (5.8s)
+(node:35500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  7 e2e\local-adaptation.spec.js:3:1 › adaptar XLSForm complejo conserva reglas y muestra comparación antes de descargar (931ms)
+  x   8 e2e\project-workflow.spec.js:3:1 › proyecto completo, regla guiada, respuestas corregidas y revisión vinculada (45.2s)
+(node:29884) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  9 e2e\review.spec.js:3:1 › editar invalida aprobación y aplicar crea una entrega recuperable (4.7s)
+  ok 10 e2e\security.spec.js:3:1 › launcher fragment authenticates requests and downloads without injected headers (502ms)
+  ok 11 e2e\survey-wizard.spec.js:41:1 › Survey123 guiado exige verificación y otra persona antes de publicar (portal simulado) (1.5s)
+  ok 12 e2e\survey-wizard.spec.js:75:1 › la verificación fallida conserva el formulario y bloquea la aprobación (698ms)
+  ok 13 e2e\survey-wizard.spec.js:85:1 › fallo de conexión visible y contraseña retirada de la pantalla (510ms)
+  ok 14 e2e\z-design-recovery.spec.js:3:1 › condiciones encadenadas y guardado automático (8.2s)
+  x  15 e2e\zz-project-tools.spec.js:4:1 › reanudar adaptación, corregir sin perder original y recuperar respaldo (45.2s)
+(node:46356) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 16 e2e\zz-project-tools.spec.js:58:1 › tablas anidadas orientan la corrección de vínculos (2.1s)
+  ok 17 e2e\zzz-workspace-guidance.spec.js:4:1 › siguiente paso, error en otra página y requisitos con evidencia (3.2s)
+  ok 18 e2e\zzz-workspace-guidance.spec.js:56:1 › adaptar por objetivos conserva textos y recupera la tarea desde el inicio (1.3s)
+
+
+  1) e2e\interface.spec.js:4:1 › inicio permite buscar trabajo, retomar adaptación y navegar con teclado en móvil 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('list', { name: 'Progreso de la adaptación local' }).locator('[aria-current="step"]')
+    Expected substring: "Adaptar contenido"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('list', { name: 'Progreso de la adaptación local' }).locator('[aria-current="step"]') with timeout 5000ms
+      - waiting for getByRole('list', { name: 'Progreso de la adaptación local' }).locator('[aria-current="step"]')
+
+
+      28 |   await page.screenshot({ path: info.outputPath('inicio-7110-movil.png'), fullPage: true })
+      29 |   await projects.getByRole('button', { name: new RegExp(original.id.slice(-8)) }).click()
+    > 30 |   await expect(page.getByRole('list', { name: 'Progreso de la adaptación local' }).locator('[aria-current="step"]')).toContainText('Adaptar contenido')
+         |                                                                                                                      ^
+      31 |   await page.screenshot({ path: info.outputPath('adaptacion-7110-movil.png'), fullPage: true })
+      32 |   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+      33 | })
+        at D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\web\e2e\interface.spec.js:30:118
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\interface-inicio-permite-b-f4f61-avegar-con-teclado-en-móvil\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\interface-inicio-permite-b-f4f61-avegar-con-teclado-en-móvil\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\interface-inicio-permite-b-f4f61-avegar-con-teclado-en-móvil\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\interface-inicio-permite-b-f4f61-avegar-con-teclado-en-móvil\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e\interface.spec.js:63:1 › importar desde inicio abre el editor sin recorrer pantallas intermedias 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Componentes encontrados y textos que puede adaptar' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Componentes encontrados y textos que puede adaptar' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Componentes encontrados y textos que puede adaptar' })
+
+
+      72 |   expect(box.y+box.height).toBeLessThan(844)
+      73 |   await page.getByLabel('Importar formulario desde el inicio').setInputFiles('e2e/fixtures/complex-survey.xlsx')
+    > 74 |   await expect(page.getByRole('heading',{name:'Componentes encontrados y textos que puede adaptar'})).toBeVisible()
+         |                                                                                                       ^
+      75 |   await expect(page.getByRole('list',{name:'Progreso de la adaptación local'}).locator('[aria-current="step"]')).toContainText('Adaptar contenido')
+      76 |   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
+      77 | })
+        at D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\web\e2e\interface.spec.js:74:103
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\interface-importar-desde-i-5c510-orrer-pantallas-intermedias\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\interface-importar-desde-i-5c510-orrer-pantallas-intermedias\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\interface-importar-desde-i-5c510-orrer-pantallas-intermedias\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\interface-importar-desde-i-5c510-orrer-pantallas-intermedias\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) e2e\project-workflow.spec.js:3:1 › proyecto completo, regla guiada, respuestas corregidas y revisión vinculada 
+
+    Test timeout of 45000ms exceeded.
+
+    Error: locator.fill: Test timeout of 45000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Persona que prepara esta versión')
+        - locator resolved to <input value="" maxlength="120"/>
+        - fill("Ana")
+      - attempting fill action
+        2 × waiting for element to be visible, enabled and editable
+          - element is not visible
+        - retrying fill action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and editable
+          - element is not visible
+        - retrying fill action
+          - waiting 100ms
+        87 × waiting for element to be visible, enabled and editable
+           - element is not visible
+         - retrying fill action
+           - waiting 500ms
+
+
+       6 |   await page.getByText('Adaptar un archivo XLSForm de este equipo, sin conectar ArcGIS',{exact:true}).click()
+       7 |   await page.getByLabel('Seleccione el XLSForm original o proyecto ZIP').setInputFiles('e2e/fixtures/project-survey.zip')
+    >  8 |   await page.getByLabel('Persona que prepara esta versión').fill('Ana')
+         |                                                             ^
+       9 |   await page.getByRole('radio',{name:/Condiciones y obligatoriedad/}).check()
+      10 |   await page.getByText('Configurar condiciones, grupos y repeticiones',{exact:true}).click()
+      11 |   await page.getByRole('button',{name:'Agregar modificación de regla',exact:true}).click()
+        at D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\web\e2e\project-workflow.spec.js:8:61
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\project-workflow-proyecto--8cf72-egidas-y-revisión-vinculada\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\project-workflow-proyecto--8cf72-egidas-y-revisión-vinculada\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\project-workflow-proyecto--8cf72-egidas-y-revisión-vinculada\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\project-workflow-proyecto--8cf72-egidas-y-revisión-vinculada\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) e2e\zz-project-tools.spec.js:4:1 › reanudar adaptación, corregir sin perder original y recuperar respaldo 
+
+    Test timeout of 45000ms exceeded.
+
+    Error: locator.fill: Test timeout of 45000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Persona que prepara esta versión')
+        - locator resolved to <input value="" maxlength="120"/>
+        - fill("Ana de prueba")
+      - attempting fill action
+        2 × waiting for element to be visible, enabled and editable
+          - element is not visible
+        - retrying fill action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and editable
+          - element is not visible
+        - retrying fill action
+          - waiting 100ms
+        87 × waiting for element to be visible, enabled and editable
+           - element is not visible
+         - retrying fill action
+           - waiting 500ms
+
+
+      10 |   await page.getByText('Adaptar un archivo XLSForm de este equipo, sin conectar ArcGIS',{exact:true}).click()
+      11 |   await page.getByLabel('Seleccione el XLSForm original o proyecto ZIP').setInputFiles('e2e/fixtures/project-survey.zip')
+    > 12 |   await page.getByRole('radio',{name:/Información del proyecto/}).check()
+         |                                                             ^
+      13 |   await page.getByLabel('Persona que prepara esta versión').fill('Ana de prueba')
+      14 |   await page.getByRole('radio',{name:/Preguntas y ayudas/}).check()
+      15 |   await page.getByLabel('Texto de la pregunta: Edad',{exact:true}).fill('Edad de la persona')
+        at D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\web\e2e\zz-project-tools.spec.js:12:61
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\zz-project-tools-reanudar--5a2ca-iginal-y-recuperar-respaldo\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\zz-project-tools-reanudar--5a2ca-iginal-y-recuperar-respaldo\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\zz-project-tools-reanudar--5a2ca-iginal-y-recuperar-respaldo\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\zz-project-tools-reanudar--5a2ca-iginal-y-recuperar-respaldo\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    e2e\interface.spec.js:4:1 › inicio permite buscar trabajo, retomar adaptación y navegar con teclado en móvil 
+    e2e\interface.spec.js:63:1 › importar desde inicio abre el editor sin recorrer pantallas intermedias 
+    e2e\project-workflow.spec.js:3:1 › proyecto completo, regla guiada, respuestas corregidas y revisión vinculada 
+    e2e\zz-project-tools.spec.js:4:1 › reanudar adaptación, corregir sin perder original y recuperar respaldo 
+  14 passed (2.5m)

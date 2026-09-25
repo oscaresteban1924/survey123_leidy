@@ -1,4 +1,4 @@
-# Survey GINF V7.10.0 — crear y adaptar encuestas Survey123
+# Survey GINF V7.11.0 — crear y adaptar encuestas Survey123
 
 La versión 7.4 añade **Crear nueva encuesta**: proyecto, captura, editor de preguntas, vista previa, requisitos y paquete piloto recuperable. Incluye controles prospectivos obligatorios y una separación explícita entre revisión del diseño y validación real. Consulte [el recorrido de creación y sus límites](docs/CREAR_ENCUESTAS_7_4.md).
 
@@ -220,3 +220,35 @@ Abra la aplicación desde el lanzador. Cada arranque genera una clave temporal q
 Límites de admisión: 100 sesiones, 1000 registros por versión, 4 solicitudes activas y hasta 16 en espera durante 10 segundos, 210 MB por solicitud y bloqueo de nuevas escrituras cuando el espacio alcanza 2 GB o 20000 archivos. Las operaciones ya admitidas pueden superar el umbral de almacenamiento; no es una cuota del sistema de archivos. Los datos no se eliminan automáticamente. Respalde y gestione el almacenamiento antes de reanudar. Las reglas regulares tienen límites de longitud y tiempo y fallan explícitamente si no pueden evaluarse.
 
 Los respaldos se verifican y preparan en una carpeta temporal antes de registrarse como sesión. Los hashes detectan alteraciones, pero no certifican autoría. La conexión ArcGIS exige HTTPS. Se admiten www.arcgis.com y los subdominios de maps.arcgis.com; para Enterprise, el administrador configura dominios exactos de confianza separados por comas en SURVEY_GINF_PORTAL_HOSTS antes de iniciar. La lista controla el destino inicial, no las redirecciones internas del SDK.
+
+
+### Interfaz 7.11.0
+
+La pantalla de inicio prioriza adaptar formularios Survey123 y explica el recorrido antes de comenzar. Puede buscar las adaptaciones guardadas, retomar su trabajo y abrir las herramientas de respaldo cuando las necesite. En móvil, las secciones conservan sus etiquetas visibles. Los avisos de error permanecen hasta cerrarlos; los errores al consultar proyectos ofrecen una acción de reintento y no se presentan como una lista vacía.
+
+
+### Espacio de trabajo 7.12.0
+
+Al iniciar, use **Seleccionar archivo** para abrir directamente un XLSForm o proyecto ZIP en el editor, o **Conectar ArcGIS** para consultar su portal. El trabajo guardado se busca y continúa desde una lista. Las secciones **Pruebas y revisión** y **Respaldo** reúnen las tareas posteriores. En pantallas pequeñas, abra **Menú** para cambiar de módulo.
+
+
+### Estudio de formularios 7.13.0
+
+El editor separa preguntas, opciones, condiciones e información del proyecto. Cada tarjeta muestra el original y permite restablecer ese campo. En escritorio, **Así se leerá** acompaña la redacción sin simular el motor de Survey123. La revisión final presenta los cambios y el responsable antes de crear la copia.
+
+**Guía de uso**, disponible en la barra superior, incluye ocho artículos con búsqueda, pasos, ejemplos y términos. La ayuda contextual del editor abre el artículo correspondiente y conserva el avance. Documentación completa: [Guía de usuario](docs/GUIA_USUARIO.md) y [Sistema de diseño y criterios de aceptación](docs/SISTEMA_DISENO.md).
+
+
+### Constructor 7.14.0
+
+Límites de longitud y selección múltiple, mensajes de validación en el XLSForm, comprobación de respuestas de ejemplo y protección del orden y eliminación de preguntas con dependencias. Consulte [Controles del constructor y alcance actual](docs/CREACION_ROBUSTA.md).
+
+
+### Vista previa del constructor 7.15.0
+
+La vista previa se muestra junto al editor desde el paso Proyecto en escritorio. En móvil, los botones **Editar formulario** y **Vista previa del formulario** alternan las vistas sin perder respuestas de ejemplo. Está disponible en los cuatro pasos, muestra condiciones, ayudas y obligatoriedad y permite comprobar respuestas. Representa el diseño de forma orientativa; GPS, fotografías y envío real se prueban en Survey123.
+
+
+### Módulos y correspondencia 7.16.0
+
+Agregue módulos y elija elementos desde una paleta. Se exportan grupos reales, notas, texto corto/largo, opciones, números, fechas, horas y fotografías. La generación compara el XLSForm terminado con el diseño y bloquea el paquete si difiere. Incluye correspondencia.json. Esto no certifica igualdad visual ni ejecución en Survey123. Consulte [Uso, alcance y aceptación](docs/MODULOS_Y_CORRESPONDENCIA.md).

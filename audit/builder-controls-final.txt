@@ -1,0 +1,14 @@
+[WebServer] INFO:     Started server process [52280]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8766 (Press CTRL+C to quit)
+
+Running 3 tests using 1 worker
+
+(node:25832) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 e2e\builder-limits.spec.js:2:1 › límites, vista previa y protección de dependencias del constructor (1.4s)
+  ok 2 e2e\designer.spec.js:3:1 › crear encuesta: guía, bloqueos, vista previa, exportación real y recuperación (4.5s)
+  ok 3 e2e\z-design-recovery.spec.js:3:1 › condiciones encadenadas y guardado automático (7.3s)
+
+  3 passed (18.1s)

@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-Write-Host "Survey GINF V7.10.0 - instalacion React" -ForegroundColor Cyan
+Write-Host "Survey GINF V7.16.0 - instalacion React" -ForegroundColor Cyan
 if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
   throw "Python no esta disponible en PATH. Use Python 3.13/3.14 o Conda."
 }

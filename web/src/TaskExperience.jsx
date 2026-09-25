@@ -1,36 +1,65 @@
+import HelpCenter from './HelpCenter'
 import {BackupWorkspace} from './ProjectTools'
 import VersionWorkspace from './VersionWorkspace'
 import './experience.css'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 
 export function StartPage({ onNavigate, fileCount, ready, session, request }) {
-  const [workspaceOpen,setWorkspaceOpen]=useState(false),[adaptations,setAdaptations]=useState([])
-  useEffect(()=>{let alive=true;if(session)request(`/api/sessions/${session.id}/adaptations`).then(data=>{if(alive)setAdaptations(data.items)}).catch(()=>{});return()=>{alive=false}},[session?.id])
-  const [recent, setRecent] = useState(null), [recentError, setRecentError] = useState(''), [library, setLibrary] = useState([])
-  useEffect(() => { let alive = true; if (session) request(`/api/sessions/${session.id}/designer`).then(data => { if (alive) setRecent(data) }).catch(() => { if (alive) setRecentError('No se pudo consultar el borrador. Abra Continuar trabajo para reintentar.') }); return () => { alive = false } }, [session?.id])
-  useEffect(() => { let alive = true; if(session) request(`/api/sessions/${session.id}/designer/library`).then(data => { if(alive) setLibrary(data.items.sort((a,b) => (b.created_at || '').localeCompare(a.created_at || '')).slice(0,3)) }).catch(() => {}); return () => { alive = false } }, [session?.id])
+  const [section, setSection] = useState('forms')
+  const picker = useRef(null)
+  const [adaptations, setAdaptations] = useState([]), [query, setQuery] = useState('')
+  const [recent, setRecent] = useState(null), [library, setLibrary] = useState([])
+  const [errors, setErrors] = useState([]), [loading, setLoading] = useState(true), [refresh, setRefresh] = useState(0)
+  useEffect(() => {
+    let alive = true
+    if (!session) return () => { alive = false }
+    setLoading(true); setErrors([]); setAdaptations([]); setRecent(null); setLibrary([])
+    const base = `/api/sessions/${session.id}`
+    Promise.allSettled([request(base + '/adaptations'), request(base + '/designer'), request(base + '/designer/library')]).then(results => {
+      if (!alive) return
+      const labels = ['adaptaciones guardadas', 'borrador de encuesta', 'biblioteca de encuestas']
+      setErrors(results.flatMap((r, i) => r.status === 'rejected' ? [labels[i]] : []))
+      if (results[0].status === 'fulfilled') setAdaptations([...(results[0].value.items || [])].sort((a,b) => (b.saved_at || '').localeCompare(a.saved_at || '')))
+      if (results[1].status === 'fulfilled') setRecent(results[1].value)
+      if (results[2].status === 'fulfilled') setLibrary((results[2].value.items || []).sort((a,b) => (b.created_at || '').localeCompare(a.created_at || '')).slice(0,3))
+      setLoading(false)
+    })
+    return () => { alive = false }
+  }, [session?.id, refresh])
   const next = recent?.bundle ? 'Realizar la prueba y registrar evidencias' : !recent?.design?.purpose || !recent?.design?.author ? 'Completar el objetivo y responsable' : !recent?.design?.accuracy ? 'Definir las condiciones de captura' : !recent?.design?.questions?.length ? 'Agregar preguntas' : 'Revisar requisitos y preparar el formulario'
-  const tasks = [
-    { view: 'designer', mark: '01', title: 'Crear encuesta', description: 'Defina el objetivo, las preguntas y las condiciones de captura.', action: 'Crear nueva encuesta', detail: 'Su borrador anterior permanece en el historial.', entry: {kind:'new'} },
-    { view: 'survey', mark: '02', title: 'Adaptar una existente', description: 'Seleccione un XLSForm de su equipo o conecte ArcGIS para preparar una copia.', action: 'Comenzar con Survey123', detail: 'Revise lo que se conserva y lo que cambiará.' },
-    { view: recent?.revision ? 'designer' : 'recovery', mark: '03', title: 'Continuar trabajo', description: recent?.revision ? `${recent.design.title || 'Encuesta sin título'}. Siguiente paso: ${next}.` : 'Retome sus diseños y consulte las entregas disponibles.', action: 'Continuar trabajo', detail: 'Su avance queda guardado en este equipo.' },
-  ]
-  return <main className="page task-start">
-    <header className="task-heading"><p className="eyebrow">ESPACIO DE TRABAJO</p><h1>Crear y adaptar encuestas de Survey123</h1><p>Seleccione una tarea. Cada proceso incluye instrucciones y revisión de requisitos.</p></header>
-    <div hidden={workspaceOpen}>
-    {fileCount > 0 && <section className="resume-work" aria-label="Trabajo en curso"><div><strong>Hay {fileCount} archivo{fileCount === 1 ? '' : 's'} cargado{fileCount === 1 ? '' : 's'}</strong><p>Puede continuar con estos archivos o consultar sus entregas anteriores.</p></div><button className="secondary" disabled={!ready} onClick={() => onNavigate('workflow')}>Retomar trabajo</button></section>}
-    <div className="task-options">{tasks.map(task => <section className="task-option" key={task.mark}><span className="task-number">{task.mark}</span><h2>{task.title}</h2><p>{task.description}</p><small>{task.detail}</small><button className={task.view === 'survey' ? 'primary' : 'secondary'} disabled={!ready} onClick={() => onNavigate(task.view, task.entry)}>{task.action}<span aria-hidden="true"> →</span></button></section>)}</div>
-    {library.length > 0 && <section className="wizard-card" aria-label="Encuestas recientes"><h2>Encuestas conservadas recientemente</h2><ul>{library.map(record => <li key={record.id}><strong>{record.design.title || 'Sin título'}</strong><p>Siguiente paso: adaptar una copia y revisar sus requisitos.</p><button className="secondary" disabled={!ready} onClick={() => onNavigate('designer', {kind:'copy', record})}>Adaptar copia de {record.design.title || 'encuesta sin título'}</button></li>)}</ul></section>}
-    {recent?.warnings?.map((warning, index) => <p role="status" className="inline-guidance" key={index}>{warning}</p>)}
-    {recentError && <p role="alert">{recentError}</p>}
-    <section className="resume-work" aria-label="Herramientas de revisión"><div><h2>Archivos y entregas</h2><p>Revise respuestas, prepare archivos y consulte pendientes.</p></div><button className="secondary" disabled={!ready} onClick={() => onNavigate('workflow')}>Elegir archivos</button><button className="secondary" disabled={!ready} onClick={() => onNavigate('reviews')}>Ver registros pendientes</button></section>
-    {!!adaptations.length && <section className="wizard-card"><h2>Adaptaciones en curso</h2>{adaptations.map(a=><p key={a.id}><strong>{a.title}</strong> · {a.saved_at?new Date(a.saved_at).toLocaleString('es-CO'):'Original importado'} <button className="secondary" onClick={()=>onNavigate('survey',{kind:'resumeAdaptation',adaptationId:a.id})}>Retomar adaptación {a.id.slice(-8)}</button></p>)}</section>}
+  const filtered = adaptations.filter(a => `${a.title} ${a.id}`.toLocaleLowerCase('es').includes(query.trim().toLocaleLowerCase('es')))
+  const resume = a => onNavigate('survey', {kind:'resumeAdaptation', adaptationId:a.id})
+  const openFile = event => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (file) onNavigate('survey', {kind:'importFile', file})
+  }
+  return <main className="page task-start form-desk">
+    <header className="desk-heading"><div><span className="eyebrow">SU ESPACIO DE TRABAJO</span><h1>Formularios</h1><p>Del formulario original a una encuesta lista para probar.</p></div>{section === 'forms' && <button className="secondary" aria-label="Crear nueva encuesta" disabled={!ready} onClick={() => onNavigate('designer',{kind:'new'})}>+ Nueva encuesta</button>}</header>
+    <nav className="desk-navigation" aria-label="Secciones de formularios">{[['forms','Mis formularios'],['checks','Pruebas y revisión'],['backup','Respaldo']].map(([value,label]) => <button key={value} aria-pressed={section === value} onClick={() => setSection(value)}>{label}</button>)}</nav>
+    <div hidden={section !== 'forms'}>
+      <div className="home-studio"><section className="import-panel" aria-label="Abrir un formulario"><div className="import-heading"><span className="eyebrow">ADAPTAR Y COPIAR</span><h2>Su próxima encuesta<br/>empieza aquí.</h2><p>Abra un formulario, ajuste su contenido y prepare una nueva versión.</p></div>
+        <div className="source-options">
+          <article className="file-source"><span className="source-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 14h8M8 17h5"/></svg></span><div><h3>En este equipo</h3><p>Abra su XLSForm o proyecto de Survey123.</p><small>Formatos admitidos: .xlsx y .zip</small></div><input ref={picker} className="desk-file-input" type="file" accept=".xlsx,.zip" aria-label="Importar formulario desde el inicio" disabled={!ready} onChange={openFile}/><button className="primary" disabled={!ready} onClick={() => picker.current?.click()}>Seleccionar archivo</button></article>
+          <article className="portal-source"><span className="source-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6h14M5 18h14"/></svg></span><div><h3>En mi cuenta de ArcGIS</h3><p>Consulte los formularios de su organización.</p><small>Requiere acceso al portal y sus permisos.</small></div><button className="secondary" disabled={!ready} onClick={() => onNavigate('survey')}>Conectar ArcGIS</button></article>
+        </div>
+      </section><aside className="home-guide"><span className="eyebrow">UN RECORRIDO CLARO</span><h2>De principio a fin</h2><ol><li><span>01</span><div><strong>Abra su original</strong><p>Desde este equipo o su cuenta de ArcGIS.</p></div></li><li><span>02</span><div><strong>Adapte el contenido</strong><p>Preguntas, respuestas y condiciones.</p></div></li><li><span>03</span><div><strong>Revise y prepare la copia</strong><p>Compare los cambios antes de descargar.</p></div></li></ol><HelpCenter label="Ver la guía paso a paso"/><p className="guide-note">Después: pruebe en Survey123 y documente la revisión de su proyecto.</p></aside></div>
+      {!!errors.length && <div className="home-load-error" role="alert"><div><strong>No se pudo consultar todo su trabajo</strong><p>Información pendiente: {errors.join(', ')}. Sus archivos permanecen guardados.</p></div><button className="secondary" onClick={() => setRefresh(value => value + 1)}>Volver a consultar</button></div>}
+      <section className="work-list" aria-label="Adaptaciones en curso" aria-busy={loading}>
+        <div className="work-list-heading"><h2>Trabajo guardado <span>{loading ? '…' : adaptations.length}</span></h2><label className="project-search"><span className="visually-hidden">Buscar una adaptación</span><input type="search" placeholder="Buscar formulario…" value={query} onChange={e => setQuery(e.target.value)}/></label></div>
+        {loading ? <p role="status" className="desk-empty">Consultando los proyectos guardados…</p> : errors.includes('adaptaciones guardadas') ? <p className="desk-empty">No se pudo cargar la lista. Utilice «Volver a consultar».</p> : adaptations.length === 0 ? <div className="desk-empty"><strong>Aún no ha importado un formulario</strong><p>Seleccione un archivo arriba. Su avance aparecerá aquí.</p></div> : filtered.length === 0 ? <div className="desk-empty" role="status"><p>No hay adaptaciones que coincidan con «{query}».</p><button className="text-action" onClick={() => setQuery('')}>Limpiar búsqueda</button></div> : <ul className="form-rows">{filtered.map(a => <li key={a.id}><span className="file-emblem" aria-hidden="true">X</span><div><h3>{a.title}</h3><p>{a.saved_at ? `Guardado el ${new Date(a.saved_at).toLocaleString('es-CO')}` : 'Original importado'}</p></div><span className="row-status">En preparación</span><button className="secondary" aria-label={`Retomar adaptación ${a.id.slice(-8)}`} disabled={!ready} onClick={() => resume(a)}>Continuar <span aria-hidden="true">→</span></button></li>)}</ul>}
+        {!!recent?.revision && <div className="draft-row"><div><span>Borrador de encuesta</span><strong>{recent.design.title || 'Sin título'}</strong><p>{next}.</p></div><button className="secondary" disabled={!ready} onClick={() => onNavigate('designer')}>Continuar trabajo</button></div>}
+        {library.length > 0 && <details className="saved-library"><summary>Diseños conservados ({library.length})</summary><ul className="form-rows">{library.map(record => <li key={record.id}><div><h3>{record.design.title || 'Sin título'}</h3><p>Prepare otra encuesta a partir de este diseño.</p></div><button className="secondary" disabled={!ready} onClick={() => onNavigate('designer',{kind:'copy',record})}>Adaptar copia de {record.design.title || 'encuesta sin título'}</button></li>)}</ul></details>}
+      </section>
+      {recent?.warnings?.map((warning,index) => <p role="status" className="inline-guidance" key={index}>{warning}</p>)}
+      <section className="desk-utility" aria-label="Herramientas de revisión"><div><strong>¿Necesita organizar respuestas de encuestas?</strong><p>Revise las columnas y prepare sus archivos de entrega.</p></div><button className="text-action" disabled={!ready} onClick={() => onNavigate('workflow')}>Elegir archivos →</button>{fileCount > 0 && <button className="secondary" disabled={!ready} onClick={() => onNavigate('workflow')}>Retomar trabajo</button>}</section>
     </div>
-    <VersionWorkspace onWorkspaceOpen={setWorkspaceOpen} session={session} request={request} goDesigner={() => onNavigate('designer')} goSurvey={key => onNavigate('survey', key ? {kind:'adaptVersion',key} : undefined)}/>
-    <div hidden={workspaceOpen}>{session && <BackupWorkspace session={session} request={request}/>}
-    <section className="task-footer"><div><strong>Los archivos originales se conservan</strong><p>Los cambios se guardan en copias nuevas.</p></div><button className="text-action" disabled={!ready} onClick={() => onNavigate('recovery')}>Ver entregas anteriores →</button></section></div>
+    <div hidden={section !== 'checks'}><p className="desk-panel-intro">Seleccione una versión para comprobar sus respuestas y registrar la revisión institucional.</p><VersionWorkspace onBack={() => setSection('forms')} session={session} request={request} goDesigner={() => onNavigate('designer')} goSurvey={key => onNavigate('survey', key ? {kind:'adaptVersion',key} : undefined)}/><button className="text-action" disabled={!ready} onClick={() => onNavigate('reviews')}>Ver registros pendientes →</button></div>
+    <div hidden={section !== 'backup'}>{session && <BackupWorkspace session={session} request={request}/>}<button className="text-action" disabled={!ready} onClick={() => onNavigate('recovery')}>Ver entregas anteriores →</button></div>
+    <footer className="desk-footer"><span><i aria-hidden="true"/> Almacenamiento local</span><span>Sus archivos originales se conservan.</span></footer>
   </main>
 }
+
 
 export function ColumnReview({ structures, setStructures, activeIndex, setActiveIndex, onSave, onBack, busy }) {
   const structure = structures[activeIndex]

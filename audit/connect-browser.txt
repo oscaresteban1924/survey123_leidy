@@ -1,0 +1,34 @@
+[WebServer] INFO:     Started server process [36408]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8766 (Press CTRL+C to quit)
+
+Running 23 tests using 1 worker
+
+(node:33460) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 e2e\builder-limits.spec.js:2:1 › límites, vista previa y protección de dependencias del constructor (1.6s)
+  ok  2 e2e\connect-controls.spec.js:3:1 › catálogo Connect, registros independientes y exportación de fórmulas (2.9s)
+  ok  3 e2e\designer.spec.js:3:1 › crear encuesta: guía, bloqueos, vista previa, exportación real y recuperación (4.3s)
+  ok  4 e2e\experience.spec.js:3:1 › preparar archivos en tres pasos y conservar el avance al cambiar de sección (4.7s)
+  ok  5 e2e\interface.spec.js:4:1 › inicio permite buscar trabajo, retomar adaptación y navegar con teclado en móvil (1.1s)
+  ok  6 e2e\interface.spec.js:35:1 › una consulta fallida ofrece recuperación sin presentar una lista vacía como resultado (540ms)
+  ok  7 e2e\interface.spec.js:50:1 › los errores no desaparecen antes de poder leerlos y se pueden cerrar (7.4s)
+  ok  8 e2e\interface.spec.js:63:1 › importar desde inicio abre el editor sin recorrer pantallas intermedias (886ms)
+  ok  9 e2e\live-preview.spec.js:2:1 › vista previa visible desde el proyecto y accesible durante los cuatro pasos (2.7s)
+  ok 10 e2e\local-adaptation.spec.js:3:1 › adaptar XLSForm complejo conserva reglas y muestra comparación antes de descargar (978ms)
+  ok 11 e2e\modules.spec.js:2:1 › crear módulos, insertar elementos y verificar la correspondencia del XLSForm (3.7s)
+  ok 12 e2e\project-workflow.spec.js:3:1 › proyecto completo, regla guiada, respuestas corregidas y revisión vinculada (3.6s)
+  ok 13 e2e\review.spec.js:3:1 › editar invalida aprobación y aplicar crea una entrega recuperable (6.6s)
+  ok 14 e2e\security.spec.js:3:1 › launcher fragment authenticates requests and downloads without injected headers (570ms)
+  ok 15 e2e\studio.spec.js:2:1 › guía contextual, comparación y restablecimiento conservan el trabajo (1.9s)
+  ok 16 e2e\survey-wizard.spec.js:41:1 › Survey123 guiado exige verificación y otra persona antes de publicar (portal simulado) (1.6s)
+  ok 17 e2e\survey-wizard.spec.js:75:1 › la verificación fallida conserva el formulario y bloquea la aprobación (840ms)
+  ok 18 e2e\survey-wizard.spec.js:85:1 › fallo de conexión visible y contraseña retirada de la pantalla (686ms)
+  ok 19 e2e\z-design-recovery.spec.js:3:1 › condiciones encadenadas y guardado automático (13.6s)
+  ok 20 e2e\zz-project-tools.spec.js:4:1 › reanudar adaptación, corregir sin perder original y recuperar respaldo (4.3s)
+  ok 21 e2e\zz-project-tools.spec.js:60:1 › tablas anidadas orientan la corrección de vínculos (3.3s)
+  ok 22 e2e\zzz-workspace-guidance.spec.js:4:1 › siguiente paso, error en otra página y requisitos con evidencia (5.0s)
+  ok 23 e2e\zzz-workspace-guidance.spec.js:56:1 › adaptar por objetivos conserva textos y recupera la tarea desde el inicio (1.9s)
+
+  23 passed (1.3m)

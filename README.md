@@ -252,3 +252,11 @@ La vista previa se muestra junto al editor desde el paso Proyecto en escritorio.
 ### Módulos y correspondencia 7.16.0
 
 Agregue módulos y elija elementos desde una paleta. Se exportan grupos reales, notas, texto corto/largo, opciones, números, fechas, horas y fotografías. La generación compara el XLSForm terminado con el diseño y bloquea el paquete si difiere. Incluye correspondencia.json. Esto no certifica igualdad visual ni ejecución en Survey123. Consulte [Uso, alcance y aceptación](docs/MODULOS_Y_CORRESPONDENCIA.md).
+
+### Constructor Connect 7.17.0
+
+Catálogo por categorías con búsqueda, preguntas multimedia y geográficas, clasificación, deslizador, listas CSV empaquetadas, campos automáticos, cálculos y propiedades avanzadas. Los módulos admiten registros repetidos con vista previa de respuestas independientes. La exportación verifica estructura, propiedades y recursos del diseño. Consulte [Constructor Connect](docs/CONSTRUCTOR_CONNECT.md) para instrucciones y límites; no se declara equivalencia completa con Connect.
+
+### Constructor Connect 7.18.0
+
+Añade grupos y repeticiones anidados, cantidades por expresión, páginas, traducciones, listas dependientes, servicios ArcGIS y archivos de apoyo. La vista previa conserva respuestas por registro y filtra las opciones. La exportación comprueba estas configuraciones y los archivos incluidos. Consulte [la guía del constructor](docs/CONSTRUCTOR_CONNECT.md) para pasos, límites y diferencias entre destinos.

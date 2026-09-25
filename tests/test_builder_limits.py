@@ -50,12 +50,11 @@ def test_legacy_fingerprint_only_matches_without_new_constraints():
     import json
     from survey_ginf.survey_builder import compatible_design_hashes
     original=design(Question(id='q_a',label='Dato'))
-    legacy=original.model_dump()
-    legacy.pop('modules')
-    legacy['questions'][0].pop('module')
-    legacy['questions'][0].pop('appearance')
-    for field in ('min_length','max_length','min_selections','max_selections','constraint_message'):
-        legacy['questions'][0].pop(field)
+    historical_fields = ['title','purpose','author','capture_target','audience','accuracy','accuracy_reason','manzana','manzana_reason','questions']
+    historical_question = ['id','label','kind','hint','required','choices','minimum','maximum','show_if','show_value']
+    current = original.model_dump()
+    legacy = {key: current[key] for key in historical_fields}
+    legacy['questions'] = [{key: q[key] for key in historical_question} for q in current['questions']]
     old_hash=hashlib.sha256(json.dumps(legacy,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
     assert old_hash in compatible_design_hashes(original)
     original.questions[0].max_length=100

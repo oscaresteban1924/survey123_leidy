@@ -349,12 +349,12 @@ def patch_xlsform(
     names = set(by_name)
 
     capture_target = str(capture_target or "HYBRID").upper()
-    if capture_target not in {"HYBRID", "MOBILE", "WEB"}:
+    if capture_target not in {"HYBRID", "MOBILE", "WEB", "FIELD"}:
         raise ValueError(f"capture_target invalido: {capture_target}")
     report = PatchReport(output_xlsx, media_dir, scripts_dir, js_projection=use_js_projection, capture_target=capture_target)
     if capture_target == "HYBRID":
         report.compatibility_notes.append("Modelo comun para Survey123 Mobile/field y web: dispositivo se registra mediante userAgent; deviceid no se exige porque no esta soportado en web.")
-    elif capture_target == "MOBILE":
+    elif capture_target in {"MOBILE", "FIELD"}:
         report.compatibility_notes.append("Perfil Mobile/field: se captura deviceid y propiedades tecnicas del dispositivo.")
     else:
         report.compatibility_notes.append("Perfil Web: deviceid no se inserta; dispositivo se registra mediante userAgent y version de app web.")
@@ -540,7 +540,7 @@ def patch_xlsform(
     # V7 distingue apps. Survey123 documenta deviceid para Mobile/field, pero no
     # para la web app. userAgent y appVersion permiten una evidencia automatica
     # compatible con web y Mobile sin exponer un campo editable.
-    if capture_target == "MOBILE":
+    if capture_target in {"MOBILE", "FIELD"}:
         if dev_existing and dev_existing["name"] != "disposit":
             upsert({
                 "type": "calculate", "name": "disposit", "label": "Dispositivo Utilizado",
@@ -737,7 +737,7 @@ def patch_xlsform(
         "type": "calculate", "name": "ginf_cat", "label": "Huella catalogo territorial",
         "calculation": f"'{territory.catalog_fingerprint}'", "bind::esri:fieldType": "esriFieldTypeString", "bind::esri:fieldLength": 40,
     }, enforce=True)
-    control_device = "DEVICEID" if capture_target == "MOBILE" else "USERAGENT"
+    control_device = "DEVICEID" if capture_target in {"MOBILE", "FIELD"} else "USERAGENT"
     upsert({
         "type": "calculate", "name": "ginf_ctrl", "label": "Control captura GINF",
         "calculation": f"'GPS_READONLY|START_END_METADATA|{control_device}|TARGET_{capture_target}'",

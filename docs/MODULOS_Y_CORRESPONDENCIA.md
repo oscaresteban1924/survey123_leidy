@@ -1,5 +1,7 @@
 # Módulos, elementos y correspondencia con Survey123 — 7.16.0
 
+Esta guía describe la base de módulos introducida en 7.16.0. La versión 7.17.0 añade repeticiones, cálculos y nuevos controles: consulte [Constructor Connect](CONSTRUCTOR_CONNECT.md) para el alcance actualizado.
+
 ## Crear por temas
 En el paso Preguntas, abra **Agregar elementos y organizar módulos**. Pulse Agregar módulo, escriba su nombre y una descripción opcional. En **Agregar nuevos elementos en**, elija el destino. Después pulse el tipo de elemento que necesita; el editor abre y enfoca el elemento nuevo.
 

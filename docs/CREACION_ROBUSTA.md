@@ -27,7 +27,7 @@ Los nuevos campos son opcionales para diseños guardados en versiones anteriores
 ## Alcance actual y próximos niveles
 El constructor admite texto, enteros, decimales, selección única/múltiple, fecha e imagen; condiciones de igualdad sobre una respuesta única anterior; hasta 100 preguntas propias; campos territoriales automáticos; biblioteca, historial y exportación para validación.
 
-Desde 7.16.0 permite módulos exportados como grupos simples, notas informativas y hora. Consulte MODULOS_Y_CORRESPONDENCIA.md. Todavía no permite repeticiones, grupos anidados, cálculos arbitrarios, varios idiomas, condiciones compuestas ni listas externas desde cero. Para conservar formularios que ya contienen esas funciones use Adaptar Survey123. La importación del constructor rechaza semánticas que no puede conservar. Estos controles no convierten el módulo en un sustituto completo de Survey123 Connect.
+Desde 7.17.0 permite el catálogo ampliado de Connect, módulos repetidos, cálculos, condiciones avanzadas y listas externas generadas. Consulte CONSTRUCTOR_CONNECT.md para uso y límites. No equivale a todo Survey123 Connect: la versión 7.18.0 incorpora anidación, traducciones, listas dependientes, consultas de capas y recursos; otras propiedades especializadas siguen requiriendo Connect. La importación XLSForm mantiene su alcance conservador anterior.
 
 ## Referencias de implementación
 - Expresiones oficiales: https://doc.arcgis.com/en/survey123/create/main/xlsformexpressions.htm

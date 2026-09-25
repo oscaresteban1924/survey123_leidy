@@ -1,4 +1,4 @@
-"""Pruebas de regresion Survey GINF v7.2 sin credenciales ArcGIS.
+"""Pruebas de regresion Survey GINF sin credenciales ArcGIS.
 
 Ejecutar desde la raiz:
     python selftest.py
@@ -96,7 +96,7 @@ def _package_form(xlsx: Path, zip_path: Path):
 
 
 def main() -> int:
-    assert APP_VERSION == "7.2.3"
+    assert APP_VERSION == (Path(__file__).resolve().parent / "VERSION").read_text(encoding="utf-8").strip()
 
     # Regresion de normalizacion: nunca romper palabras que comienzan por "no".
     assert normalize_text("Nombre completo") == "nombre completo"
@@ -284,7 +284,7 @@ def main() -> int:
         review_df = pd.read_excel(review_path, sheet_name="revision")
         assert len(review_df) == 0  # este registro queda brecha historica, no REQUIERE_REVISION
 
-    print("SELFTEST_V7_2_OK")
+    print("SELFTEST_OK", APP_VERSION)
     return 0
 
 

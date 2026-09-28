@@ -11,7 +11,7 @@ test('crear una sección en edición guiada conserva traducciones y filtros al r
   await page.goto('/')
   await page.getByRole('button',{name:'Crear encuesta',exact:true}).click()
   await page.getByRole('button',{name:'Continuar: crear preguntas'}).click()
-  await page.getByRole('button',{name:'Siguiente pregunta →',exact:true}).click()
+  await page.getByRole('button',{name:'Editar contenido de la pregunta 2',exact:true}).click()
   await expect(page.getByRole('article',{name:'Editar pregunta 2',exact:true})).toBeFocused()
   await page.getByRole('button',{name:'Quitar opción 2 de la pregunta 2',exact:true}).click()
   await page.getByText('Elegir directamente un tipo de pregunta',{exact:true}).click()

@@ -18,6 +18,7 @@ test('proyecto sin distracciones y vista previa interactiva durante el diseño y
  await page.getByLabel('¿Por qué no aplica la manzana catastral?').fill('No corresponde a este proyecto')
  await page.getByRole('button',{name:'Ir a: Crear preguntas',exact:true}).click()
  await page.getByRole('button',{name:'Visita de campo',exact:true}).click()
+ await page.getByRole('button',{name:'Vista previa del formulario',exact:true}).click()
  await expect(preview.getByLabel('¿Qué observó durante la visita? *',{exact:true})).toBeVisible()
  await page.getByRole('button',{name:'Vista previa del formulario',exact:true}).click()
  await preview.getByLabel('¿Qué observó durante la visita? *',{exact:true}).fill('El lugar requiere mantenimiento')

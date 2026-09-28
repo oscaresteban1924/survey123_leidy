@@ -7,8 +7,9 @@ test('una persona puede redactar primero, cancelar sin cambios y crear preguntas
  await page.goto('/')
  await page.getByRole('button',{name:'Crear encuesta',exact:true}).click()
  await page.getByRole('button',{name:'Continuar: crear preguntas',exact:true}).click()
- await expect(page.getByRole('heading',{name:'Construya su encuesta',exact:true})).toBeVisible()
+ await expect(page.getByRole('heading',{name:'Estado de los parques',exact:true})).toBeVisible()
  const launch=page.getByRole('button',{name:'Crear una pregunta paso a paso',exact:true})
+ if(!await launch.isVisible()) await page.getByText('Necesito ayuda para escribir una pregunta',{exact:true}).click()
  await launch.click()
  const dialog=page.getByRole('dialog')
  await dialog.getByLabel('Escriba su pregunta').fill('Descartar este ensayo')
@@ -16,6 +17,7 @@ test('una persona puede redactar primero, cancelar sin cambios y crear preguntas
  await expect(dialog).toHaveCount(0)
  await expect(launch).toBeFocused()
  await expect(page.locator('.question-card')).toHaveCount(0)
+ if(!await launch.isVisible()) await page.getByText('Necesito ayuda para escribir una pregunta',{exact:true}).click()
  await launch.click()
  await dialog.getByRole('button',{name:'Continuar',exact:true}).click()
  await expect(dialog.getByRole('alert')).toContainText('Escriba la pregunta')
@@ -54,6 +56,7 @@ test('las ocho formas de respuesta del asistente se conservan en el formulario g
  await page.getByRole('button',{name:'Continuar: crear preguntas',exact:true}).click()
  const types=[['Escribir una respuesta','text'],['Responder sí o no','select_one'],['Elegir una respuesta','select_one'],['Elegir varias respuestas','select_multiple'],['Indicar una cantidad','integer'],['Indicar una medida','decimal'],['Elegir una fecha','date'],['Tomar una fotografía','image']]
  for(const [label] of types){
+   if(!await page.getByRole('button',{name:'Crear una pregunta paso a paso',exact:true}).isVisible()) await page.getByText('Necesito ayuda para escribir una pregunta',{exact:true}).click()
    await page.getByRole('button',{name:'Crear una pregunta paso a paso',exact:true}).click()
    const dialog=page.getByRole('dialog')
    await dialog.getByLabel('Escriba su pregunta').fill(`Prueba: ${label}`)

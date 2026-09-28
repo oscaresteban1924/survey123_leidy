@@ -37,7 +37,7 @@ test('editor enfocado: índice, preguntas rápidas, navegación por teclado y m�
   await page.setViewportSize({width:390,height:844})
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
   await page.screenshot({path:info.outputPath('03-editor-movil.png'),fullPage:true})
-  await page.getByRole('button',{name:'Probar encuesta',exact:true}).click()
+  await page.getByRole('button',{name:'Vista previa del formulario',exact:true}).click()
   await expect(page.getByRole('complementary',{name:'Vista previa orientativa'})).toBeVisible()
   await page.getByRole('button',{name:'Editar formulario',exact:true}).click()
   await page.getByRole('button',{name:'Continuar: definir dónde responder'}).click()

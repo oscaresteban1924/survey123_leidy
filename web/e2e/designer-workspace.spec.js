@@ -26,6 +26,7 @@ test('editor enfocado: índice, preguntas rápidas, navegación por teclado y m�
   await expect(page.getByLabel('Opciones de la pregunta 2',{exact:true})).toHaveValue('Bueno\nRegular\nNo aplica')
   await page.getByRole('button',{name:'Volver a edición guiada',exact:true}).click()
   await page.getByLabel('Texto de la pregunta 2',{exact:true}).fill('¿En qué estado se encuentra?')
+  await page.getByText('Elegir directamente un tipo de pregunta',{exact:true}).click()
   await page.getByRole('button',{name:'+ Texto',exact:true}).click()
   await expect(page.getByRole('article',{name:'Editar pregunta 4',exact:true})).toBeFocused()
   await page.getByLabel('Texto de la pregunta 4',{exact:true}).fill('Observaciones de la visita')

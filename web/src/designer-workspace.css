@@ -58,3 +58,7 @@
 
 .question-assistant footer{position:sticky;bottom:-28px;background:white;padding-bottom:20px;box-shadow:0 -8px 16px #ffffffef;z-index:1}
 @media(max-width:600px){.question-assistant footer{bottom:-20px}}
+
+.survey-designer.designer-workspace .route-guidance{padding:18px 22px;margin:16px 0 22px;border-left:4px solid #4c52c8;border-radius:0 10px 10px 0;background:#f0f3ff}.route-guidance strong{font-size:17px;color:#283d60}.route-guidance p{font-size:14px;line-height:1.6;color:#526681;margin:8px 0 0}.survey-designer.designer-workspace .begin-question{display:flex;gap:12px;flex-wrap:wrap}.begin-question>p,.begin-question>small{flex-basis:100%;margin:0}.begin-question>small{font-size:13px;color:#536881;line-height:1.6}.survey-designer.designer-workspace>.designer-library{margin-top:24px}
+
+.survey-designer.designer-workspace .begin-question button.secondary:not(:disabled){background:white;color:#354b70;border:1px solid #becbe0;box-shadow:none}

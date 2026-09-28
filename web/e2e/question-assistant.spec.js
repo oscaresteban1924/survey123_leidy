@@ -6,7 +6,7 @@ test('una persona puede redactar primero, cancelar sin cambios y crear preguntas
  await page.addInitScript(id=>localStorage.setItem('survey-ginf-session-id',id),session.id)
  await page.goto('/')
  await page.getByRole('button',{name:'Crear encuesta',exact:true}).click()
- await page.getByRole('button',{name:'Empezar a crear preguntas',exact:true}).click()
+ await page.getByRole('button',{name:'Continuar: crear preguntas',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Construya su encuesta',exact:true})).toBeVisible()
  const launch=page.getByRole('button',{name:'Crear una pregunta paso a paso',exact:true})
  await launch.click()
@@ -37,8 +37,9 @@ test('una persona puede redactar primero, cancelar sin cambios y crear preguntas
  await expect(dialog.getByRole('heading',{name:'Revise su nueva pregunta'})).toBeVisible()
  await dialog.getByRole('button',{name:'Agregar a mi encuesta',exact:true}).click()
  await expect(page.locator('.question-card')).toHaveCount(1)
- await page.getByRole('button',{name:'Guardar y revisar requisitos'}).click()
+ await page.getByRole('button',{name:'Ir a: Revisar y preparar',exact:true}).click()
  await expect(page.getByRole('button',{name:'Preparar formulario para validación',exact:true})).toBeDisabled()
+ await expect.poll(async()=> (await(await request.get(base)).json()).design.questions.length).toBeGreaterThan(0)
  const saved=await(await request.get(base)).json()
  expect(saved.design.questions[0]).toMatchObject({label:'¿En qué estado se encuentra el lugar?',kind:'select_one',choices:['Bueno','Requiere mantenimiento']})
  expect(saved.design.accuracy).toBeNull()
@@ -50,7 +51,7 @@ test('las ocho formas de respuesta del asistente se conservan en el formulario g
  await page.addInitScript(id=>localStorage.setItem('survey-ginf-session-id',id),session.id)
  await page.goto('/')
  await page.getByRole('button',{name:'Crear encuesta',exact:true}).click()
- await page.getByRole('button',{name:'Empezar a crear preguntas',exact:true}).click()
+ await page.getByRole('button',{name:'Continuar: crear preguntas',exact:true}).click()
  const types=[['Escribir una respuesta','text'],['Responder sí o no','select_one'],['Elegir una respuesta','select_one'],['Elegir varias respuestas','select_multiple'],['Indicar una cantidad','integer'],['Indicar una medida','decimal'],['Elegir una fecha','date'],['Tomar una fotografía','image']]
  for(const [label] of types){
    await page.getByRole('button',{name:'Crear una pregunta paso a paso',exact:true}).click()
@@ -66,7 +67,7 @@ test('las ocho formas de respuesta del asistente se conservan en el formulario g
    await dialog.getByRole('button',{name:'Continuar',exact:true}).click()
    await dialog.getByRole('button',{name:'Agregar a mi encuesta',exact:true}).click()
  }
- await page.getByRole('button',{name:'Guardar y revisar requisitos'}).click()
+ await page.getByRole('button',{name:'Ir a: Revisar y preparar',exact:true}).click()
  await page.getByRole('button',{name:'Preparar formulario para validación',exact:true}).click()
  await expect(page.getByRole('link',{name:'Descargar formulario y archivos de validación'})).toBeVisible()
  const saved=await(await request.get(base)).json()

@@ -8,13 +8,13 @@ test('recuperar un diseño anterior con video sin perder su archivo',async({page
  await page.addInitScript(id=>localStorage.setItem('survey-ginf-session-id',id),session.id)
  await page.goto('/')
  await page.getByRole('button',{name:'Crear encuesta',exact:true}).click()
- await page.getByRole('button',{name:'Guardar y definir la captura'}).click()
- await page.getByRole('button',{name:'Guardar y crear preguntas'}).click()
+ await page.getByRole('button',{name:'Continuar: crear preguntas'}).click()
  await page.getByRole('button',{name:'Mostrar herramientas avanzadas',exact:true}).click()
  await page.getByText('Medios de apoyo',{exact:true}).click()
  await expect(page.getByText('Este diseño contiene un video de apoyo sin compatibilidad validada.',{exact:false})).toBeVisible()
  await page.getByRole('button',{name:'Retirar referencia al video',exact:true}).click()
- await page.getByRole('button',{name:'Guardar y revisar requisitos'}).click()
+ await page.getByRole('button',{name:'Continuar: definir dónde responder'}).click()
+ await page.getByRole('button',{name:'Continuar: revisar encuesta',exact:true}).click()
  await expect.poll(async()=>{
   const saved=await(await request.get(base)).json()
   return saved.design.questions[0].media_video

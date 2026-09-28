@@ -12,7 +12,8 @@ import DesignEvidence from './DesignEvidence'
 import ChoiceEditor from './ChoiceEditor'
 import QuestionAssistant from './QuestionAssistant'
 
-const steps = ['Proyecto', 'Condiciones de captura', 'Preguntas del formulario', 'Revisión y validación']
+const steps = [{id:0,label:'Describir la encuesta'},{id:2,label:'Crear preguntas'},{id:1,label:'Definir dónde responder'},{id:3,label:'Revisar y preparar'}]
+const stepOrder = steps.map(s=>s.id)
 const question = (patch = {}) => ({ id: `q_${crypto.randomUUID().replaceAll('-', '').slice(0, 12)}`, label: '', kind: 'text', hint: '', required: true, choices: [], minimum: null, maximum: null, min_length:null,max_length:null,min_selections:null,max_selections:null,constraint_message:'', show_if: '', show_value: null, ...patch })
 const templates = {
   visita: { name: 'Visita de campo', questions: [{ label: '¿Qué observó durante la visita?', kind: 'text' }, { label: '¿Requiere seguimiento?', kind: 'select_one', choices: ['Sí', 'No'] }, { label: 'Fotografía de la visita', kind: 'image', required: false }] },
@@ -32,6 +33,7 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
   const [showPassed, setShowPassed] = useState(false)
   const [advanced, setAdvanced] = useState(false)
   const [assistantOpen,setAssistantOpen] = useState(false)
+  const [attempted,setAttempted] = useState(false)
   const catalog = useRef(null)
   const heading = useRef(null)
   const draftRef = useRef(null), revisionRef = useRef(0), savingRef = useRef(null)
@@ -44,7 +46,7 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
     catch (e) { setError(e.message) }
   }
   useEffect(() => { if (session) load() }, [session?.id])
-  useEffect(() => { heading.current?.focus(); window.scrollTo(0, 0) }, [step])
+  useEffect(() => { setAttempted(false); heading.current?.focus(); window.scrollTo(0, 0) }, [step])
   useEffect(() => {
     const warn = e => { if (dirty) { e.preventDefault(); e.returnValue = '' } }
     window.addEventListener('beforeunload', warn)
@@ -135,12 +137,13 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
     const timer = setTimeout(() => { request(`${base}/check`, { method: 'POST', ...json(draft) }).then(result => { if (alive) setAssessment(result) }).catch(() => {}) }, 350)
     return () => { alive = false; clearTimeout(timer) }
   }, [draft, bundle, base])
-  const next = (destination=null) => perform(async () => {
+  const next = () => perform(async () => {
+    setAttempted(true)
     await save()
     const result = await check()
     const first = result.checks.find(c => c.step === step && c.status === 'BLOCK')
-    if (first) { if (draft.questions.some(q=>q.id===first.code)) setActiveQuestion(first.code); setTimeout(() => (document.getElementById(first.code) || heading.current)?.focus(), 0); return }
-    setStep(s => typeof destination==='number' ? destination : Math.min(3,s+1))
+    if (first) { if (draft.questions.some(q=>q.id===first.code)) setActiveQuestion(first.code); setTimeout(() => {const target=document.getElementById(first.code) || document.querySelector('.survey-designer .wizard-error');target?.focus({preventScroll:true});target?.scrollIntoView({block:'center',behavior:'smooth'})}, 0); return }
+    setStep(stepOrder[Math.min(3,stepOrder.indexOf(step)+1)]);setPreview(false)
   })
   const build = () => perform(async () => {
     await save(); const result = await check()
@@ -177,22 +180,13 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
   const blockers = assessment?.checks.filter(c => c.status === 'BLOCK') || []
   const quickAdd = <div className="builder-quick-add" aria-label="Agregar preguntas habituales"><span>Añadir pregunta</span>{[['text','Texto'],['select_one','Opción única'],['select_multiple','Varias opciones'],['integer','Número'],['image','Fotografía']].map(([kind,label])=><button type="button" key={kind} disabled={draft.questions.length>=100} onClick={()=>addElement(kind)}>+ {label}</button>)}<button type="button" onClick={openCatalog}>Todos los tipos de pregunta →</button><button type="button" disabled={(draft.modules||[]).length>=20} onClick={addModule}>+ Sección</button></div>
   return <main className={`page survey-designer designer-workspace stage-${step}`}>
-    {assistantOpen && <QuestionAssistant sectionName={draft.modules?.find(m=>m.id===targetModule)?.label} onClose={()=>setAssistantOpen(false)} onAdd={item=>addElement(item.kind,'',item)}/>}
+    {assistantOpen && <QuestionAssistant sectionName={draft.modules?.find(m=>m.id===targetModule)?.label} onClose={()=>setAssistantOpen(false)} onAdd={item=>{addElement(item.kind,'',item);requestAnimationFrame(()=>{const action=document.querySelector('.begin-question .primary');action?.focus({preventScroll:true});action?.scrollIntoView({block:'center'})})}}/>}
     <header className="task-heading"><p className="eyebrow">CREAR ENCUESTA · MEDELLÍN</p><h1>Crear una encuesta</h1><p>Construya su formulario paso a paso. Sus cambios se guardan automáticamente.</p></header>
-    <div role="status">{recoveryWarnings.map((message, index) => <p className="inline-guidance" key={index}>{message}</p>)}</div><div className="designer-save"><span role="status">{saving ? 'Guardando…' : dirty ? 'Guardado automático pendiente' : revision ? 'Borrador guardado en este equipo' : 'Borrador sin guardar'} · Paso {step + 1} de 4</span><button className="secondary" disabled={busy || !dirty} onClick={() => perform(async () => { await save(); notify('Borrador guardado', 'success') })}>Guardar borrador</button></div>
+    <div role="status">{recoveryWarnings.map((message, index) => <p className="inline-guidance" key={index}>{message}</p>)}</div><div className="designer-save"><span role="status">{saving ? 'Guardando…' : dirty ? 'Guardado automático pendiente' : revision ? 'Borrador guardado en este equipo' : 'Borrador sin guardar'} · Paso {stepOrder.indexOf(step) + 1} de 4</span><button className="secondary" disabled={busy || !dirty} onClick={() => perform(async () => { await save(); notify('Borrador guardado', 'success') })}>Guardar borrador</button></div>
     {saveError && <div role="alert"><p>{saveError}</p><button disabled={busy || saving} onClick={load}>Recargar versión guardada</button><button onClick={exportDesign}>Descargar mis cambios antes de recargar</button></div>}
-    <ol className="wizard-stages" aria-label="Pasos para crear la encuesta">{steps.map((label, i) => <li key={label} className={i <= step ? 'reached' : ''} aria-current={i === step ? 'step' : undefined}><button type="button" disabled={busy || i>step} onClick={()=>{setStep(i);setPreview(false)}} aria-label={`Volver al paso ${i+1}: ${label}`}><span>{i + 1}</span><b>{label}</b></button></li>)}</ol>
-    <details className="wizard-card designer-library"><summary>Biblioteca de encuestas y versiones</summary><p>Las versiones se conservan en este equipo. Descargue el diseño para trasladarlo o conservar una copia independiente.</p>
-      <button disabled={busy || saving} onClick={() => restore({design:{}})}>Crear otra encuesta y conservar la actual en el historial</button>
-      <button disabled={busy || saving} onClick={() => perform(async () => { await save(); setVersions(await request(`${base}/history`)) })}>Consultar versiones guardadas</button>
-      <button disabled={busy || saving} onClick={() => perform(async () => { await save(); await request(`${base}/library`, { method: 'POST', ...json(draft) }); setLibrary(await request(`${base}/library`)); notify('Copia conservada en la biblioteca de esta sesión.', 'success') })}>Conservar una copia en la biblioteca</button>
-      <button disabled={busy || saving} onClick={() => perform(async () => setLibrary(await request(`${base}/library`)))}>Ver encuestas guardadas</button>
-      {library && <><p>Abra una copia para adaptarla. La versión conservada en la biblioteca permanece disponible.</p>{library.warnings.map((warning, i) => <p key={i} role="alert">{warning}</p>)}<ul>{library.items.map(record => <li key={record.id}>{record.design.title || 'Sin título'} <button disabled={busy || saving} onClick={() => restore(record)}>Adaptar una copia de {record.design.title || 'encuesta sin título'}</button></li>)}</ul>{!library.items.length && <p>Aún no hay encuestas en esta biblioteca.</p>}</>}
-      <button onClick={exportDesign}>Descargar diseño JSON</button>
-      <label className="wizard-field">Importar diseño JSON o XLSForm <input type="file" accept=".json,.xlsx" disabled={busy || saving} onChange={importDesign}/></label>
-      <p>La importación XLSForm admite preguntas básicas y condiciones simples. Si existen cálculos, grupos, repeticiones u otras propiedades no compatibles, se detiene sin simplificarlas. La adaptación crea identificadores nuevos; revise los requisitos antes de generar el paquete.</p>
-      {versions && <ul>{versions.map(record => <li key={record.revision}>Versión {record.revision}: {record.design.title || 'Sin título'} <button disabled={busy || saving} onClick={() => restore(record)}>Recuperar versión {record.revision}</button></li>)}</ul>}
-    </details>
+    <ol className="wizard-stages" aria-label="Pasos para crear la encuesta">{steps.map(({id,label},i)=><li key={id} className={stepOrder.indexOf(step)>=i?'reached':''} aria-current={id===step?'step':undefined}><button type="button" disabled={busy} onClick={()=>{setStep(id);setPreview(false)}} aria-label={`Ir a: ${label}`}><span>{i+1}</span><b>{label}</b></button></li>)}</ol>
+    <section className="route-guidance" aria-label="Qué hacer ahora"><strong>{['Primero, cuéntenos para qué necesita la encuesta.','Ahora, defina dónde y quién la responderá.','Ahora, agregue las preguntas que necesita hacer.','Por último, revise lo pendiente y prepare el formulario.'][step]}</strong><p>{['Complete los tres campos. Después pulse «Continuar: crear preguntas».','Complete estos datos con el responsable del proyecto. Después podrá revisar y preparar la encuesta.',draft.questions.length?'Puede añadir otra pregunta. Si ya están todas, pulse «Continuar: definir dónde responder».':'Pulse «Crear una pregunta paso a paso». El asistente le ayudará a escribirla y definir sus respuestas.','Si aparece una corrección, pulse «Ir a corregir». Cuando termine, vuelva aquí para preparar el formulario.'][step]}</p></section>
+
     {step >= 2 && <nav className="designer-view-switch" aria-label="Vistas del constructor"><button aria-pressed={!preview} aria-controls="survey-design-editor" onClick={()=>selectPanel(false)}>Editar formulario</button><button aria-pressed={preview} aria-controls="survey-live-preview" onClick={()=>selectPanel(true)}>Vista previa del formulario</button><span>Edite y pruebe antes de generar la encuesta.</span></nav>}
     <div className={`designer-layout ${step===2 && draft.questions.length ? 'has-outline' : ''} ${step>=2 ? 'with-preview' : 'setup-layout'} ${preview ? 'preview-focused' : 'editor-focused'}`}>
     {step===2 && draft.questions.length>0 && <nav className="question-outline" aria-label="Índice de preguntas"><div><strong>Contenido de la encuesta</strong><small>{draft.questions.length} preguntas · {(draft.modules||[]).length} módulos</small></div><ol>{draft.questions.map((q,n)=><li key={q.id}><button type="button" aria-current={activeQuestion===q.id?'true':undefined} onClick={()=>focusQuestion(q.id)}><span>{n+1}</span><span>{q.label || 'Pregunta sin título'}<small>{kinds[q.kind]}{q.module && ` · ${draft.modules.find(m=>m.id===q.module)?.label || 'Módulo'}`}</small></span>{blockers.some(c=>c.code===q.id)&&<em>Revisar</em>}</button></li>)}</ol></nav>}
@@ -203,7 +197,7 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
         <Field label="Nombre de la encuesta" hint="Un nombre que su equipo reconozca fácilmente."><input maxLength={120} placeholder="Ej. Visitas a espacios comunitarios" value={draft.title} onChange={e => edit({ title: e.target.value })}/></Field>
         <Field label="Información que se requiere obtener" hint="Describa qué decisiones tomará con las respuestas."><textarea maxLength={1500} placeholder="Queremos conocer el estado de… para priorizar…" value={draft.purpose} onChange={e => edit({ purpose: e.target.value })}/></Field>
         <Field label="Persona responsable del diseño"><input maxLength={120} value={draft.author} onChange={e => edit({ author: e.target.value })}/></Field>
-        <div className="start-design"><strong>Empiece por las preguntas</strong><p>Puede diseñar el contenido ahora. Antes de generar el formulario deberá completar las condiciones de ubicación con el responsable de su proyecto.</p><button className="primary" disabled={busy} onClick={()=>next(2)}>Empezar a crear preguntas</button></div>
+
         <div className="protected-fields"><strong>La base territorial viene incluida</strong><p>No necesita crear los campos de identificación, ubicación, códigos territoriales, tiempos, dispositivo ni observaciones. Se incorporan en el formulario y se revisan junto con su diseño.</p></div>
       </>}
       {step === 1 && <>
@@ -218,7 +212,7 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
       </>}
       {step === 2 && <>
         <div className="designer-section-title"><h2 tabIndex={-1} ref={heading}>Construya su encuesta</h2></div>
-        <div className="begin-question"><p>{draft.questions.length ? 'Agregue una pregunta y le ayudaremos a definir las respuestas.' : 'Empiece por lo que necesita saber. No necesita conocer los tipos de preguntas de Survey123.'}</p><button className="primary" type="button" disabled={busy||draft.questions.length>=100} onClick={()=>setAssistantOpen(true)}>Crear una pregunta paso a paso</button></div>
+        <div className="begin-question"><p>{draft.questions.length ? 'Agregue una pregunta y le ayudaremos a definir las respuestas.' : 'Empiece por lo que necesita saber. No necesita conocer los tipos de preguntas de Survey123.'}</p><button className={draft.questions.length?'secondary':'primary'} type="button" disabled={busy||draft.questions.length>=100} onClick={()=>setAssistantOpen(true)}>Crear una pregunta paso a paso</button>{draft.questions.length>0 && <button type="button" className="primary" disabled={busy} onClick={next}>Continuar: definir dónde responder</button>}<small>{draft.questions.length ? `${draft.questions.length} ${draft.questions.length===1?'pregunta agregada':'preguntas agregadas'}. Puede añadir otra o continuar.` : 'Empiece con una pregunta. Después podrá añadir las demás.'}</small></div>
         <p>Escriba una pregunta a la vez. Use «Probar encuesta» para responderla en la vista previa.</p>
         <div className="editing-mode"><span><strong>{advanced ? 'Edición avanzada' : 'Edición guiada'}</strong><small>{advanced ? 'Incluye cálculos, condiciones y propiedades de Connect.' : 'Solo lo necesario para redactar y probar sus preguntas.'}</small></span><button type="button" aria-pressed={advanced} onClick={()=>setAdvanced(!advanced)}>{advanced ? 'Volver a edición guiada' : 'Mostrar herramientas avanzadas'}</button></div>
         {!draft.questions.length && <details className="direct-question-tools" open={advanced}><summary>Elegir directamente un tipo de pregunta</summary>{quickAdd}</details>}
@@ -269,11 +263,23 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
         {bundle && <section className="designer-package" role="status"><h3>Formulario preparado para validación</h3><a className="primary wizard-download" href={`${import.meta.env.VITE_API_BASE || ''}${base}/${bundle.id}/download`} download>Descargar formulario y archivos de validación</a><ol><li>Descomprima el paquete y abra LEEME.md.</li><li>Cree la encuesta desde el archivo en Survey123 Connect y copie las carpetas de apoyo.</li><li>Pruebe la captura y el envío con acceso restringido.</li><li>Conserve las evidencias y solicite la autorización del responsable.</li></ol><p>Este paquete no se publica automáticamente ni acredita cumplimiento total.</p><button className="secondary" onClick={goWorkflow}>Revisar respuestas de prueba</button><p>Exporte las respuestas de Survey123 y cárguelas en el módulo de archivos para revisar su calidad.</p></section>}
       </>}
       </fieldset>
+      <div className="wizard-actions"><button className="secondary" disabled={busy || step === 0} onClick={() => {setStep(stepOrder[Math.max(0,stepOrder.indexOf(step)-1)]);setPreview(false)}}>Atrás</button>{step===2 ? null : step < 3 ? <button className="primary" disabled={busy} onClick={next}>{busy ? 'Comprobando…' : ['Continuar: crear preguntas','Continuar: revisar encuesta','Continuar: definir dónde responder'][step]}</button> : <button className="primary" disabled={busy || !assessment?.can_export || Boolean(bundle?.assessment?.fidelity?.ok)} onClick={build}>{busy ? 'Preparando…' : bundle?.assessment?.fidelity?.ok ? 'Preparado para validación' : bundle ? 'Regenerar y comprobar XLSForm' : 'Preparar formulario para validación'}</button>}</div>
       {step === 3 && bundle && <VersionWorkspace key={`work-${bundle.id}`} session={session} request={request} versionKey={`pilot_${bundle.id}`}/>}
       {step === 3 && bundle && <DesignEvidence key={bundle.id} base={base} bundle={bundle} request={request}/> }
-      {step < 3 && blockers.some(c => c.step === step) && <div className="wizard-error" role="alert"><strong>Complete los campos indicados para continuar</strong><ul>{blockers.filter(c => c.step === step).map(c => <li key={c.code}>{c.title}: {c.action}</li>)}</ul></div>}
+      {attempted && step < 3 && blockers.some(c => c.step === step) && <div className="wizard-error" role="alert" tabIndex={-1}><strong>Complete los campos indicados para continuar</strong><ul>{blockers.filter(c => c.step === step).map(c => <li key={c.code}>{c.title}: {c.action}</li>)}</ul></div>}
       {error && <div className="wizard-error" role="alert"><p>{error}</p>{error.includes('otra ventana') && <button onClick={() => perform(load)}>Descartar cambios locales y cargar el borrador guardado</button>}</div>}
-      <div className="wizard-actions"><button className="secondary" disabled={busy || step === 0} onClick={() => setStep(step - 1)}>Atrás</button>{step < 3 ? <button className={step===0?'secondary':'primary'} disabled={busy} onClick={next}>{busy ? 'Comprobando…' : ['Guardar y definir la captura', 'Guardar y crear preguntas', 'Guardar y revisar requisitos'][step]}</button> : <button className="primary" disabled={busy || !assessment?.can_export || Boolean(bundle?.assessment?.fidelity?.ok)} onClick={build}>{busy ? 'Preparando…' : bundle?.assessment?.fidelity?.ok ? 'Preparado para validación' : bundle ? 'Regenerar y comprobar XLSForm' : 'Preparar formulario para validación'}</button>}</div>
+
     </section>{step >= 2 && <SurveyPreview draft={draft} answers={answers} onAnswer={answer} checked={previewChecked} onCheck={()=>setPreviewChecked(true)} onReset={()=>{setAnswers({});setPreviewChecked(false)}}/>}</div>
+    <details className="wizard-card designer-library"><summary>Biblioteca de encuestas y versiones</summary><p>Las versiones se conservan en este equipo. Descargue el diseño para trasladarlo o conservar una copia independiente.</p>
+      <button disabled={busy || saving} onClick={() => restore({design:{}})}>Crear otra encuesta y conservar la actual en el historial</button>
+      <button disabled={busy || saving} onClick={() => perform(async () => { await save(); setVersions(await request(`${base}/history`)) })}>Consultar versiones guardadas</button>
+      <button disabled={busy || saving} onClick={() => perform(async () => { await save(); await request(`${base}/library`, { method: 'POST', ...json(draft) }); setLibrary(await request(`${base}/library`)); notify('Copia conservada en la biblioteca de esta sesión.', 'success') })}>Conservar una copia en la biblioteca</button>
+      <button disabled={busy || saving} onClick={() => perform(async () => setLibrary(await request(`${base}/library`)))}>Ver encuestas guardadas</button>
+      {library && <><p>Abra una copia para adaptarla. La versión conservada en la biblioteca permanece disponible.</p>{library.warnings.map((warning, i) => <p key={i} role="alert">{warning}</p>)}<ul>{library.items.map(record => <li key={record.id}>{record.design.title || 'Sin título'} <button disabled={busy || saving} onClick={() => restore(record)}>Adaptar una copia de {record.design.title || 'encuesta sin título'}</button></li>)}</ul>{!library.items.length && <p>Aún no hay encuestas en esta biblioteca.</p>}</>}
+      <button onClick={exportDesign}>Descargar diseño JSON</button>
+      <label className="wizard-field">Importar diseño JSON o XLSForm <input type="file" accept=".json,.xlsx" disabled={busy || saving} onChange={importDesign}/></label>
+      <p>La importación XLSForm admite preguntas básicas y condiciones simples. Si existen cálculos, grupos, repeticiones u otras propiedades no compatibles, se detiene sin simplificarlas. La adaptación crea identificadores nuevos; revise los requisitos antes de generar el paquete.</p>
+      {versions && <ul>{versions.map(record => <li key={record.revision}>Versión {record.revision}: {record.design.title || 'Sin título'} <button disabled={busy || saving} onClick={() => restore(record)}>Recuperar versión {record.revision}</button></li>)}</ul>}
+    </details>
   </main>
 }

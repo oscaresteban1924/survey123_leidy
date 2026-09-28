@@ -37,6 +37,7 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
   const [assistantOpen,setAssistantOpen] = useState(false)
   const [attempted,setAttempted] = useState(false)
   const [paletteOpen,setPaletteOpen] = useState(false)
+  const [composerDismissed,setComposerDismissed] = useState(false)
   const catalog = useRef(null)
   const heading = useRef(null)
   const draftRef = useRef(null), revisionRef = useRef(0), savingRef = useRef(null)
@@ -181,7 +182,7 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
     catalog.current.open=true
     requestAnimationFrame(()=>{const input=catalog.current.querySelector('.module-editor:last-child input');input?.focus();input?.select()})
   }
-  const openPalette = () => {setPaletteOpen(true);requestAnimationFrame(()=>{const button=document.querySelector('.question-palette button');button?.focus({preventScroll:true});button?.scrollIntoView({block:'center'})})}
+  const openPalette = () => {setPaletteOpen(true);requestAnimationFrame(()=>{const button=document.querySelector('.question-palette input');button?.focus({preventScroll:true});button?.scrollIntoView({block:'center'})})}
   const openCatalog = () => { catalog.current.open=true; catalog.current.scrollIntoView({block:'start',behavior:'smooth'}); catalog.current.querySelector('input')?.focus({preventScroll:true}) }
   useEffect(() => { if (draft?.questions.length && !draft.questions.some(q=>q.id===activeQuestion)) setActiveQuestion(draft.questions[0].id) }, [draft?.questions, activeQuestion])
   if (!draft) return <main className="page"><h1>Crear nueva encuesta</h1><p role="status">{error || 'Cargando su espacio de diseño…'}</p>{error && <button onClick={load}>Reintentar</button>}</main>
@@ -219,8 +220,8 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
         {!draft.manzana && <Field label="¿Por qué no aplica la manzana catastral?"><input maxLength={500} value={draft.manzana_reason} onChange={e => edit({ manzana_reason: e.target.value })}/></Field>}
       </>}
       {step === 2 && <>
-        <header className="canvas-heading"><div><span>DISEÑO DE LA ENCUESTA</span><h2 tabIndex={-1} ref={heading}>{draft.title || 'Su encuesta'}</h2><p>Seleccione una pregunta para editarla. Los cambios se guardan automáticamente.</p></div><button type="button" className="secondary" disabled={draft.questions.length>=100} onClick={()=>setPaletteOpen(!paletteOpen)} aria-expanded={paletteOpen}>+ Nueva pregunta</button></header>
-        {(!draft.questions.length||paletteOpen)&&<QuestionPalette disabled={draft.questions.length>=100} onAdd={insertQuestion} onMore={openCatalog}/>}
+        <header className="canvas-heading"><div><span>DISEÑO DE LA ENCUESTA</span><h2 tabIndex={-1} ref={heading}>{draft.title || 'Su encuesta'}</h2><p>Seleccione una pregunta para editarla. Los cambios se guardan automáticamente.</p></div><button type="button" className="secondary" disabled={draft.questions.length>=100} onClick={openPalette} aria-expanded={paletteOpen||(!draft.questions.length&&!composerDismissed)}>+ Nueva pregunta</button></header>
+        {((!draft.questions.length&&!composerDismissed)||paletteOpen)&&<QuestionPalette disabled={draft.questions.length>=100} onAdd={insertQuestion} onMore={openCatalog} onCancel={()=>{setPaletteOpen(false);setComposerDismissed(true);requestAnimationFrame(()=>document.querySelector('.canvas-heading button')?.focus())}}/>}
         <div className="canvas-options"><button type="button" aria-pressed={advanced} onClick={()=>setAdvanced(!advanced)}>{advanced?'Volver a edición guiada':'Mostrar herramientas avanzadas'}</button><details className="assistant-help"><summary>Necesito ayuda para escribir una pregunta</summary><button type="button" onClick={()=>setAssistantOpen(true)}>Crear una pregunta paso a paso</button></details></div>
         {!draft.questions.length && <div className="designer-templates"><h3>Seleccione una plantilla de ejemplo</h3><p>Son ejemplos editables, no plantillas certificadas por el Distrito.</p>{Object.entries(templates).map(([key, t]) => <button key={key} className="secondary" onClick={() => edit({ questions: t.questions.map(q => question({...q,module:(draft.modules || []).some(m=>m.id===targetModule) ? targetModule : ''})) })}>{t.name}</button>)}</div>}
         {draft.questions.map((q, index) => <div className="canvas-item" key={q.id}>{activeQuestion!==q.id&&<button type="button" className="question-summary" onClick={()=>focusQuestion(q.id)} aria-label={`Editar contenido de la pregunta ${index+1}`}><span className="summary-number">{index+1}</span><span><strong>{q.label||'Pregunta sin título'}</strong><small>{kinds[q.kind]}{q.required?' · Obligatoria':''}</small>{q.choices?.length>0&&<span className="summary-choices">{q.choices.slice(0,4).join('  ·  ')}{q.choices.length>4?'…':''}</span>}</span><span className="summary-edit">Editar</span></button>}<article className={`question-card ${activeQuestion===q.id?'is-selected':''}`} id={q.id} tabIndex={-1} key={q.id} aria-label={`Editar pregunta ${index + 1}`}>

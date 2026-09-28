@@ -95,6 +95,8 @@ def extension_issues(design):
             if hasattr(item, 'choices') and translation.choices and len(translation.choices) != len(item.choices):
                 issues.append(f'{item.id}: traduzca las opciones en su orden original.')
     for q in design.questions:
+        if q.media_video:
+            issues.append(f'{q.id}: el video de apoyo no tiene reproducción validada en Survey123; retire esta referencia y use una imagen o audio. Para recibir videos, use una pregunta de archivo.')
         if q.media_image and (q.media_image not in names or not q.media_image.endswith(('.png','.jpg','.jpeg'))):
             issues.append(f'{q.id}: seleccione una imagen cargada.')
         for field, extension in [('media_audio','.mp3'),('media_video','.mp4')]:
@@ -158,6 +160,11 @@ def apply_languages(workbook, design, directory):
                 row[f'label::{language}']=(options[index] if options else '') or row['label']
         with path.open('w',encoding='utf-8',newline='') as stream:
             writer=csv.DictWriter(stream,fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
+    # Unqualified text columns conflict with explicit language columns in Connect.
+    for sheet in (survey, choices):
+        for column in range(sheet.max_column, 0, -1):
+            if sheet.cell(1, column).value in translated_fields:
+                sheet.delete_cols(column)
     settings=workbook['settings'];column=settings.max_column+1
     settings.cell(1,column,'default_language')
     settings.cell(2,column,dict(languages)[design.default_language])

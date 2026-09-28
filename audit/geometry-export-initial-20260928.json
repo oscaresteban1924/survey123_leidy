@@ -1,0 +1,188 @@
+{
+  "source_item": "bc217e2622a441f5a9e77962fccca7f5",
+  "source_sha256": "0e68d774b0d05e095208da3f8743b92757c5c5d77651d79a8dd2263c84c4ccb3",
+  "features": [
+    {
+      "id": 1,
+      "globalid": "c220951c-2f9c-4a87-8fdf-e6268ca4847c",
+      "parentglobalid": null,
+      "marker": "GINF_E2E_20260928_SYNTHETIC",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.5699999999974,
+          6.24999999999979
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "globalid": "2fe0c88e-799d-465f-82a9-075958a17f19",
+      "parentglobalid": null,
+      "marker": "GINF_E2E_CONTROL_TECLADO",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.5699999999987,
+          6.24999999999989
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "globalid": "eff6f7bd-ddf1-4df4-8335-dc8debed7954",
+      "parentglobalid": null,
+      "marker": "GINF_E2E_PAGINAS_CORREGIDAS",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.5699999999974,
+          6.24999999999979
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "globalid": "5ff4dd33-94fd-4b26-8f0d-57c266b1203f",
+      "parentglobalid": "c220951c-2f9c-4a87-8fdf-e6268ca4847c",
+      "marker": null,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "globalid": "5935cf95-9337-4c96-8d7e-5e60d5fbaceb",
+      "parentglobalid": "c220951c-2f9c-4a87-8fdf-e6268ca4847c",
+      "marker": null,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "globalid": "fb4f2dfb-27a2-41da-8abb-8efc0a3cf2c8",
+      "parentglobalid": "2fe0c88e-799d-465f-82a9-075958a17f19",
+      "marker": null,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "globalid": "aa244fd0-77f2-4ac3-85de-8995b015568f",
+      "parentglobalid": "eff6f7bd-ddf1-4df4-8335-dc8debed7954",
+      "marker": null,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "globalid": "8ecf9a85-1737-4726-82fe-209600533ac0",
+      "parentglobalid": "eff6f7bd-ddf1-4df4-8335-dc8debed7954",
+      "marker": null,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 1,
+      "globalid": "78584fff-179a-4f17-8fd5-746efca8457f",
+      "parentglobalid": "c220951c-2f9c-4a87-8fdf-e6268ca4847c",
+      "marker": null,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -66.8854093551461,
+            -16.7090819715911
+          ],
+          [
+            -57.0416593551487,
+            -12.6287804896234
+          ],
+          [
+            -48.6041593551508,
+            -9.87060639667362
+          ],
+          [
+            -40.1666593551531,
+            -5.69170456570719
+          ],
+          [
+            -31.7291593551552,
+            -2.88740888334523
+          ],
+          [
+            -21.8854093551579,
+            1.3300416249864
+          ],
+          [
+            -13.44790935516,
+            4.13905634924808
+          ],
+          [
+            -5.01040935516226,
+            8.33188961964942
+          ]
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "globalid": "95b704e4-2f9e-4248-881e-9d9cb499d013",
+      "parentglobalid": "2fe0c88e-799d-465f-82a9-075958a17f19",
+      "marker": null,
+      "geometry": null
+    },
+    {
+      "id": 3,
+      "globalid": "f1e03a50-91af-490e-8814-9bfb4ecfc397",
+      "parentglobalid": "eff6f7bd-ddf1-4df4-8335-dc8debed7954",
+      "marker": null,
+      "geometry": null
+    },
+    {
+      "id": 1,
+      "globalid": "2bf4530d-17bc-46a9-853f-34549c1bc709",
+      "parentglobalid": "c220951c-2f9c-4a87-8fdf-e6268ca4847c",
+      "marker": null,
+      "geometry": null
+    },
+    {
+      "id": 2,
+      "globalid": "d6863ee7-4c49-417f-89b2-dbf4dd80fd2d",
+      "parentglobalid": "2fe0c88e-799d-465f-82a9-075958a17f19",
+      "marker": null,
+      "geometry": null
+    },
+    {
+      "id": 3,
+      "globalid": "fcc7abba-f49e-4884-849e-2389961f8ddf",
+      "parentglobalid": "eff6f7bd-ddf1-4df4-8335-dc8debed7954",
+      "marker": null,
+      "geometry": null
+    }
+  ]
+}

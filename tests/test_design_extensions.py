@@ -67,6 +67,45 @@ def test_invalid_structures_block_export(tmp_path,change):
     with pytest.raises(ValueError): build_pilot(source,tmp_path)
 
 
+def test_multilingual_export_has_no_ambiguous_unqualified_columns(tmp_path):
+    source = design()
+    bundle = build_pilot(source, tmp_path)
+    path = tmp_path / bundle['id'] / 'encuesta.xlsx'
+    data = rows(path)
+    fields = {'label', 'hint', 'guidance_hint', 'required_message', 'constraint_message'}
+    for sheet in ('survey', 'choices'):
+        assert not fields.intersection(data[sheet][0])
+        assert 'label::Español (es)' in data[sheet][0]
+    workbook = load_workbook(path)
+    sheet = workbook['survey']
+    column = sheet.max_column + 1
+    sheet.cell(1, column, 'label')
+    sheet.cell(2, column, 'Conflicting default label')
+    workbook.save(path)
+    workbook.close()
+    assert not verify_design_export(source, path)['ok']
+
+
+def test_unverified_support_video_cannot_silently_export(tmp_path):
+    from survey_ginf.design_extensions import Resource, extension_issues
+    source = design()
+    source.resources.append(Resource(name='user_example.mp4', content=base64.b64encode(b'video fixture').decode()))
+    source.questions[0].media_video = 'user_example.mp4'
+    assert any('reproducción validada' in issue for issue in extension_issues(source))
+    assert not assess(source)['can_export']
+    with pytest.raises(ValueError):
+        build_pilot(source, tmp_path)
+
+
+def test_real_connect_fixture_covers_catalogue(tmp_path):
+    from scripts.build_connect_validation import validation_design
+    from survey_ginf.survey_builder import Question
+    source = validation_design()
+    assert {q.kind for q in source.questions} == set(Question.model_fields['kind'].annotation.__args__)
+    bundle = build_pilot(source, tmp_path)
+    assert verify_design_export(source, tmp_path / bundle['id'] / 'encuesta.xlsx')['ok']
+
+
 def test_uploaded_scripts_and_images_are_packaged_without_execution(tmp_path):
     source=design()
     payload={'name':'user_math.js','content':base64.b64encode(b'function double(n) { return n * 2; }').decode()}
@@ -91,7 +130,7 @@ def test_dynamic_service_is_exported_and_not_queried(tmp_path):
     result=build_pilot(source,tmp_path);directory=tmp_path/result['id'];data=rows(directory/'encuesta.xlsx')
     row=next(r for r in data['survey'] if r['name']=='q_remote')
     assert row['appearance']=="search('remote_q_remote?url=https://services.arcgis.com/demo/arcgis/rest/services/Airports/FeatureServer/0')"
-    assert any(r['name']=='CODE' and r['label']=='NAME' for r in data['choices'])
+    assert any(r['name']=='CODE' and r['label::Español (es)']=='NAME' for r in data['choices'])
     source.questions[0].dynamic_choices.url+='?token=secret'
     assert not assess(source)['can_export']
 

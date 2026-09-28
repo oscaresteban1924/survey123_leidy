@@ -290,7 +290,10 @@ def assess(design: SurveyDesign, territory: TerritoryResolver | None = None) -> 
     for code, title, action in [
         ('PILOT', 'Prueba real en Survey123', 'Importe el paquete en Survey123 Connect y pruebe cada destino elegido: permisos de ubicación, GPS, X/Y, tiempos, dispositivo, saltos y envío. Conserve respuestas de prueba y resultados.'),
         ('SUPERVISOR', 'Autorización del responsable', 'El supervisor o interventor debe evaluar la precisión y autorizar el uso del dispositivo para el proyecto.'),
-        ('DELIVERY', 'Entrega institucional completa', 'Confirme los requisitos aplicables de metadatos, diccionario, calidad y entrega. Este paquete no certifica la totalidad del documento distrital.'),
+        ('DELIVERY', 'Formato y sistema de referencia de la entrega', 'Acuerde GDB o GPKG, entregue la información en MAGNA-SIRGAS Origen Nacional y organice los archivos según el capítulo 15. El XLSForm, las coordenadas X/Y y un SHP no constituyen por sí solos la entrega distrital.'),
+        ('DELIVERY_STRUCTURE', 'Estructura y nombres institucionales', 'Revise el modelo aprobado, nombres de capas y campos, identificadores propios distintos de ObjectID, relaciones, dominios y tratamiento de valores ausentes. Los nombres técnicos de Survey123 pueden requerir adaptación para la entrega; conserve la correspondencia.'),
+        ('DELIVERY_METADATA', 'Metadatos y diccionario institucional', 'Prepare XML compatible con ISO 19115/19139 conforme a DE-GINF-033 y el diccionario FO-GINF-041. El resumen y el diccionario del piloto son apoyos, no sustitutos verificados de esos documentos.'),
+        ('DELIVERY_QUALITY', 'Evaluación de calidad del producto', 'Documente exactitud posicional, completitud, consistencia temática y topológica, criterios de aceptación y resultados según el capítulo 14. La precisión indicada por el GPS no demuestra por sí sola la exactitud del producto.'),
     ]:
         checks.append(dict(code=code, title=title, status='PENDING', action=action, step=3))
     if validation['barrios_sin_comuna_asociada']:
@@ -429,12 +432,13 @@ def build_pilot(design: SurveyDesign, root: Path) -> dict:
             constraint=' and '.join(bounds), constraint_message=(q.constraint_message or default_message) if bounds else '',
             **{'bind::esri:fieldLength': storage_length(q), 'bind::esri:fieldType': q.field_type or ('esriFieldTypeDouble' if q.kind == 'range' else ''), 'media::image': q.media_image, 'media::audio': q.media_audio, 'media::video': q.media_video})
     from .design_extensions import apply_languages
-    apply_languages(workbook, design, directory)
     settings_sheet = workbook['settings']
     if any(m.page for m in design.modules):
         header = {c.value: c.column for c in settings_sheet[1]}
         column = header.get('style', settings_sheet.max_column + 1)
         settings_sheet.cell(1, column, 'style'); settings_sheet.cell(2, column, 'pages')
+        from .xlsform_pages import normalize_pages
+        normalize_pages(sheet)
     for resource in design.resources:
         target = directory / ('scripts' if resource.name.endswith('.js') else 'media')
         target.mkdir(exist_ok=True)
@@ -449,6 +453,7 @@ def build_pilot(design: SurveyDesign, root: Path) -> dict:
         if name in {'cod_com', 'cod_bar'}:
             sheet.cell(row, columns['calculation'], '${comuna}' if name == 'cod_com' else barrio_formula)
         dictionary.append({key: sheet.cell(row, columns[key]).value for key in ['name', 'type', 'label', 'required', 'calculation']})
+    apply_languages(workbook, design, directory)
     for tab in workbook:
         for row in tab:
             for cell in row:

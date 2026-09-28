@@ -19,7 +19,7 @@ test('anidar, traducir, filtrar opciones y mantener separados los registros',asy
  await page.getByLabel('Contenedor del módulo 2',{exact:true}).selectOption('m_home')
  await page.locator('.module-editor > summary').nth(0).click()
  await page.getByLabel('Cantidad de registros por expresión 1',{exact:true}).fill('${q_count}')
- await page.locator('.module-editor').nth(0).getByRole('checkbox',{name:'Mostrar este módulo en una página',exact:true}).check()
+ await page.locator('.module-editor').nth(0).getByRole('checkbox',{name:'Activar organización por páginas',exact:true}).check()
  const district=page.getByRole('article',{name:'Editar pregunta 3',exact:true})
  await district.getByText('Opciones que dependen de otra respuesta',{exact:true}).click()
  await page.getByLabel('Lista principal 3',{exact:true}).selectOption('q_city')

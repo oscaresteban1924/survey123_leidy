@@ -1,0 +1,109 @@
+{
+  "portal": "https://ingenieriaudea.maps.arcgis.com",
+  "target_folder_id": "64a232a44fc2449ba85808305e5ced36",
+  "connect_version": "3.24.31",
+  "published": true,
+  "folder_verified": true,
+  "status": "Two synthetic web submissions persisted; see CONNECT_PORTAL_E2E_20260928.md for results and unresolved coverage.",
+  "analysis": [
+    {
+      "Severity": "Warning",
+      "Message": "Question contains a calculation that may return a JSON object larger than the field accepts.",
+      "Description": "The coord_x question contains a calculation that may return a JSON object larger than the field accepts. To avoid submission errors, increase the field length in the bind::esri:fieldLength column so the question can store the calculation result. Otherwise, set a value of null in the bind::esri:fieldType column to omit this question from the feature layer.",
+      "Worksheet": "survey",
+      "Cell reference": "B41",
+      "Learn more": "Learn more"
+    },
+    {
+      "Severity": "Warning",
+      "Message": "Question contains a calculation that may return a JSON object larger than the field accepts.",
+      "Description": "The coord_y question contains a calculation that may return a JSON object larger than the field accepts. To avoid submission errors, increase the field length in the bind::esri:fieldLength column so the question can store the calculation result. Otherwise, set a value of null in the bind::esri:fieldType column to omit this question from the feature layer.",
+      "Worksheet": "survey",
+      "Cell reference": "B42",
+      "Learn more": "Learn more"
+    },
+    {
+      "Severity": "Info",
+      "Message": "Consider the hidden appearance as an alternative to the hidden question type.",
+      "Description": "The q_hidden question uses the hidden question type. This question type is always stored as a text field in the survey's feature layer. For more versatility, consider the hidden appearance instead. The hidden appearance can be applied to any question type, including groups and repeats.",
+      "Worksheet": "survey",
+      "Cell reference": "A73",
+      "Learn more": "Learn more"
+    },
+    {
+      "Severity": "Info",
+      "Message": "Survey contains a question that can use enhanced camera features.",
+      "Description": "The q_barcode question is a barcode question. You can increase the accuracy and performance of barcode scanning on Android by enabling enhanced camera features in the Survey123 field app.",
+      "Worksheet": "survey",
+      "Cell reference": "B69",
+      "Learn more": "Learn more"
+    },
+    {
+      "Severity": "Info",
+      "Message": "The design_introduction note question has a value in the name column.",
+      "Description": "The design_introduction note question has a value in the name column. Be aware that text fields are created in the feature layer for named notes. If you don't want a text field to store the note text, remove the name for the note.",
+      "Worksheet": "survey",
+      "Cell reference": "A2",
+      "Learn more": "Learn more"
+    },
+    {
+      "Severity": "Info",
+      "Message": "The q_media note question has a value in the name column.",
+      "Description": "The q_media note question has a value in the name column. Be aware that text fields are created in the feature layer for named notes. If you don't want a text field to store the note text, remove the name for the note.",
+      "Worksheet": "survey",
+      "Cell reference": "A54",
+      "Learn more": "Learn more"
+    },
+    {
+      "Severity": "Info",
+      "Message": "The q_note note question has a value in the name column.",
+      "Description": "The q_note note question has a value in the name column. Be aware that text fields are created in the feature layer for named notes. If you don't want a text field to store the note text, remove the name for the note.",
+      "Worksheet": "survey",
+      "Cell reference": "A66",
+      "Learn more": "Learn more"
+    },
+    {
+      "Severity": "Info",
+      "Message": "XLSForm template is outdated.",
+      "Description": "The survey uses an outdated version of the Advanced XLSForm template. You can check the template version in the Version worksheet. It is recommended to upgrade the template to the latest version to ensure the question types, appearances, columns, and other features of the template are current. You can use the Update XLSForm template tool to update to the latest version.",
+      "Worksheet": "Version",
+      "Cell reference": null,
+      "Learn more": "Learn more"
+    }
+  ],
+  "target_folder_name": "Pruebas",
+  "submission_verified": true,
+  "attachments_verified": true,
+  "web_checks": {
+    "q_input": 3,
+    "q_double": 6,
+    "q_script": 6,
+    "pages": 10,
+    "gps_readonly": true,
+    "gps_required_blocks_next": true
+  },
+  "items": {
+    "form": "80135895edb84a8c90ae228fdc71bd99",
+    "feature_service": "894e03b6a4104e7682f00a3a59d3fb41",
+    "view": "6dc1307b1502469fbbecce459108f7d6",
+    "web_map": "2c0d1fa2a462431c86182b7840b28eb0"
+  },
+  "attachment_verification_scope": "Four attachment entries associated with ObjectID 1; full PNG recovered and RGB pixels compared; other binary integrity remains unverified.",
+  "synthetic_fixture_version": "2026092804",
+  "response_count_verified": 4,
+  "pagination_followup": {
+    "connect_pages": 7,
+    "web_pages": 7,
+    "repeat_add_stays_on_page": 4,
+    "submission_success": true,
+    "conditional_simple_multiline_text_persisted": true,
+    "child_geometry_coordinates_verified": false
+  },
+  "geometry_followup": {
+    "points_verified": true,
+    "polygon_closed_ring_persisted": true,
+    "line_persisted_first_submission": true,
+    "positional_accuracy_certified": false,
+    "evidence": "geometry-keyboard-verified-20260928.json"
+  }
+}

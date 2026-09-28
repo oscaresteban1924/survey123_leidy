@@ -65,7 +65,8 @@ El wheel tiene SHA-256 en release.json y SHA256SUMS.txt; no es una firma digital
 Los datos se conservan en %LOCALAPPDATA%\SurveyGINF\datos entre versiones.
 La instalación no copia ni elimina resultados de instalaciones anteriores del proyecto.
 Para consultar esos resultados, mantenga su ubicación original o abra el proyecto anterior.
-ArcGIS es opcional y no se instala aquí; la prueba real en portal de staging sigue pendiente.
+ArcGIS es opcional y no se instala aquí. Se realizaron pruebas sintéticas parciales en portal;
+esto no certifica captura móvil, operación sin conexión ni cumplimiento distrital.
 '''
 archive = root / 'dist' / f'survey-ginf-{version}-windows.zip'
 with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:

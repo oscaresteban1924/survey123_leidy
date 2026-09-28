@@ -1,18 +1,21 @@
 """Traceability distinguishes district requirements from application checks."""
-STANDARD_URL = 'https://www.medellin.gov.co/es/wp-content/uploads/2022/08/Estandares-Basicos-de-Informacion-Geografica-v4.pdf'
+STANDARD_URL = 'https://www.medellin.gov.co/Isolucion/BancoConocimiento4AlcaldiaMedellin/8/84bac758571845d1872bda4ac53f7fd9/DE-GINF-018EstndaresbsicosparamanejodeInformacinGeogrfica_V4.docx'
 
 
 def annotate(checks, design):
     district = {'ACCURACY', 'MANZANA', 'CATALOG', 'CATALOG_EXCLUSIONS', 'SUPERVISOR',
-                'GENERATED_GPS', 'GENERATED_TERRITORY', 'GENERATED_AUTO', 'DELIVERY', 'PILOT'}
+                'GENERATED_GPS', 'GENERATED_TERRITORY', 'GENERATED_AUTO', 'DELIVERY', 'PILOT',
+                'DELIVERY_STRUCTURE', 'DELIVERY_METADATA', 'DELIVERY_QUALITY'}
     for check in checks:
         code = check['code']
         institutional = code in district
         check['traceability'] = {
             'basis': 'Requisito distrital y comprobación de apoyo' if institutional else 'Control propio de la aplicación',
             'document': 'DE-GINF-018, versión 4, 15/11/2025' if institutional else 'Reglas del editor guiado',
-            'section': '7, 13 y 14' if code == 'DELIVERY' else '10.4, páginas impresas 22–23' if institutional else 'Diseño y compatibilidad',
-            'source': STANDARD_URL + ('#page=18' if code == 'DELIVERY' else '#page=30') if institutional else None,
+            'section': {'DELIVERY': '5, 7 y 15', 'DELIVERY_STRUCTURE': '11.1 y 11.2',
+                        'DELIVERY_METADATA': '13.1 y 13.2', 'DELIVERY_QUALITY': '14 y 14.2'}.get(
+                            code, '10.4, páginas impresas 22–23' if institutional else 'Diseño y compatibilidad'),
+            'source': STANDARD_URL if institutional else None,
             'method': 'Revisión humana pendiente' if check['status'] == 'PENDING' else 'Comprobación automática del diseño; no acredita resultados de campo',
             'responsible': 'Supervisor o interventor' if code in {'SUPERVISOR', 'DELIVERY', 'ACCURACY'} else 'Responsable del diseño y equipo de campo',
             'evidence': check['action'] or 'Regla comprobada en el diseño guardado',

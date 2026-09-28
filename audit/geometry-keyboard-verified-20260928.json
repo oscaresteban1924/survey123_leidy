@@ -1,0 +1,54 @@
+{
+  "source_item": "ccf1955d933e46e89486e5e552a82e87",
+  "sha256": "8aace4cad5965ca8b107132dd48927dc7124e6d26577f1a8efe6204ee639e6ed",
+  "parent_globalid": "d14e38fd-37af-4d13-8802-940de66e39b3",
+  "marker": "GINF_GEOMETRIA_TECLADO",
+  "points": [
+    [
+      -75.5709999999987,
+      6.25099999999989
+    ],
+    [
+      -75.572,
+      6.252
+    ]
+  ],
+  "points_match_expected_tolerance_degrees": 1e-08,
+  "polygon": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -117.510409355133,
+          38.5502463254876
+        ],
+        [
+          -89.3854093551402,
+          32.8448730134034
+        ],
+        [
+          -61.2604093551476,
+          26.7479481208471
+        ],
+        [
+          -33.1354093551549,
+          20.30587268426
+        ],
+        [
+          -5.01040935516226,
+          13.5844655154947
+        ],
+        [
+          5.53646564384798,
+          11.0084899333007
+        ],
+        [
+          -117.510409355133,
+          38.5502463254876
+        ]
+      ]
+    ]
+  },
+  "closed_ring_verified": true,
+  "scope": "Capture and persistence only; arbitrary synthetic polygon, not positional or topological quality certification."
+}

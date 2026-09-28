@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "survey-ginf"
-version = "7.18.0"
+version = "7.18.1"
 description = "Control institucional, normalización y gobernanza de encuestas Survey123 según DE-GINF-018."
 readme = "README.md"
 requires-python = ">=3.13,<3.15"

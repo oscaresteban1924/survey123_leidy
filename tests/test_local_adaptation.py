@@ -66,3 +66,17 @@ def test_traceability_does_not_label_editor_rules_as_district_requirements():
     assert checks['MANZANA']['traceability']['applicability'] == 'No aplica, con justificación'
     assert checks['SUPERVISOR']['traceability']['section'].startswith('10.4')
     assert checks['QUESTIONS']['traceability']['source'] is None
+
+
+def test_exportable_design_does_not_certify_district_delivery():
+    from scripts.build_connect_validation import validation_design
+    result = assess(validation_design())
+    assert result['can_export']
+    assert result['production_ready'] is False
+    checks = {c['code']: c for c in result['checks']}
+    for code in ('DELIVERY', 'DELIVERY_STRUCTURE', 'DELIVERY_METADATA', 'DELIVERY_QUALITY'):
+        assert checks[code]['status'] == 'PENDING'
+        assert checks[code]['traceability']['source'].endswith('_V4.docx')
+        assert '#page=' not in checks[code]['traceability']['source']
+    assert 'ISO 19115/19139' in checks['DELIVERY_METADATA']['action']
+    assert 'ObjectID' in checks['DELIVERY_STRUCTURE']['action']

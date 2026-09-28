@@ -1,0 +1,19 @@
+{
+  "directory": "D:\\X_PYTHON\\A_CODIGOS_ALCALDIA\\A_14_SEPTIEMBRE\\A_SURVEY_LEIDY\\.git\\nested-validation\\b343bab279e648cbb676b9461426f9a3",
+  "fidelity": {
+    "ok": true,
+    "differences": [],
+    "questions_checked": 4,
+    "modules_checked": 2,
+    "workbook_sha256": "9553e73e75f170e97bb8cc14187766e4e5fa057feaa98ed6bae990e462fbb5c9",
+    "scope": "Estructura y propiedades del XLSForm; no certifica apariencia ni ejecuci\u00f3n en Survey123."
+  },
+  "connect_conversion_verified": true,
+  "portal_submission_verified": false,
+  "expected": "2 parent rows; 4 child rows; each child references its own parent; q_double equals 2*q_qty",
+  "connect_project": "C:\\Users\\ingos\\ArcGIS\\My Survey Designs\\Validacion anidada GINF 20260928",
+  "compiled_repeat_nodesets": [
+    "/Validacion_anidada_GINF_20260928/m_house",
+    "/Validacion_anidada_GINF_20260928/m_house/m_child"
+  ]
+}

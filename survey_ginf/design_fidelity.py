@@ -27,7 +27,13 @@ def verify_design_export(design, path):
             sheet = workbook[name]
             rows = sheet.iter_rows(values_only=True)
             headers = next(rows)
-            return [dict(zip(headers, row)) for row in rows]
+            result = [dict(zip(headers, row)) for row in rows]
+            if design.languages and name in {'survey', 'choices'}:
+                for row in result:
+                    for field in ['label', 'hint', 'guidance_hint', 'required_message', 'constraint_message']:
+                        check(field not in row, f'{name}: columna {field} sin idioma en formulario multilingüe')
+                        row[field] = row.get(f'{field}::Español (es)', '')
+            return result
         rows = records('survey')
         choices = records('choices')
         settings = records('settings')
@@ -43,8 +49,26 @@ def verify_design_export(design, path):
             return f'{q.kind} opciones_{q.id}' if q.kind in {'select_one', 'select_multiple', 'rank'} else q.kind
         for event, item in structure_events(design):
             layout.append((expected_type(item), item.id) if event == 'question' else (f'{event} {item.kind}', item.id if event == 'begin' else ''))
-        start = next((i for i, row in enumerate(rows) if value(row, 'name') in {q.id for q in design.questions} | {m.id for m in design.modules}), len(rows))
-        check([(value(row, 'type'), value(row, 'name')) for row in rows[start:]] == layout, 'Estructura de elementos propios diferente o elementos adicionales')
+        # Generated pages are presentation wrappers, not user modules or repeats.
+        layout_rows, wrapper_stack, page_stack = [], [], []
+        paginated = any(m.page for m in design.modules)
+        for row in rows:
+            kind = value(row, 'type').replace('_', ' ')
+            if kind in {'begin group', 'begin repeat'}:
+                generated = kind == 'begin group' and value(row, 'name').startswith('ginf_page_')
+                wrapper_stack.append(generated)
+                page_stack.append(value(row, 'appearance') == 'field-list')
+                if not generated: layout_rows.append(row)
+            elif kind in {'end group', 'end repeat'}:
+                generated = wrapper_stack.pop() if wrapper_stack else False
+                if page_stack: page_stack.pop()
+                if not generated: layout_rows.append(row)
+            else:
+                if paginated:
+                    check(any(page_stack), f"{value(row, 'name')}: pregunta fuera de una página")
+                layout_rows.append(row)
+        start = next((i for i, row in enumerate(layout_rows) if value(row, 'name') in {q.id for q in design.questions} | {m.id for m in design.modules}), len(layout_rows))
+        check([(value(row, 'type'), value(row, 'name')) for row in layout_rows[start:]] == layout, 'Estructura de elementos propios diferente o elementos adicionales')
         module_stack, membership, module_order = [], {}, []
         for row in rows:
             kind, name = value(row, 'type').replace('_', ' '), value(row, 'name')
@@ -66,7 +90,7 @@ def verify_design_export(design, path):
             row = by_name.get(module.id, {})
             check(value(row, 'label') == module.label and value(row, 'hint') == module.hint, f'{module.id}: título o ayuda del módulo diferente')
             check(value(row, 'repeat_count') == (module.repeat_expression or (module.repeat_count if module.repeat_count is not None else '')), f'{module.id}: cantidad de repeticiones diferente')
-            check(value(row, 'appearance') == ('field-list' if module.page else ''), f'{module.id}: presentación de página diferente')
+            check(value(row, 'appearance') == ('field-list' if paginated and not module.parent else ''), f'{module.id}: presentación de página diferente')
         check(value(settings[0], 'style') == ('pages' if any(m.page for m in design.modules) else ''), 'Paginación diferente')
         questions = {q.id: q for q in design.questions}
         for q in design.questions:

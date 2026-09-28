@@ -58,7 +58,7 @@ Marque **Mostrar este módulo en una página** en módulos del nivel principal. 
 
 Abra **Idiomas y archivos de apoyo**, agregue el código y nombre del idioma y seleccione el idioma inicial. Se permiten ocho idiomas adicionales al español. Complete **Traducciones** en cada pregunta o módulo. Las opciones deben conservar su orden; los textos vacíos utilizan el español como respaldo. Los textos institucionales mantienen ese respaldo en todas las columnas de idioma.
 
-Puede cargar PNG, JPEG, MP3, MP4, CSV y JavaScript: hasta 12 archivos, 1 MB por archivo y aproximadamente 3 MB en conjunto. El editor muestra el nombre normalizado `user_...` que debe emplear en las expresiones. Seleccione imágenes, audio y vídeo desde **Medios de apoyo**; se pueden consultar en la vista previa. Los CSV y scripts deben estar en UTF-8. El paquete incluye los scripts en `scripts` y los demás recursos en `media`.
+Puede cargar PNG, JPEG, MP3, MP4, CSV y JavaScript: hasta 12 archivos, 1 MB por archivo y aproximadamente 3 MB en conjunto. El editor muestra el nombre normalizado `user_...` que debe emplear en las expresiones. Seleccione imágenes y audio desde **Medios de apoyo**. El video de apoyo no se reprodujo en la prueba real de Connect: su referencia bloquea la exportación y puede retirarse conservando el archivo. Para recibir videos de los encuestados, utilice una pregunta de archivo. Los CSV y scripts deben estar en UTF-8. El paquete incluye los scripts en `scripts` y los demás recursos en `media`.
 
 Los recursos JavaScript solo se empaquetan: esta aplicación no los ejecuta. Para una función propia puede escribir `pulldata('@javascript','user_math.js','double',${q_numero})` después de cargar el archivo correspondiente. Para CSV cargados use su nombre sin extensión como primer argumento de `pulldata`. Los permisos y el funcionamiento de las funciones deben probarse en el cliente de destino.
 
@@ -92,3 +92,8 @@ Los controles de compatibilidad distinguen los perfiles configurados en la aplic
 - [Listas y servicios dinámicos](https://doc.arcgis.com/en/survey123/create/main/multiplechoice.htm).
 - [Idiomas y columnas XLSForm](https://doc.arcgis.com/en/survey123/create/main/xlsformessentials.htm).
 - [Configuración del formulario](https://doc.arcgis.com/en/survey123/create/main/xlsformsettings.htm).
+
+
+### Organización por páginas
+
+Al activar páginas en un módulo principal, la encuesta completa usa este modo: cada módulo principal constituye una página y las preguntas generales se agrupan en páginas propias. Los módulos hijos permanecen dentro de su sección. Esta normalización evita preguntas fuera de páginas y conserva las repeticiones.

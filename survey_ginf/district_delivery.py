@@ -47,7 +47,7 @@ def _json(path: Path, value) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
 
 
-def metadata_draft(path: Path, title: str, identifier: str, purpose: str = "") -> None:
+def metadata_draft(path: Path, title: str, identifier: str, purpose: str = "", *, metadata_date: str | None = None) -> None:
     """ISO 19139 namespace skeleton, explicitly incomplete, not XSD-certified."""
     ns = {"gmd": "http://www.isotc211.org/2005/gmd", "gco": "http://www.isotc211.org/2005/gco"}
     for prefix, uri in ns.items():
@@ -64,7 +64,7 @@ def metadata_draft(path: Path, title: str, identifier: str, purpose: str = "") -
     node(root, "fileIdentifier", identifier)
     node(root, "language", "spa")
     node(root, "contact")
-    node(root, "dateStamp", datetime.now(timezone.utc).date().isoformat(), "Date")
+    node(root, "dateStamp", datetime.now(timezone.utc).date().isoformat() if metadata_date is None else metadata_date or None, "Date")
     node(root, "metadataStandardName", "ISO 19115 / ISO 19139")
     node(root, "metadataStandardVersion", "ISO 19139:2007")
     identification = ET.SubElement(ET.SubElement(root, f"{{{ns['gmd']}}}identificationInfo"), f"{{{ns['gmd']}}}MD_DataIdentification")
@@ -118,6 +118,8 @@ def build_district_delivery(delivery: Path, layers: list[dict], run_id: str) -> 
         datasets.append((layer["archivo_fuente"], frame))
     gpkg = "DATOS_SIG/entrega_revision.gpkg"
     reports = write_geopackage(delivery / gpkg, datasets) if datasets else []
+    if not reports:
+        metadata_draft(metadata / "sin_datos.xml", "Ejecución sin datos procesados", run_id)
     dictionary = []
     for layer, report, (_, frame) in zip(layers, reports, datasets):
         dictionary.extend(report["campos"])

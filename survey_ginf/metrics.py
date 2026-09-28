@@ -42,4 +42,6 @@ def write_metrics(manifest_path: str | Path, output_dir: str | Path) -> tuple[Pa
         if isinstance(v, (int, float)):
             lines.append(f"survey_ginf_{k} {v}")
     prom.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    from .district_policy import prepare_report_dossier
+    prepare_report_dossier(out, "Métricas de ejecución", str(metrics.get('run_id') or 'metricas'))
     return j, prom

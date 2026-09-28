@@ -35,6 +35,9 @@ def record_event(root, key, digest, fields, data=None, attachments=None):
     directory.mkdir(parents=True)
     record = dict(id=directory.name, version=key, version_sha256=digest,
                   created_at=datetime.now(timezone.utc).isoformat(), **fields)
+    record['district'] = {'mandatory': True, 'status': 'PENDIENTE_REVISION_DISTRITAL',
+                          'official_delivery_allowed': False, 'product_version_sha256': digest,
+                          'scope': 'Evidencia asociada al expediente obligatorio de esta versión; no es aprobación distrital.'}
     if data is not None:
         (directory / 'responses.bin').write_bytes(data)
         record['response_sha256'] = hashlib.sha256(data).hexdigest()

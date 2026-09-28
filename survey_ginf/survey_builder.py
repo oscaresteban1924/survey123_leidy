@@ -494,6 +494,8 @@ def build_pilot(design: SurveyDesign, root: Path) -> dict:
     (directory / 'LEEME.md').write_text(instructions, encoding='utf-8')
     from .district_delivery import prepare_design_dossier
     prepare_design_dossier(directory, design, bundle_id)
+    from .district_policy import prepare_form_dossier
+    assessment['district'] = prepare_form_dossier(directory, directory / 'encuesta.xlsx', design.title, bundle_id)
     with (directory / 'LEEME.md').open('a', encoding='utf-8') as handle:
         handle.write('\nPlan de entrega distrital: consulte EXPEDIENTE_DISTRITAL/EMPEZAR_AQUI.md antes de iniciar la captura.\n')
     manifest = {p.relative_to(directory).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in directory.rglob('*') if p.is_file()}

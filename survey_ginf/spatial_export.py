@@ -299,6 +299,24 @@ def _stage_final_delivery(output_dir: str | Path, manifest: dict, delivery: Path
         "Las filas sin coordenadas válidas se preservan como geometría nula y se contabilizan en el índice.\n",
         encoding="utf-8",
     )
+    from .district_policy import seal_product
+    seal_product(delivery, "DATOS_NORMALIZADOS")
+    # Every standalone layer ZIP carries the same mandatory dossier.
+    for layer in layers:
+        if layer['shapefile_zip']:
+            source = delivery / layer['shapefile_zip']
+            target = source.with_name(source.stem + '_DISTRITAL.zip')
+            with zipfile.ZipFile(source) as original, zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as archive:
+                for item in original.infolist():
+                    if not item.filename.startswith('EXPEDIENTE_DISTRITAL/'):
+                        archive.writestr(item, original.read(item))
+                for path in sorted((delivery / 'EXPEDIENTE_DISTRITAL').rglob('*')):
+                    if path.is_file():
+                        archive.write(path, path.relative_to(delivery).as_posix())
+            target.replace(source)
+            layer['shapefile_zip'] = delivery_path(source)
+    index.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding='utf-8')
+    write_safe_csv(pd.DataFrame(layers), delivery / 'INDICE_ENTREGA_GINF.csv', index=False, encoding='utf-8-sig')
     return delivery, index
 
 

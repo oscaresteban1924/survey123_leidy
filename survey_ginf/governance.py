@@ -212,4 +212,6 @@ class GovernanceLedger:
         with self._connect() as con, output.open("w", encoding="utf-8") as f:
             for row in con.execute("SELECT * FROM events ORDER BY seq"):
                 f.write(_canonical_json(dict(row)) + "\n")
+        from .district_policy import prepare_report_dossier
+        prepare_report_dossier(output.parent, "Bitácora de gobernanza", output.stem)
         return output

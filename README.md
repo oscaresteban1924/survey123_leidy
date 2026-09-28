@@ -1,4 +1,6 @@
-# Survey GINF V7.19.0 — crear y adaptar encuestas Survey123
+# Survey GINF V7.20.0 — crear y adaptar encuestas Survey123
+
+Desde 7.20.0, el expediente distrital es un control obligatorio de generación y descarga para formularios, entregas y evidencias. Consulte [cobertura y funcionamiento](docs/ESTANDAR_OBLIGATORIO_7_20.md).
 
 La versión 7.19.0 incorpora un expediente distrital: GeoPackage punto EPSG:9377, diccionario técnico, XML borrador, controles de calidad y guía de revisión. Funciona sin ArcPy. Consulte [alcance y validación](docs/ENTREGA_DISTRITAL_7_19.md). La creación de estos archivos no acredita cumplimiento ni aprobación institucional.
 

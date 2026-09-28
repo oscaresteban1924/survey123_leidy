@@ -81,6 +81,10 @@ class WebApiTests(unittest.TestCase):
             downloaded = client.get(layer["downloadUrl"])
             self.assertEqual(downloaded.status_code, 200)
             self.assertEqual(downloaded.headers["content-type"], "application/zip")
+            import io
+            from survey_ginf.district_policy import require_archive
+            with zipfile.ZipFile(io.BytesIO(downloaded.content)) as district_archive:
+                self.assertTrue(require_archive(district_archive)['mandatory'])
             manifest = payload["manifest"][0]
             self.assertEqual(manifest["run_id"], payload["runId"])
             governance = client.post(f"/api/sessions/{session_id}/governance/verify")

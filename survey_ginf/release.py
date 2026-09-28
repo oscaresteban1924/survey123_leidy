@@ -18,6 +18,7 @@ from .territory import TerritoryResolver
 from .xlsform import PatchReport, patch_xlsform
 from .approval import verify_approval, write_approval
 from .publication_guard import PublicationReservation
+from .district_policy import prepare_form_dossier, require_product
 
 
 @dataclass(frozen=True)
@@ -155,6 +156,7 @@ def build_release_candidate(
             json.dumps(_jsonable_report(report), ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8"
         )
 
+        prepare_form_dossier(staging, staging / "form" / "standardized.xlsx", str(source.title), str(source.id))
         release_id, content_hashes = _content_identity(
             staging, source_item_id=str(source.id), catalog_fingerprint=territory.catalog_fingerprint, settings=settings
         )
@@ -215,6 +217,10 @@ def verify_release_candidate(candidate_dir: str | Path) -> dict[str, Any]:
     if manifest.get("format") not in {"survey-ginf-release-candidate-v7", "survey-ginf-release-candidate-v7.1"}:
         raise ValueError("Formato de release candidate no reconocido")
     failures: list[str] = []
+    try:
+        require_product(root)
+    except ValueError:
+        failures.append("CONTROL_DISTRITAL_OBLIGATORIO")
     expected_files = dict(manifest.get("files_sha256") or {})
     for rel, expected in expected_files.items():
         p = root / rel
@@ -310,11 +316,12 @@ def _publish_snapshot(
 
         title = new_title or f"{source.title} - GINF"
         tags = list(getattr(source, "tags", []) or [])
-        for tag in ("GINF", "GINF_V7", release_tag, source_tag):
+        for tag in ("GINF", "GINF_V7", "GINF_PENDIENTE_REVISION_DISTRITAL", release_tag, source_tag):
             if tag not in tags: tags.append(tag)
         description = (getattr(source, "description", None) or "").strip()
         description = (description + f"\n\nCopia creada por Survey GINF {APP_VERSION}. Release {release_id}. Fuente {source.id} intacta.").strip()
-        summary = (getattr(source, "snippet", None) or "Copia normalizada al estandar DE-GINF-018.")[:250]
+        summary = "Piloto pendiente de revisión distrital. No constituye una entrega oficial aprobada."
+        description += "\n\nRevisión distrital obligatoria pendiente. El expediente se conserva con el Release Candidate; la publicación no acredita conformidad institucional."
 
         if resume_attempt_id:
             from .publication_guard import inspect_publication
@@ -355,6 +362,8 @@ def _publish_snapshot(
 
         receipt_path = receipt_root.parent / f"PUBLICATION_RECEIPT_{release_id[:12]}_{reservation.attempt_id[:12]}.json"
         payload = {"release_id": release_id, "source_item_id": str(source.id), "new_item_id": new_id, "title": title,
+                   "district_status": "PENDIENTE_REVISION_DISTRITAL", "official_delivery_allowed": False,
+                   "district_control_sha256": file_sha256(root / "EXPEDIENTE_DISTRITAL" / "CONTROL_DISTRITAL.json"),
                    "published_at_utc": datetime.now(timezone.utc).isoformat(), "candidate": str(receipt_root),
                    "candidate_manifest_sha256": file_sha256(root / "RELEASE_MANIFEST.json"),
                    "approval": approval.approval if approval.ok else None,

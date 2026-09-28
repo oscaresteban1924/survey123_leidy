@@ -22,6 +22,7 @@ import pandas as pd
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
+from .district_policy import form_dossier_entries, require_archive, require_product
 from pydantic import BaseModel, Field, ConfigDict
 from starlette.concurrency import run_in_threadpool
 
@@ -739,13 +740,19 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
             report['pending'].extend(report['dependencies']['unresolved'])
             report['output_sha256'] = hashlib.sha256(output).hexdigest()
             archive = directory / (version + '.zip')
+            dossier = form_dossier_entries(output, report['title'], version)
+            report['district'] = json.loads(dossier['EXPEDIENTE_DISTRITAL/CONTROL_DISTRITAL.json'])
             with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as bundle:
                 bundle.writestr('original.xlsx', data)
                 bundle.writestr('adaptado.xlsx', output)
                 for name, content in assets.items():
+                    if name.startswith('EXPEDIENTE_DISTRITAL/'):
+                        name = 'EVIDENCIA_ANTERIOR/' + version + '/' + name
                     bundle.writestr(name, content)
                 bundle.writestr('cambios.json', json.dumps(report, ensure_ascii=False, indent=2))
                 bundle.writestr('LEEME.txt', 'Abra adaptado.xlsx y conserve las carpetas de apoyo incluidas. Copia para prueba; no acredita cumplimiento institucional.\n' + '\n'.join(report['pending']))
+                for name, content in dossier.items():
+                    bundle.writestr(name, content)
             _write_json(directory / (version + '.json'), {'sha256': file_sha256(archive), 'report': report})
             return report
 
@@ -759,7 +766,9 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
             receipt = json.loads((directory / (version + '.json')).read_text(encoding='utf-8'))
             if file_sha256(archive) != receipt['sha256']:
                 raise ValueError('Integridad inválida')
-        except (OSError, ValueError, KeyError, TypeError):
+            with zipfile.ZipFile(archive) as bundle:
+                require_archive(bundle)
+        except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile):
             raise HTTPException(409, 'La copia no existe o está dañada. Genere una nueva.')
         return FileResponse(archive, filename='formulario_adaptado.zip', media_type='application/zip')
 
@@ -793,6 +802,7 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
             if hashlib.sha256(archive.read_bytes()).hexdigest() != receipt['sha256']:
                 raise ValueError('Paquete distinto del generado')
             with zipfile.ZipFile(archive) as bundle:
+                require_archive(bundle)
                 manifest = json.loads(bundle.read('manifest.json'))
                 if set(bundle.namelist()) != set(manifest) | {'manifest.json'}:
                     raise ValueError('Archivos inesperados')
@@ -1201,6 +1211,10 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
             raise HTTPException(404, "Documento de entrega no disponible.")
         if not verify_attestation(delivery / "ATTESTATION_GINF.json")["ok"]:
             raise HTTPException(409, "La integridad de la entrega cambió. Genere nuevamente los archivos antes de descargarlos.")
+        try:
+            require_product(delivery)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
         return FileResponse(path, media_type=media_type, filename=path.name)
 
     @app.get("/api/sessions/{session_id}/deliverables")
@@ -1230,6 +1244,12 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
         archive = (archive_ref if archive_ref.is_absolute() else delivery / archive_ref).resolve()
         if delivery not in archive.parents or not archive.is_file():
             raise HTTPException(404, "El paquete SHP no está disponible.")
+        try:
+            require_product(delivery)
+            if not verify_attestation(delivery / "ATTESTATION_GINF.json")["ok"]:
+                raise ValueError("La entrega cambió. Genere nuevamente los archivos.")
+        except (OSError, ValueError, KeyError) as exc:
+            raise HTTPException(409, str(exc)) from exc
         return FileResponse(archive, media_type="application/zip", filename=archive.name)
 
     @app.post("/api/sessions/{session_id}/arcgis/connect")
@@ -1336,9 +1356,10 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
             candidate = _require_release(state, release_id)
             if not verify_release_candidate(candidate)["ok"]:
                 raise HTTPException(409, "El formulario preparado cambió. Prepara y revise la copia nuevamente.")
-            return FileResponse(candidate / "form" / "standardized.xlsx",
-                                filename="formulario_preparado.xlsx",
-                                media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+            from .release import _write_deterministic_zip
+            archive = candidate.parent / (candidate.name + '.zip')
+            _write_deterministic_zip(candidate, archive)
+            return FileResponse(archive, filename="formulario_y_expediente.zip", media_type="application/zip")
 
     @app.post("/api/sessions/{session_id}/arcgis/release/verify")
     def release_verify(session_id: str, payload: ReleaseVerifyPayload | None = None):

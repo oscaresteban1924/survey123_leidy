@@ -56,6 +56,8 @@ def resolve(root, key):
     if digest != receipt['sha256']:
         raise ValueError('El paquete cambió o está dañado. Genere otra versión.')
     with safe_archive(data) as archive:
+        from .district_policy import require_archive
+        require_archive(archive)
         book = archive.read(workbook_name)
         report = json.loads(archive.read(report_name))
         assets = {n: archive.read(n) for n in archive.namelist() if not n.endswith('/') and (n.startswith(('media/', 'scripts/')) if key.startswith('pilot_') else n not in {'original.xlsx', 'adaptado.xlsx', 'cambios.json', 'LEEME.txt'})}

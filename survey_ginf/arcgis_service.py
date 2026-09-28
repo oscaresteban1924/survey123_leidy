@@ -247,6 +247,8 @@ class Survey123Service:
         Use ``prepare_release_candidate`` y ``publish_release_candidate``. Solo existe para
         recuperación técnica explícita y nunca se expone en el flujo normal.
         """
+        if unsafe_bypass_governance:
+            raise RuntimeError("CONTROL_DISTRITAL_OBLIGATORIO: la ruta directa no puede omitir el expediente; prepare un Release Candidate.")
         if not unsafe_bypass_governance:
             raise RuntimeError(
                 "RUTA_DIRECTA_DESHABILITADA_V7_1: use Release Candidate -> aprobación -> publicación"

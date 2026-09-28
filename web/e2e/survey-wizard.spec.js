@@ -57,7 +57,7 @@ test('Survey123 guiado exige verificación y otra persona antes de publicar (por
   await expect(page.getByRole('heading', { name: 'La copia está preparada. Revise antes de publicar' })).toBeVisible()
   expect(calls.filter(call => call.path.startsWith('/release/')).map(call => call.path)).toEqual(['/release/prepare', '/release/verify'])
   expect(calls.find(call => call.path === '/release/prepare').body).toMatchObject({capture_target: 'MOBILE', gps_accuracy_threshold: 5, gps_accuracy_block: true})
-  await expect(page.getByRole('link', { name: 'Descargar formulario preparado para revisar' })).toHaveAttribute('href', /approved-copy-id\/form$/)
+  await expect(page.getByRole('link', { name: 'Descargar formulario y expediente para revisar' })).toHaveAttribute('href', /approved-copy-id\/form$/)
   await page.getByLabel('Persona que revisa y aprueba', { exact: false }).fill('ana')
   await page.getByLabel('Nota de revisión').fill('Verifiqué los campos y las opciones de la copia.')
   await page.getByRole('checkbox', { name: 'He revisado el formulario preparado y sus avisos.' }).check()

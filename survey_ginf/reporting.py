@@ -53,4 +53,6 @@ def generate_html_report(output_dir: str | Path, report_path: str | Path | None 
 </main></body></html>'''
     report = Path(report_path) if report_path else out / "REPORTE_EJECUTIVO_GINF.html"
     report.write_text(body, encoding="utf-8")
+    from .district_policy import prepare_report_dossier
+    prepare_report_dossier(report.parent, "Reporte ejecutivo", str(manifest.get('run_id') or 'reporte'))
     return report

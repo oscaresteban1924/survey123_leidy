@@ -31,9 +31,17 @@ test('preparar archivos en tres pasos y conservar el avance al cambiar de secciÃ
   await expect(page.getByRole('heading', { name: 'Archivos preparados para generar la entrega' })).toBeVisible()
   await page.getByRole('button', { name: 'Generar archivos de entrega' }).click()
   await expect(page.getByRole('heading', { name: 'Archivos de entrega preparados' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Prepare la revisiÃ³n con su supervisor' })).toBeVisible()
+  for (const name of ['Descargar GeoPackage', 'Descargar diccionario', 'Descargar informe de calidad']) {
+    const link = page.getByRole('link', { name, exact: true })
+    expect((await request.get(await link.getAttribute('href'))).ok()).toBeTruthy()
+  }
   const layer = page.getByRole('link', { name: /Descargar capa/ })
   expect((await request.get(await layer.getAttribute('href'))).ok()).toBeTruthy()
   await page.getByRole('button', { name: 'Archivos de entrega, paso 3 de 3' }).click()
   await expect(page.getByRole('heading', { name: 'Archivos de entrega preparados' })).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('entrega-desktop.png'), fullPage: true })
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+  await page.screenshot({ path: testInfo.outputPath('entrega-distrital-mobile.png'), fullPage: true })
 })

@@ -1146,6 +1146,8 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
             "outputDir": str(run_dir), "manifest": records, "runId": run_id,
             "definitiveOutput": str(run_dir / "ENTREGA_FINAL_GINF"),
             "deliveryIndex": str(run_dir / "ENTREGA_FINAL_GINF" / "INDICE_ENTREGA_GINF.json"),
+            "districtDelivery": {"status": "PENDIENTE_REVISION_DISTRITAL",
+                                 "baseUrl": f"/api/sessions/{session_id}/district-delivery"} if blocked == 0 and processed > 0 else None,
             "layers": [{
                 "name": Path(str(row.get("capa_shp") or "capa")).stem,
                 "shp": row.get("capa_shp"), "zip": row.get("capa_shp_zip"),
@@ -1181,6 +1183,25 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
             raise HTTPException(404, "No se encontró la carpeta de entrega definitiva.")
         _open_path(delivery)
         return {"ok": True, "path": str(delivery)}
+
+    @app.get("/api/sessions/{session_id}/district-delivery/{artifact}")
+    def download_district_artifact(session_id: str, artifact: str):
+        allowed = {
+            "geopackage": ("DATOS_SIG/entrega_revision.gpkg", "application/geopackage+sqlite3"),
+            "quality": ("EXPEDIENTE_DISTRITAL/INFORME_CALIDAD.json", "application/json"),
+            "dictionary": ("EXPEDIENTE_DISTRITAL/DICCIONARIO_TECNICO.csv", "text/csv"),
+        }
+        state = store.get(session_id)
+        if artifact not in allowed or state.latest_run_dir is None:
+            raise HTTPException(404, "Documento de entrega no disponible.")
+        delivery = (state.latest_run_dir / "ENTREGA_FINAL_GINF").resolve()
+        relative, media_type = allowed[artifact]
+        path = (delivery / relative).resolve()
+        if delivery not in path.parents or not path.is_file():
+            raise HTTPException(404, "Documento de entrega no disponible.")
+        if not verify_attestation(delivery / "ATTESTATION_GINF.json")["ok"]:
+            raise HTTPException(409, "La integridad de la entrega cambió. Genere nuevamente los archivos antes de descargarlos.")
+        return FileResponse(path, media_type=media_type, filename=path.name)
 
     @app.get("/api/sessions/{session_id}/deliverables")
     def list_deliverables(session_id: str):

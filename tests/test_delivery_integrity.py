@@ -49,7 +49,7 @@ class DeliveryIntegrityTests(unittest.TestCase):
             archive.parent.mkdir()
             archive.write_bytes(b"fuente-binaria-exacta")
             workbook = root / "encuesta_GINF.xlsx"
-            workbook.write_bytes(b"libro-normalizado")
+            pd.DataFrame([{"id_enc": "g1", "coord_x": 4_716_800.0, "coord_y": 2_248_200.0}]).to_excel(workbook, sheet_name="datos_estandar", index=False)
             source_sha = file_sha256(archive)
             spatial = export_point_shapefile(pd.DataFrame([{
                 "id_enc": "g1", "coord_x": 4_716_800.0, "coord_y": 2_248_200.0,

@@ -15,6 +15,7 @@ from pyproj import CRS
 
 from .io_utils import file_sha256, write_safe_csv
 from .schema import STANDARD_NAMES
+from .district_delivery import build_district_delivery
 
 
 @dataclass(frozen=True)
@@ -269,10 +270,12 @@ def _stage_final_delivery(output_dir: str | Path, manifest: dict, delivery: Path
         source = root / name
         if source.is_file():
             shutil.copy2(source, evidence / name)
+    district = build_district_delivery(delivery, layers, str(manifest.get("run_id") or "sin-identificador"))
     payload = {
         "format": "survey-ginf-final-delivery-v1", "run_id": manifest.get("run_id"),
         "directorio_definitivo": ".", "crs_capas": "EPSG:9377",
         "tipo_geometria": "Point", "capas": layers,
+        "expediente_distrital": district,
         "nota": "La carpeta ENTREGA_FINAL_GINF es autocontenida: incluye fuentes binarias, tablas auditables, capas SIG, evidencia y atestación portable.",
     }
     index = delivery / "INDICE_ENTREGA_GINF.json"
@@ -284,6 +287,10 @@ def _stage_final_delivery(output_dir: str | Path, manifest: dict, delivery: Path
     readme = delivery / "LEEME_ENTREGA.txt"
     readme.write_text(
         "SALIDA DEFINITIVA SURVEY GINF\n\n"
+        "EMPIECE POR EXPEDIENTE_DISTRITAL/EMPEZAR_AQUI.html: guía de revisión y pendientes.\n"
+        "DATOS_SIG: GeoPackage punto EPSG:9377, sin truncamiento DBF.\n"
+        "EXPEDIENTE_DISTRITAL: diccionario técnico, XML borrador e informe de calidad.\n"
+        "Estado: pendiente de revisión distrital; no constituye aprobación normativa.\n\n"
         "1. CAPAS_SHP: capas punto EPSG:9377 completas y paquetes ZIP.\n"
         "2. TABLAS_XLSX: datos estándar, datos originales, auditoría y metadatos.\n"
         "3. FUENTES_ORIGINALES: copias binarias verificadas mediante SHA-256.\n"

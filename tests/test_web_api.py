@@ -92,6 +92,15 @@ class WebApiTests(unittest.TestCase):
             with pd.ExcelFile(output) as workbook:
                 self.assertIn("datos_originales", workbook.sheet_names)
             self.assertIn("orig__respuesta_libre", pd.read_excel(output, sheet_name="datos_estandar").columns)
+            district_url = payload["districtDelivery"]["baseUrl"]
+            for artifact in ("geopackage", "quality", "dictionary"):
+                response = client.get(f"{district_url}/{artifact}")
+                self.assertEqual(response.status_code, 200, response.text[:100] if artifact != "geopackage" else "GeoPackage")
+            self.assertEqual(client.get(f"{district_url}/unauthorized").status_code, 404)
+            gpkg = Path(payload["definitiveOutput"]) / "DATOS_SIG/entrega_revision.gpkg"
+            with gpkg.open("ab") as handle:
+                handle.write(b"tampered")
+            self.assertEqual(client.get(f"{district_url}/geopackage").status_code, 409)
 
     def test_shapefile_keeps_rows_with_missing_coordinates_as_null_geometry(self):
         with tempfile.TemporaryDirectory() as td:

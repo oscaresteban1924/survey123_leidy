@@ -74,6 +74,10 @@ def test_generated_form_contains_protected_controls_and_real_questions(tmp_path,
     with zipfile.ZipFile(directory / 'piloto.zip') as archive:
         manifest = json.loads(archive.read('manifest.json'))
         assert any(name.startswith('scripts/') for name in manifest)
+        assert 'EXPEDIENTE_DISTRITAL/METADATOS_BORRADOR.xml' in manifest
+        plan = json.loads(archive.read('EXPEDIENTE_DISTRITAL/PLAN_DE_ENTREGA.json'))
+        assert plan['aprobacion_automatica'] is False
+        assert plan['objetivo'] == 'Priorizar mantenimiento'
         assert all(hashlib.sha256(archive.read(name)).hexdigest() == digest for name, digest in manifest.items())
 
 

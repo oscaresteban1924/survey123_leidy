@@ -1,4 +1,6 @@
-# Survey GINF V7.11.0 — crear y adaptar encuestas Survey123
+# Survey GINF V7.19.0 — crear y adaptar encuestas Survey123
+
+La versión 7.19.0 incorpora un expediente distrital: GeoPackage punto EPSG:9377, diccionario técnico, XML borrador, controles de calidad y guía de revisión. Funciona sin ArcPy. Consulte [alcance y validación](docs/ENTREGA_DISTRITAL_7_19.md). La creación de estos archivos no acredita cumplimiento ni aprobación institucional.
 
 La versión 7.4 añade **Crear nueva encuesta**: proyecto, captura, editor de preguntas, vista previa, requisitos y paquete piloto recuperable. Incluye controles prospectivos obligatorios y una separación explícita entre revisión del diseño y validación real. Consulte [el recorrido de creación y sus límites](docs/CREAR_ENCUESTAS_7_4.md).
 

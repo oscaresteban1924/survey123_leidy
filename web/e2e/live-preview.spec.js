@@ -1,19 +1,17 @@
 import {test,expect} from '@playwright/test'
-test('vista previa visible desde el proyecto y accesible durante los cuatro pasos',async({page,request},info)=>{
+test('proyecto sin distracciones y vista previa interactiva durante el diseño y revisión',async({page,request},info)=>{
  const session=await (await request.post('/api/sessions')).json()
  await page.addInitScript(id=>localStorage.setItem('survey-ginf-session-id',id),session.id)
  await page.setViewportSize({width:1440,height:1000})
  await page.goto('/')
  await page.getByRole('button',{name:'Crear nueva encuesta',exact:true}).click()
  const preview=page.getByRole('complementary',{name:'Vista previa orientativa'})
- await expect(preview).toBeVisible()
- await expect(preview.getByText('Su formulario empieza aquí',{exact:true})).toBeVisible()
+ await expect(preview).toHaveCount(0)
  await page.getByLabel('Nombre de la encuesta',{exact:true}).fill('Encuesta con vista previa')
- await expect(preview.getByRole('heading',{name:'Encuesta con vista previa',exact:true})).toBeVisible()
  await page.getByLabel('Información que se requiere obtener',{exact:true}).fill('Conocer las necesidades del lugar')
  await page.getByLabel('Persona responsable del diseño').fill('Ana')
  await page.getByRole('button',{name:'Guardar y definir la captura'}).click()
- await expect(preview).toBeVisible()
+ await expect(preview).toHaveCount(0)
  await page.getByLabel('Precisión máxima permitida (metros)',{exact:true}).fill('5')
  await page.getByLabel('¿Por qué esa precisión es adecuada?').fill('Definida para esta prueba')
  await page.getByLabel('¿Por qué no aplica la manzana catastral?').fill('No corresponde a este proyecto')

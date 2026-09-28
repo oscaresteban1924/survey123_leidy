@@ -11,6 +11,7 @@ test('crear módulos, insertar elementos y verificar la correspondencia del XLSF
  await page.getByRole('button',{name:'Guardar y crear preguntas'}).click()
  const library=page.locator('.element-library')
  const openLibrary=async()=>{if(!await library.evaluate(el=>el.open))await library.locator('summary').first().click()}
+ await openLibrary()
  await page.getByRole('button',{name:'+ Agregar módulo',exact:true}).click()
  await page.getByLabel('Nombre del módulo 1',{exact:true}).fill('Orientaciones')
  await page.getByRole('button',{name:'Agregar nota informativa',exact:true}).click()

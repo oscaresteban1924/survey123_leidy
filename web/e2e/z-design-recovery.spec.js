@@ -25,6 +25,7 @@ test('condiciones encadenadas y guardado automático', async ({ page, request },
   await preview.getByLabel('Pregunta A *',{exact:true}).selectOption('1')
   await expect(preview.getByLabel('Pregunta B *',{exact:true})).toHaveValue('')
   await expect(preview.getByLabel('Pregunta C *',{exact:true})).toHaveCount(0)
+  await page.getByRole('navigation',{name:'Índice de preguntas'}).getByRole('button').nth(2).click()
   await page.getByLabel('Texto de la pregunta 3',{exact:true}).fill('Cambio guardado automáticamente')
   await expect.poll(async () => (await (await request.get(base)).json()).design.questions[2].label).toBe('Cambio guardado automáticamente')
   page.on('dialog',dialog=>dialog.accept())
@@ -37,6 +38,7 @@ test('condiciones encadenadas y guardado automático', async ({ page, request },
   await page.getByText('Biblioteca de encuestas y versiones', {exact:true}).click()
   await page.getByRole('button',{name:'Conservar una copia en la biblioteca',exact:true}).click()
   await expect(page.getByRole('button',{name:'Adaptar una copia de Encuesta guardada',exact:true})).toBeVisible()
+  await page.getByRole('navigation',{name:'Índice de preguntas'}).getByRole('button').nth(2).click()
   await page.getByLabel('Texto de la pregunta 3',{exact:true}).fill('Cambio posterior')
   await expect.poll(async () => (await (await request.get(base)).json()).design.questions[2].label).toBe('Cambio posterior')
   await page.getByRole('button',{name:'Adaptar una copia de Encuesta guardada',exact:true}).click()
@@ -45,6 +47,7 @@ test('condiciones encadenadas y guardado automático', async ({ page, request },
 
   await page.getByRole('button',{name:'Guardar y definir la captura'}).click()
   await page.getByRole('button',{name:'Guardar y crear preguntas'}).click()
+  await page.getByRole('navigation',{name:'Índice de preguntas'}).getByRole('button').nth(0).click()
   const firstQuestion = page.getByRole('article',{name:'Editar pregunta 1',exact:true})
   await firstQuestion.getByLabel('Opciones de la pregunta 1',{exact:true}).fill('Sí\nSí\nNo')
   await expect(firstQuestion.getByText('Revise esta pregunta',{exact:true})).toBeVisible()

@@ -29,6 +29,11 @@ def option_issues(q, target):
             issues.append('indique extensiones separadas por coma, por ejemplo .pdf,.docx')
     if bool(q.warning_expression) != bool(q.warning_message):
         issues.append('la advertencia necesita una condición y un mensaje')
+    if q.warning_expression or q.warning_message:
+        if q.kind != 'geopoint':
+            issues.append('la advertencia de ubicación solo funciona en Punto en el mapa; para otros datos use una nota con condición de visibilidad o una restricción que impida respuestas inválidas')
+        elif target == 'WEB':
+            issues.append('las advertencias de ubicación no funcionan en navegador; seleccione captura en aplicación o retire la advertencia')
     if q.readonly_expression and q.readonly:
         issues.append('elija solo lectura permanente o condicional, no ambas')
     if q.required_expression and q.kind in {'note', 'calculate', 'hidden', 'username', 'email', 'start', 'end', 'deviceid'}:

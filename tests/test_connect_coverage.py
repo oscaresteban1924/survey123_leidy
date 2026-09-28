@@ -26,8 +26,7 @@ def records(path, tab='survey'):
 
 def test_question_options_export_and_tampering(tmp_path):
     source = design(questions=[Question(id='q_id', label='Código', input_mask='0000', field_alias='Código del activo',
-        required_expression='1 = 1', readonly_expression='1 = 0', visible_expression='1 = 1',
-        warning_expression='string-length(.) = 4', warning_message='Revise los cuatro dígitos.')],
+        required_expression='1 = 1', readonly_expression='1 = 0', visible_expression='1 = 1')],
         instance_name="concat('Activo ', ${q_id})")
     package = build_pilot(source, tmp_path)
     path = tmp_path/package['id']/'encuesta.xlsx'
@@ -36,7 +35,7 @@ def test_question_options_export_and_tampering(tmp_path):
     assert row['readonly'] == '1 = 0'
     assert row['body::esri:inputMask'] == '0000'
     assert row['body::esri:visible'] == '1 = 1'
-    assert row['bind::esri:warning_message'] == 'Revise los cuatro dígitos.'
+    assert not row['bind::esri:warning_message']
     assert records(path, 'settings')[0]['instance_name'] == source.instance_name
     assert verify_design_export(source, path)['ok']
     wb = load_workbook(path)
@@ -125,3 +124,20 @@ def test_visibility_expression_does_not_bypass_client_compatibility(tmp_path):
     source.capture_target='MOBILE'
     with pytest.raises(ValueError):
         build_pilot(source,tmp_path)
+
+
+@pytest.mark.parametrize('kind,target,valid', [('integer','FIELD',False),('text','FIELD',False),('geopoint','WEB',False),('geopoint','FIELD',True),('geopoint','MOBILE',True)])
+def test_location_warning_only_on_supported_controls(tmp_path,kind,target,valid):
+    source=design(questions=[Question(id='q_warning',label='Calidad de ubicación',kind=kind,field_type='null',warning_expression='1 = 0',warning_message='Revise la ubicación.')])
+    source.capture_target=target
+    assert assess(source)['can_export'] is valid
+    if valid:
+        package=build_pilot(source,tmp_path)
+        path=tmp_path/package['id']/'encuesta.xlsx'
+        row=next(r for r in records(path) if r['name']=='q_warning')
+        assert row['bind::esri:warning']=='1 = 0'
+        assert row['bind::esri:warning_message']=='Revise la ubicación.'
+        assert verify_design_export(source,path)['ok']
+    else:
+        with pytest.raises(ValueError):
+            build_pilot(source,tmp_path)

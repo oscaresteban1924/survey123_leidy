@@ -10,7 +10,7 @@ En **Crear preguntas**, seleccione la pregunta y abra **Formato de respuesta y c
 - **Límites de adjuntos:** tamaño en MB y duración de grabaciones en segundos. Tamaño de audio: aplicación clásica/Mobile. Tamaño de imagen o archivo: navegador. El editor rechaza destinos incompatibles.
 - **Nombre del campo en los resultados:** alias descriptivo del campo, sin cambiar el identificador de las fórmulas.
 
-**Reglas condicionales y advertencias** permite configurar expresiones de obligatoriedad, solo lectura, visibilidad que conserva valores y advertencias no bloqueantes. Requieren conocimiento de expresiones Connect; incluyen ayudas y validación de referencias. La obligatoriedad condicional sustituye la casilla de obligación permanente. No combine solo lectura permanente y condicional.
+**Reglas condicionales y advertencias** permite configurar expresiones de obligatoriedad, solo lectura, visibilidad que conserva valores y advertencias no bloqueantes de ubicación. Estas últimas solo corresponden a Punto en el mapa en las aplicaciones de captura; no funcionan en navegador. Para advertir sobre otros datos, agregue una nota con condición de visibilidad. Los diseños anteriores con advertencias incompatibles se bloquean al exportar y permiten retirarlas explícitamente desde el editor. Requieren conocimiento de expresiones Connect; incluyen ayudas y validación de referencias. La obligatoriedad condicional sustituye la casilla de obligación permanente. No combine solo lectura permanente y condicional.
 
 ## Códigos y listas compartidas
 

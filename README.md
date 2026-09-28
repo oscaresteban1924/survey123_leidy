@@ -1,6 +1,6 @@
-# Survey GINF V7.26.0 — crear y adaptar encuestas Survey123
+# Survey GINF V7.27.0 — crear y adaptar encuestas Survey123
 
-En 7.26.0, Crear encuesta ofrece un índice navegable, edición de una pregunta a la vez, inserción rápida y revisión de requisitos por prioridad. La vista previa acompaña el diseño y la revisión; los datos iniciales se completan en una pantalla independiente.
+En 7.27.0, Crear encuesta amplía los formatos, reglas, adjuntos, códigos propios, listas compartidas y tablas. Consulte [la guía de opciones y límites](docs/CREADOR_7_27.md). La vista previa es orientativa y la validación final requiere Survey123.
 
 Desde 7.20.0, el expediente distrital es un control obligatorio de generación y descarga para formularios, entregas y evidencias. Consulte [cobertura y funcionamiento](docs/ESTANDAR_OBLIGATORIO_7_20.md).
 

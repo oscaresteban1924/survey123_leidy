@@ -1,27 +1,53 @@
 """Static contracts for Connect controls. Expressions are data, never Python code."""
 import re
+from .choice_contract import choice_code, list_name
 
 CHOICE_KINDS = {'select_one', 'select_multiple', 'rank', 'select_one_from_file', 'select_multiple_from_file'}
 HIDDEN_KINDS = {'calculate', 'hidden', 'username', 'email', 'start', 'end', 'deviceid'}
 GEOMETRY_KINDS = {'geopoint', 'geotrace', 'geoshape'}
 APPEARANCES = {
-    'text': {'', 'multiline', 'predictivetext', 'nopredictivetext'},
-    'integer': {'', 'spinner', 'numbers'}, 'decimal': {'', 'numbers'},
+    'text': {'', 'multiline', 'predictivetext', 'nopredictivetext', 'geocode'},
+    'integer': {'', 'spinner', 'numbers', 'calculator', 'distress'}, 'decimal': {'', 'numbers', 'spinner', 'calculator', 'thousands-sep'},
     'select_one': {'', 'minimal', 'autocomplete', 'horizontal', 'horizontal-compact', 'likert'},
     'select_multiple': {'', 'minimal', 'horizontal', 'horizontal-compact'},
     'select_one_from_file': {'', 'minimal', 'autocomplete'},
     'select_multiple_from_file': {'', 'minimal'},
-    'image': {'', 'signature', 'draw', 'annotate', 'multiline'},
+    'image': {'', 'signature', 'draw', 'annotate', 'multiline', 'new-front', 'new-rear'},
     'audio': {'', 'multiline'}, 'file': {'', 'multiline'},
-    'date': {'', 'year', 'month-year'}, 'range': {'', 'no-ticks'},
+    'date': {'', 'year', 'month-year', 'week-number'}, 'range': {'', 'no-ticks'},
     'geopoint': {'', 'press-to-locate'},
+    'barcode': {'', 'minimal'},
+    'geotrace': {'', 'press-to-locate'}, 'geoshape': {'', 'press-to-locate'},
 }
+
+
+def appearance_issues(q, target):
+    tokens = q.appearance.split()
+    allowed = APPEARANCES.get(q.kind, {''})
+    if q.kind in CHOICE_KINDS - {'rank'}:
+        allowed = allowed | {'compact', *(f'compact-{n}' for n in range(1, 7))}
+    if any(token not in allowed for token in tokens) or len(tokens) != len(set(tokens)):
+        return ['seleccione una presentación compatible con este tipo de pregunta']
+    if q.kind != 'image' and len(tokens) > 1:
+        return ['seleccione una sola presentación para esta pregunta']
+    if q.kind == 'image' and (len(set(tokens) & {'signature', 'draw', 'annotate'}) > 1 or {'new-front', 'new-rear'} <= set(tokens) or ('signature' in tokens and len(tokens) > 1)):
+        return ['la combinación de controles de imagen es incompatible']
+    field_only = {'calculator', 'distress', 'thousands-sep', 'new-front', 'new-rear'}
+    if set(tokens) & field_only and target != 'FIELD':
+        return ['esta presentación requiere la aplicación de campo clásica (Connect)']
+    if 'geocode' in tokens and target not in {'FIELD', 'WEB', 'HYBRID'}:
+        return ['la búsqueda de direcciones requiere aplicación clásica o navegador']
+    if q.kind in {'geotrace', 'geoshape'} and tokens and target != 'WEB':
+        return ['pulsar para localizar líneas o áreas solo se admite en navegador']
+    if ('week-number' in tokens or (q.kind == 'decimal' and 'spinner' in tokens)) and target in {'WEB', 'HYBRID'}:
+        return ['esta presentación no está disponible en navegador']
+    return []
 
 
 def type_name(q):
     if q.kind.endswith('_from_file'):
         return f'{q.kind} opciones_{q.id}.csv'
-    return f'{q.kind} opciones_{q.id}' if q.kind in CHOICE_KINDS else q.kind
+    return f'{q.kind} {list_name(q)}' if q.kind in CHOICE_KINDS else q.kind
 
 
 def appearance(q):
@@ -73,7 +99,7 @@ def expression_issues(expression, names, resources=()):
 def storage_length(q):
     if q.kind == 'text': return max(255, (q.max_length or 254) + 1)
     if q.kind in {'select_multiple', 'select_multiple_from_file', 'rank'}:
-        return max(255, len(' '.join(f'o{i}' for i in range(1, len(q.choices) + 1))) + 1)
+        return max(255, len(' '.join(choice_code(q,i) for i in range(1, len(q.choices) + 1))) + 1)
     return ''
 
 

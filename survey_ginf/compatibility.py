@@ -94,7 +94,7 @@ def scan_xlsform(path: str | Path, target: str = "HYBRID", public: bool = False)
         x for x in h
         if x.lower() in {
             "calculation", "default", "relevant", "constraint", "bind::esri:warning",
-            "choice_filter", "required", "readonly"
+            "choice_filter", "required", "readonly", "body::esri:visible"
         }
     ]
 

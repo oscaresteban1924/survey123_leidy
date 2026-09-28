@@ -16,10 +16,12 @@ from typing import Literal
 from openpyxl import Workbook, load_workbook
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .choice_contract import choice_code, list_name, choice_issues
+from .question_options import QUESTION_COLUMNS, EXPRESSION_FIELDS, DEFAULTS as OPTION_DEFAULTS, option_issues, attachment_parameters, repeat_parameters
 from .territory import TerritoryResolver
 from .requirement_trace import annotate
 from .xlsform import patch_xlsform
-from .connect_controls import CHOICE_KINDS, HIDDEN_KINDS, GEOMETRY_KINDS, APPEARANCES, type_name, appearance, expression_issues, reference_cycles, storage_length
+from .connect_controls import CHOICE_KINDS, HIDDEN_KINDS, GEOMETRY_KINDS, appearance_issues, type_name, appearance, expression_issues, reference_cycles, storage_length
 from .design_structure import module_path, repeat_scope, structure_events
 from .design_extensions import Language, LanguageCode, Translation, Resource, DynamicChoices, extension_issues, language_columns, translated_values
 
@@ -34,6 +36,8 @@ class Question(BaseModel):
     hint: str = Field(default='', max_length=500)
     required: bool = True
     choices: list[str] = Field(default_factory=list, max_length=100)
+    choice_codes: list[str] = Field(default_factory=list, max_length=100)
+    choice_list: str = Field(default='', pattern=r'^(|[a-z][a-z0-9_]{0,39})$')
     minimum: float | None = Field(default=None, allow_inf_nan=False)
     maximum: float | None = Field(default=None, allow_inf_nan=False)
     min_length: int | None = Field(default=None, ge=0, le=4000)
@@ -50,6 +54,16 @@ class Question(BaseModel):
     constraint: str = Field(default='', max_length=2000)
     default: str = Field(default='', max_length=2000)
     readonly: bool = False
+    required_expression: str = Field(default='', max_length=2000)
+    readonly_expression: str = Field(default='', max_length=2000)
+    visible_expression: str = Field(default='', max_length=2000)
+    warning_expression: str = Field(default='', max_length=2000)
+    warning_message: str = Field(default='', max_length=500)
+    input_mask: str = Field(default='', max_length=100)
+    accepted_files: str = Field(default='', max_length=250)
+    field_alias: str = Field(default='', max_length=250)
+    attachment_max_mb: int | None = Field(default=None, ge=1, le=100)
+    audio_max_seconds: int | None = Field(default=None, ge=1, le=86400)
     required_message: str = Field(default='', max_length=500)
     guidance_hint: str = Field(default='', max_length=1000)
     range_step: float = Field(default=1.0, gt=0, allow_inf_nan=False)
@@ -69,6 +83,10 @@ class SurveyModule(BaseModel):
     label: str = Field(default='', max_length=120)
     hint: str = Field(default='', max_length=500)
     kind: Literal['group', 'repeat'] = 'group'
+    allow_adds: bool | None = None
+    allow_updates: bool | None = None
+    load_existing: bool = False
+    presentation: Literal['', 'compact', 'minimal', 'minimal compact', 'table-list'] = ''
     repeat_count: int | None = Field(default=None, ge=1, le=1000)
     parent: str = Field(default='', pattern=r'^(|m_[a-z0-9_]{1,28})$')
     repeat_expression: str = Field(default='', max_length=2000)
@@ -79,6 +97,7 @@ class SurveyModule(BaseModel):
 class SurveyDesign(BaseModel):
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
     title: str = Field(default='', max_length=120)
+    instance_name: str = Field(default='', max_length=2000)
     purpose: str = Field(default='', max_length=1500)
     author: str = Field(default='', max_length=120)
     capture_target: Literal['MOBILE', 'WEB', 'HYBRID', 'FIELD'] = 'MOBILE'
@@ -105,6 +124,17 @@ def compatible_design_hashes(design: SurveyDesign) -> set[str]:
     """Match pre-limit pilots only when no new constraint has been configured."""
     hashes = {hashlib.sha256(design.model_dump_json().encode()).hexdigest()}
     legacy = design.model_dump()
+    if design.instance_name or any(m.presentation or m.allow_adds is not None or m.allow_updates is not None or m.load_existing for m in design.modules): return hashes
+    legacy.pop('instance_name')
+    for m in legacy['modules']:
+        for key in ('presentation', 'allow_adds', 'allow_updates', 'load_existing'): m.pop(key)
+    if any(any(getattr(q, key) != default for key, default in OPTION_DEFAULTS.items()) for q in design.questions):
+        return hashes
+    if any(q.choice_codes or q.choice_list for q in design.questions): return hashes
+    for q in legacy['questions']:
+        q.pop('choice_codes'); q.pop('choice_list')
+        for key in OPTION_DEFAULTS: q.pop(key)
+    hashes.add(hashlib.sha256(json.dumps(legacy, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest())
     if design.languages or design.resources or design.default_language != 'es' or any(q.filter_by or q.choice_parents or q.translations or q.media_image or q.media_audio or q.media_video or q.dynamic_choices for q in design.questions) or any(m.parent or m.repeat_expression or m.page or m.translations for m in design.modules):
         return hashes
     for key in ['languages', 'default_language', 'resources']: legacy.pop(key)
@@ -143,7 +173,7 @@ def question_relevance(question, questions):
         if question.id in seen or question.show_if not in by_id:
             raise ValueError('La condición contiene un ciclo o una pregunta inexistente.')
         seen.add(question.id)
-        terms.append(f"${{{question.show_if}}} = 'o{question.show_value}'")
+        terms.append(f"${{{question.show_if}}} = '{choice_code(by_id[question.show_if], question.show_value)}'")
         question = by_id[question.show_if]
         if question.relevant: terms.append(f'({question.relevant})')
     return ' and '.join(terms)
@@ -189,6 +219,7 @@ def assess(design: SurveyDesign, territory: TerritoryResolver | None = None) -> 
     geometry_scopes = {''}  # The institutional root layer already has ubicacion_gps.
     repeat_issues = []
     for m in design.modules:
+        if (m.allow_adds is not None or m.allow_updates is not None or m.load_existing) and (m.kind != 'repeat' or design.capture_target != 'FIELD'): repeat_issues.append(f'{m.label}: editar registros existentes requiere repetición y aplicación clásica')
         if m.kind != 'repeat' and (m.repeat_count is not None or m.repeat_expression): repeat_issues.append(f'{m.label}: la cantidad solo aplica a registros repetidos')
         if m.repeat_expression and m.repeat_count is not None: repeat_issues.append(f'{m.label}: elija cantidad fija o expresión')
         repeat_issues.extend(expression_issues(m.repeat_expression, names, {r.name for r in design.resources}))
@@ -203,17 +234,26 @@ def assess(design: SurveyDesign, territory: TerritoryResolver | None = None) -> 
                     for name in re.findall(r'\$\{([^}]+)\}',source.calculation+' '+source.default):
                         if name not in dependencies: dependencies.add(name);pending.append(name)
             if dependencies & descendants: repeat_issues.append(f'{m.label}: la cantidad no puede depender de sus propios registros, ni mediante otro cálculo')
+        if m.presentation and any(module.page for module in design.modules): repeat_issues.append(f'{m.label}: no combine tablas o módulos compactos con páginas en este editor')
+        if m.presentation in {'minimal', 'minimal compact'} and m.kind != 'repeat': repeat_issues.append(f'{m.label}: la presentación mínima requiere registros repetidos')
+        if m.presentation == 'table-list':
+            children = [q for q in design.questions if q.module == m.id]
+            if m.kind != 'group' or any(child.parent == m.id for child in design.modules) or not children or any(q.kind != 'select_one' or q.appearance or not q.choice_list or q.choice_list != children[0].choice_list for q in children):
+                repeat_issues.append(f'{m.label}: una tabla requiere un grupo de selección única con la misma lista compartida y sin submódulos')
+            if design.capture_target == 'MOBILE': repeat_issues.append(f'{m.label}: la tabla requiere aplicación clásica o navegador')
         if m.page and m.parent: repeat_issues.append(f'{m.label}: las páginas deben estar en el nivel principal')
+    instance_issues = expression_issues(design.instance_name, names, {r.name for r in design.resources})
+    check('INSTANCE_NAME', 'Identificación de las respuestas', not instance_issues, '; '.join(instance_issues), 2)
     check('REPEATS', 'Configuración de registros repetidos', not repeat_issues, '; '.join(repeat_issues), 2)
     for index, q in enumerate(design.questions):
-        issues = []
+        issues = option_issues(q, design.capture_target) + choice_issues(q, design.questions)
         default_expression = q.default if '${' in q.default or re.match(r'^[\w:-]+\s*\(', q.default) else ''
-        for expression in (q.calculation, q.relevant, q.constraint, default_expression):
+        for expression in (q.calculation, q.relevant, q.constraint, default_expression, *(getattr(q, field) for field in EXPRESSION_FIELDS)):
             issues.extend(expression_issues(expression, names, {r.name for r in design.resources}))
         if q.id in cycles: issues.append('hay una dependencia circular; revise cálculos y condiciones')
         if q.kind == 'calculate' and not q.calculation: issues.append('escriba el cálculo de este campo')
         if q.kind in CHOICE_KINDS and q.field_type not in {'', 'null', 'esriFieldTypeString'}:
-            issues.append('las opciones de este editor usan códigos o1, o2… y deben almacenarse como texto')
+            issues.append('las opciones de este editor deben almacenarse como texto para conservar sus códigos')
         if q.kind == 'range' and q.field_type not in {'', 'null', 'esriFieldTypeDouble'}:
             issues.append('el deslizador se almacena como decimal para conservar sus incrementos')
         if q.kind in {'image', 'audio', 'file'} and q.field_type:
@@ -234,8 +274,7 @@ def assess(design: SurveyDesign, territory: TerritoryResolver | None = None) -> 
             issues.append('el deslizador necesita un mínimo menor que el máximo')
         if q.module and q.module not in module_ids:
             issues.append('seleccione un módulo existente')
-        if q.appearance not in APPEARANCES.get(q.kind, {''}):
-            issues.append('seleccione una presentación compatible con este tipo de pregunta')
+        issues.extend(appearance_issues(q, design.capture_target))
         if q.kind == 'note' and q.required:
             issues.append('una nota informativa no puede ser obligatoria')
         if not q.label:
@@ -380,14 +419,16 @@ def build_pilot(design: SurveyDesign, root: Path) -> dict:
         sheet.cell(1, sheet.max_column + 1, 'bind::esri:fieldLength')
     if 'appearance' not in columns:
         sheet.cell(1, sheet.max_column + 1, 'appearance')
-    for column in ['parameters', 'bind::esri:fieldType', 'required_message', 'guidance_hint', 'repeat_count', 'choice_filter', 'media::image', 'media::audio', 'media::video']:
+    for column in ['bind::esri:parameters', *QUESTION_COLUMNS.values(), 'parameters', 'bind::esri:fieldType', 'required_message', 'guidance_hint', 'repeat_count', 'choice_filter', 'media::image', 'media::audio', 'media::video']:
         if column not in {cell.value for cell in sheet[1]}:
             sheet.cell(1, sheet.max_column + 1, column)
     if any(q.filter_by for q in design.questions):
         choices.cell(1, choices.max_column + 1, 'parent_code')
+    emitted_lists = set()
+    question_map = {q.id: q for q in design.questions}
     for event, item in structure_events(design):
         if event == 'begin':
-            add(type=f'begin {item.kind}', name=item.id, label=item.label, hint=item.hint, appearance='field-list' if item.page else '', repeat_count=item.repeat_expression or (item.repeat_count if item.repeat_count is not None else ''))
+            add(type=f'begin {item.kind}', name=item.id, label=item.label, hint=item.hint, appearance='field-list' if item.page else item.presentation, repeat_count=item.repeat_expression or (item.repeat_count if item.repeat_count is not None else ''), **{'bind::esri:parameters': repeat_parameters(item)})
             continue
         if event == 'end':
             add(type=f'end {item.kind}')
@@ -400,13 +441,14 @@ def build_pilot(design: SurveyDesign, root: Path) -> dict:
             with (media / f'opciones_{q.id}.csv').open('w', encoding='utf-8', newline='') as stream:
                 writer = csv.writer(stream)
                 writer.writerow(['name', 'label', *(['parent_code'] if q.filter_by else [])])
-                writer.writerows([f'o{n}', label.strip(), *([f'o{q.choice_parents[n-1]}'] if q.filter_by else [])] for n, label in enumerate(q.choices, 1))
+                writer.writerows([choice_code(q,n), label.strip(), *([choice_code(question_map[q.filter_by], q.choice_parents[n-1])] if q.filter_by else [])] for n, label in enumerate(q.choices, 1))
         elif q.dynamic_choices:
             values={'list_name':f'opciones_{q.id}','name':q.dynamic_choices.value_field,'label':q.dynamic_choices.label_field}
             choices.append([values.get(cell.value,'') for cell in choices[1]])
-        elif q.kind in CHOICE_KINDS:
+        elif q.kind in CHOICE_KINDS and list_name(q) not in emitted_lists:
+            emitted_lists.add(list_name(q))
             for n, label in enumerate(q.choices, 1):
-                values={'list_name': f'opciones_{q.id}', 'name': f'o{n}', 'label': label.strip(), 'parent_code': f'o{q.choice_parents[n-1]}' if q.filter_by else ''}
+                values={'list_name': list_name(q), 'name': choice_code(q,n), 'label': label.strip(), 'parent_code': choice_code(question_map[q.filter_by], q.choice_parents[n-1]) if q.filter_by else ''}
                 choices.append([values.get(cell.value, '') for cell in choices[1]])
         bounds = []
         if q.minimum is not None:
@@ -424,15 +466,18 @@ def build_pilot(design: SurveyDesign, root: Path) -> dict:
                 bounds.append(f'count-selected(.) <= {q.max_selections}')
         if q.constraint: bounds.append(f'({q.constraint})')
         default_message = 'Revise la longitud del texto.' if q.kind == 'text' else 'Revise la cantidad de opciones seleccionadas.' if q.kind == 'select_multiple' else 'Revise el valor: está fuera del rango permitido.'
-        add(type=kind, name=q.id, appearance=appearance(q), label=q.label, hint=q.hint, required='yes' if q.required else '',
+        add(type=kind, name=q.id, appearance='' if any(m.id == q.module and m.presentation == 'table-list' for m in design.modules) else appearance(q), label=q.label, hint=q.hint, required=q.required_expression or ('yes' if q.required else ''),
             relevant=question_relevance(q, design.questions),
             choice_filter=f'parent_code=${{{q.filter_by}}}' if q.filter_by else '',
-            calculation=q.calculation, default=q.default, readonly='yes' if q.readonly else '', required_message=q.required_message, guidance_hint=q.guidance_hint,
+            calculation=q.calculation, default=q.default, readonly=q.readonly_expression or ('yes' if q.readonly else ''), required_message=q.required_message, guidance_hint=q.guidance_hint,
             parameters=f'start={_number_literal(q.minimum)} end={_number_literal(q.maximum)} step={_number_literal(q.range_step)}' if q.kind == 'range' else '',
             constraint=' and '.join(bounds), constraint_message=(q.constraint_message or default_message) if bounds else '',
-            **{'bind::esri:fieldLength': storage_length(q), 'bind::esri:fieldType': q.field_type or ('esriFieldTypeDouble' if q.kind == 'range' else ''), 'media::image': q.media_image, 'media::audio': q.media_audio, 'media::video': q.media_video})
+            **{'bind::esri:parameters': attachment_parameters(q), **{column: getattr(q, key) for key, column in QUESTION_COLUMNS.items()}, 'bind::esri:fieldLength': storage_length(q), 'bind::esri:fieldType': q.field_type or ('esriFieldTypeDouble' if q.kind == 'range' else ''), 'media::image': q.media_image, 'media::audio': q.media_audio, 'media::video': q.media_video})
     from .design_extensions import apply_languages
     settings_sheet = workbook['settings']
+    if design.instance_name:
+        column = settings_sheet.max_column + 1
+        settings_sheet.cell(1, column, 'instance_name'); settings_sheet.cell(2, column, design.instance_name)
     if any(m.page for m in design.modules):
         header = {c.value: c.column for c in settings_sheet[1]}
         column = header.get('style', settings_sheet.max_column + 1)

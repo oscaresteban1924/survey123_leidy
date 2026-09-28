@@ -18,7 +18,7 @@ export function visibleQuestionIds(questions, values) {
 export function answerIssues(questions, values, allQuestions = questions) {
   const visible = visibleQuestionIds(allQuestions, values)
   return questions.filter(q => visible.has(q.id)).flatMap(q => {
-    if (['image','note','audio','file','geopoint','geotrace','geoshape',...hiddenKinds].includes(q.kind) || q.dynamic_choices || q.calculation || q.relevant || q.default || q.readonly) return [] // Real attachments require Survey123.
+    if (['image','note','audio','file','geopoint','geotrace','geoshape',...hiddenKinds].includes(q.kind) || q.input_mask || q.required_expression || q.readonly_expression || q.visible_expression || q.warning_expression || q.dynamic_choices || q.calculation || q.relevant || q.default || q.readonly) return [] // Real attachments require Survey123.
     const value = values[q.id], empty = value === undefined || value === '' || (Array.isArray(value) && !value.length)
     let message = ''
     if (empty) { if (q.required) message = q.required_message || 'Esta respuesta es obligatoria.' }

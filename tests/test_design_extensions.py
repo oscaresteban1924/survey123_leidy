@@ -138,6 +138,11 @@ def test_dynamic_service_is_exported_and_not_queried(tmp_path):
 def test_pre_extension_fingerprint_preserved_without_features():
     source=SurveyDesign(questions=[{'id':'q_name','label':'Name'}])
     legacy=source.model_dump()
+    # Freeze the pre-extension schema, excluding controls introduced afterwards.
+    legacy.pop('instance_name')
+    from survey_ginf.question_options import DEFAULTS
+    for q in legacy['questions']:
+        for key in (*DEFAULTS, 'choice_codes', 'choice_list'): q.pop(key)
     for key in ('languages','default_language','resources'): legacy.pop(key)
     for q in legacy['questions']:
         for key in ('filter_by','choice_parents','translations','media_image','media_audio','media_video','dynamic_choices'): q.pop(key)

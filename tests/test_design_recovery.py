@@ -82,6 +82,7 @@ def test_xlsform_import_preserves_basic_conditions_and_refuses_unsupported_seman
     cs.append(['states','good','Bueno']); cs.append(['states','bad','Malo'])
     output = io.BytesIO(); wb.save(output)
     design = import_xlsform(output.getvalue())
+    assert design.questions[0].choice_codes == ['good', 'bad']
     assert design.questions[1].show_if == 'q_import_1'
     assert design.questions[1].show_value == 2
     assert design.questions[1].required is False

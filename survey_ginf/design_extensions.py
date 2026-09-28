@@ -1,6 +1,7 @@
 """Validated data for multilingual, dependent and resource-backed forms."""
 import base64
 import binascii
+from .choice_contract import choice_code, list_name as choice_list_name
 import re
 from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -142,13 +143,14 @@ def apply_languages(workbook, design, directory):
         choices.cell(1,column,f'label::{language}')
         for index in range(2,choices.max_row+1):
             list_name = str(choices.cell(index,headers['list_name']).value or '')
-            item = objects.get(list_name.removeprefix('opciones_'))
+            item = next((q for q in design.questions if choice_list_name(q) == list_name), None)
             value=choices.cell(index,headers['label']).value or ''
             if item:
                 options=translated_values(item,code).get('choices', [])
                 option=choices.cell(index,headers['name']).value
-                if options and re.fullmatch(r'o[0-9]+',str(option)):
-                    value=options[int(option[1:])-1] or value
+                codes=[choice_code(item,n) for n in range(1,len(item.choices)+1)]
+                if options and option in codes:
+                    value=options[codes.index(option)] or value
             choices.cell(index,column,value)
     for q in design.questions:
         if not q.kind.endswith('_from_file'): continue

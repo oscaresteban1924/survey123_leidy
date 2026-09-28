@@ -67,7 +67,7 @@ def import_xlsform(data: bytes) -> SurveyDesign:
             elif len(parts) != 1:
                 raise ValueError('El tipo de pregunta contiene parámetros no admitidos.')
             q = Question(id=mapping[row['name']], label=row.get('label', ''), hint=row.get('hint', ''), kind=kind,
-                         required=row.get('required', '').lower() in ('yes', 'true'), choices=[c.get('label', '') for c in selected])
+                         required=row.get('required', '').lower() in ('yes', 'true'), choices=[c.get('label', '') for c in selected], choice_codes=[c['name'] for c in selected])
             if row.get('relevant'):
                 condition = re.fullmatch(r"\$\{([A-Za-z_][A-Za-z_0-9]*)\}\s*=\s*'([^']+)'", row['relevant'])
                 if not condition or condition[1] not in names[:index]:

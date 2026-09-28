@@ -9,6 +9,7 @@ test('crear módulos, insertar elementos y verificar la correspondencia del XLSF
  await page.getByRole('button',{name:'Crear encuesta',exact:true}).click()
  await page.getByRole('button',{name:'Guardar y definir la captura'}).click()
  await page.getByRole('button',{name:'Guardar y crear preguntas'}).click()
+ await page.getByRole('button',{name:'Mostrar herramientas avanzadas',exact:true}).click()
  const library=page.locator('.element-library')
  const openLibrary=async()=>{if(!await library.evaluate(el=>el.open))await library.locator('summary').first().click()}
  await openLibrary()

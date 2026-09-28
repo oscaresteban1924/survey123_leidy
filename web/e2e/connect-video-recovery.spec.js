@@ -10,6 +10,7 @@ test('recuperar un diseño anterior con video sin perder su archivo',async({page
  await page.getByRole('button',{name:'Crear encuesta',exact:true}).click()
  await page.getByRole('button',{name:'Guardar y definir la captura'}).click()
  await page.getByRole('button',{name:'Guardar y crear preguntas'}).click()
+ await page.getByRole('button',{name:'Mostrar herramientas avanzadas',exact:true}).click()
  await page.getByText('Medios de apoyo',{exact:true}).click()
  await expect(page.getByText('Este diseño contiene un video de apoyo sin compatibilidad validada.',{exact:false})).toBeVisible()
  await page.getByRole('button',{name:'Retirar referencia al video',exact:true}).click()

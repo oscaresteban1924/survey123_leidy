@@ -9,6 +9,7 @@ test('catálogo Connect, registros independientes y exportación de fórmulas',a
  await page.getByRole('button',{name:'Crear encuesta',exact:true}).click()
  await page.getByRole('button',{name:'Guardar y definir la captura'}).click()
  await page.getByRole('button',{name:'Guardar y crear preguntas'}).click()
+ await page.getByRole('button',{name:'Mostrar herramientas avanzadas',exact:true}).click()
  await page.locator('.element-library > summary').click()
  await page.getByLabel('Buscar un tipo de pregunta',{exact:true}).fill('firma')
  await expect(page.getByRole('button',{name:'Agregar firma',exact:true})).toBeVisible()

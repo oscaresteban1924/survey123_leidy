@@ -13,6 +13,7 @@ test('límites, vista previa y protección de dependencias del constructor',asyn
  await page.getByRole('button',{name:'Crear encuesta',exact:true}).click()
  await page.getByRole('button',{name:'Guardar y definir la captura'}).click()
  await page.getByRole('button',{name:'Guardar y crear preguntas'}).click()
+ await page.getByRole('button',{name:'Mostrar herramientas avanzadas',exact:true}).click()
  await page.getByRole('navigation',{name:'Índice de preguntas'}).getByRole('button').nth(1).click()
  await page.getByRole('button',{name:'Subir pregunta 2',exact:true}).click()
  await expect(page.getByRole('alert')).toContainText('No se puede cambiar ese orden')

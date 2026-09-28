@@ -10,6 +10,7 @@ test('anidar, traducir, filtrar opciones y mantener separados los registros',asy
  await page.getByRole('button',{name:'Crear encuesta',exact:true}).click()
  await page.getByRole('button',{name:'Guardar y definir la captura'}).click()
  await page.getByRole('button',{name:'Guardar y crear preguntas'}).click()
+ await page.getByRole('button',{name:'Mostrar herramientas avanzadas',exact:true}).click()
  await page.getByText('Configuración general e instrucciones de diseño',{exact:true}).click()
  await page.getByText('Idiomas y archivos de apoyo',{exact:true}).click()
  await page.getByRole('button',{name:'Agregar idioma',exact:true}).click()

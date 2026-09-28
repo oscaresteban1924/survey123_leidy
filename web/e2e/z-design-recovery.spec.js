@@ -49,6 +49,7 @@ test('condiciones encadenadas y guardado automático', async ({ page, request },
   await page.getByRole('button',{name:'Guardar y crear preguntas'}).click()
   await page.getByRole('navigation',{name:'Índice de preguntas'}).getByRole('button').nth(0).click()
   const firstQuestion = page.getByRole('article',{name:'Editar pregunta 1',exact:true})
+  await page.getByRole('button',{name:'Mostrar herramientas avanzadas',exact:true}).click()
   await firstQuestion.getByLabel('Opciones de la pregunta 1',{exact:true}).fill('Sí\nSí\nNo')
   await expect(firstQuestion.getByText('Revise esta pregunta',{exact:true})).toBeVisible()
   await firstQuestion.getByRole('button',{name:'Eliminar opciones vacías y duplicadas; revisar condiciones',exact:true}).click()

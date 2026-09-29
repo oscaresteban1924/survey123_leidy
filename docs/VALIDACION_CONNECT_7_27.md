@@ -12,7 +12,7 @@ Entorno: Windows, Survey123 Connect 3.24.31.0. Aplicación revisada: 7.27.0; cor
 | Calculadora | Abrió el teclado de calculadora; se cambió la cantidad de 2 a 5. |
 | Obligación condicional | Al superar 3 apareció el asterisco de respuesta obligatoria. No se verificó el bloqueo del envío. |
 | Solo lectura condicional | El control cambió de editable a deshabilitado al superar 3. |
-| Visibilidad conservando dato | Al superar 3 apareció el control con DATO_CONSERVADO. Pendiente el ciclo editar/ocultar/mostrar y persistencia. |
+| Visibilidad conservando dato | Al superar 3 apareció el control con DATO_CONSERVADO. En la continuación se editó a DATO_CONSERVADO_EDITADO, se ocultó con cantidad 2 y se recuperó intacto al volver a 5. Pendiente persistencia tras guardar/enviar. |
 | Advertencia en entero | Fallo reproducido: con -1 y condición `. >= 0` no apareció el mensaje. La conversión conservó las propiedades, pero el control no mostró el aviso. |
 | Advertencia en punto del mapa | Con posición ficticia 6, -75 y condición `1 = 0`, Connect mostró borde amarillo y «PRUEBA: revise la ubicacion.». [Evidencia](../audit/connect-727-advertencia-ubicacion.png). |
 
@@ -44,3 +44,26 @@ Ejecutar `.venv/Scripts/python.exe scripts/validate_connect_727.py` desde el rep
 7. Completar el expediente distrital y la aprobación del responsable conforme a los lineamientos aplicables.
 
 Esta prueba es una validación funcional parcial con evidencia. No certifica paridad completa con Survey123 Connect, compatibilidad universal ni cumplimiento distrital automático.
+
+
+## Continuación: adjuntos, repeticiones y conservación de respuestas
+
+Pruebas realizadas en la misma vista previa local de Connect, sobre el caso 7.27.1. No se modificó código de la aplicación ni se enviaron respuestas al portal.
+
+| Caso | Resultado observado | Límite de la evidencia |
+| --- | --- | --- |
+| Filtro de documentos | El selector mostró `Files (*.pdf *.docx)`. | No se comprobó rechazo de un archivo con extensión alterada ni validación del contenido. |
+| Adjuntar PDF | Se agregó un PDF sintético válido de 604 bytes y apareció como `prueba.pdf`. | Pendiente envío, descarga y comparación de integridad desde la capa. |
+| Imagen con anotaciones | Se abrió la cámara y luego el editor de anotaciones; al confirmar apareció un JPG con contador 1 de 1. | La imagen capturada fue negra. No se considera validada la calidad de cámara, las marcas de anotación ni varias imágenes. |
+| Registros repetidos | Se crearon A y B, con textos diferentes; al regresar del registro 2 al 1 se conservó REGISTRO_A_SINTETICO. | No prueba edición desde bandeja de entrada ni persistencia remota. |
+| Ocultar y mostrar | Se editó el valor, se cambió cantidad de 5 a 2 y de nuevo a 5; volvió DATO_CONSERVADO_EDITADO. | No prueba reapertura después de guardar o reiniciar. |
+
+Evidencias: [PDF adjunto](../audit/connect-727-pdf.png), [registro B](../audit/connect-727-registro-b.png), [registro A conservado](../audit/connect-727-registro-a.png), [dato oculto](../audit/connect-727-dato-oculto.png), [dato recuperado](../audit/connect-727-dato-recuperado.png).
+
+### Bloqueo de la validación automatizada en portal
+
+Se ejecutó `scripts/validate_arcgis_staging.py` en modo de diagnóstico, sin preparar ni publicar. Resultado: BLOCKED, sin acciones remotas. Faltan el SDK ArcGIS en el entorno Python del proyecto y la configuración local del perfil y formulario de staging. La sesión abierta en Connect no sustituye ese perfil del script. Esto no demuestra que la cuenta carezca de acceso al portal.
+
+Para continuar ese flujo se necesita configurar el perfil local y un formulario de pruebas de propiedad del usuario, con los campos que valida `scripts/validate_arcgis_staging.py`. No se deben guardar contraseñas ni tokens en el repositorio. La instalación del SDK es independiente de ArcPy.
+
+Siguen pendientes los ensayos de campo y destinos indicados arriba: audio, cámara funcional, múltiples imágenes, geocodificación, envío, descarga, edición desde bandeja de entrada y operación sin conexión. Ninguno se marca aprobado por haber convertido correctamente el XLSForm.

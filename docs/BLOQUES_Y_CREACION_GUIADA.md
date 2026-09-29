@@ -17,3 +17,7 @@ En Crear preguntas, **Bloques de preguntas** aparece antes del editor:
 Los cambios se guardan automáticamente. La vista previa y la comprobación de correspondencia con XLSForm continúan disponibles.
 
 Verificación: prueba de navegador de creación desde cero, renombrado de dos bloques, asignación de preguntas, edición, guardado y recuperación después de recargar; comprobación de ancho móvil a 390 px. También se ejecutan regresiones del catálogo Connect, controles y espacio de trabajo.
+
+La preforma guía al usuario por tres pasos: **Identificar**, **Configurar** y **Generar y abrir**. Mientras está abierta, oculta los controles del diseñador para evitar dos rutas de continuación simultáneas. El botón **Volver al diseñador de la aplicación** permite regresar sin modificar el borrador. Los campos de la preforma se conservan en el almacenamiento de la pestaña, incluso después de recargar; no es un guardado permanente ni conserva el paquete generado.
+
+Cada paso informa qué dato falta. La precisión admite valores entre 0,1 y 1000 metros y requiere justificación; excluir manzana también requiere motivo. Antes de generar se presenta un resumen y el contenido de la plantilla. Los errores se muestran en el módulo y permiten reintentar. Tras abrir la carpeta, **Copiar ruta del XLSForm** facilita seleccionar el archivo desde Connect.

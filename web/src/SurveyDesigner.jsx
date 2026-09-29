@@ -38,6 +38,7 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
   const [assistantOpen,setAssistantOpen] = useState(false)
   const [attempted,setAttempted] = useState(false)
   const [paletteOpen,setPaletteOpen] = useState(false)
+  const [templateOpen,setTemplateOpen] = useState(false)
   const [composerDismissed,setComposerDismissed] = useState(false)
   const catalog = useRef(null)
   const heading = useRef(null)
@@ -192,6 +193,8 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
   return <main className={`page survey-designer designer-workspace stage-${step} ${advanced?'expert-canvas':'simple-canvas'}`}>
     {assistantOpen && <QuestionAssistant sectionName={draft.modules?.find(m=>m.id===targetModule)?.label} onClose={()=>setAssistantOpen(false)} onAdd={item=>{addElement(item.kind,'',item);requestAnimationFrame(()=>{const action=document.querySelector('.wizard-actions .primary');action?.focus({preventScroll:true});action?.scrollIntoView({block:'center'})})}}/>}
     <header className="task-heading"><p className="eyebrow">CREAR ENCUESTA · MEDELLÍN</p><h1>Crear una encuesta</h1><p>Construya su formulario paso a paso. Sus cambios se guardan automáticamente.</p></header>
+    {step === 0 && <ConnectTemplate key={base} base={base} request={request} draft={draft} busy={busy} perform={perform} onExpanded={setTemplateOpen}/>}
+    <div hidden={step === 0 && templateOpen}>
     <div role="status">{recoveryWarnings.map((message, index) => <p className="inline-guidance" key={index}>{message}</p>)}</div><div className="designer-save"><span role="status">{saving ? 'Guardando…' : dirty ? 'Guardado automático pendiente' : revision ? 'Borrador guardado en este equipo' : 'Borrador sin guardar'} · Paso {stepOrder.indexOf(step) + 1} de 4</span><button className="secondary" disabled={busy || !dirty} onClick={() => perform(async () => { await save(); notify('Borrador guardado', 'success') })}>Guardar borrador</button></div>
     {saveError && <div role="alert"><p>{saveError}</p><button disabled={busy || saving} onClick={load}>Recargar versión guardada</button><button onClick={exportDesign}>Descargar mis cambios antes de recargar</button></div>}
     <ol className="wizard-stages" aria-label="Pasos para crear la encuesta">{steps.map(({id,label},i)=><li key={id} className={stepOrder.indexOf(step)>=i?'reached':''} aria-current={id===step?'step':undefined}><button type="button" disabled={busy} onClick={()=>{setStep(id);setPreview(false)}} aria-label={`Ir a: ${label}`}><span>{i+1}</span><b>{label}</b></button></li>)}</ol>
@@ -203,7 +206,7 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
     <section id="survey-design-editor" className="wizard-card" aria-busy={busy}>
       <fieldset disabled={busy} className="designer-fields">
       {step === 0 && <>
-        <ConnectTemplate base={base} request={request} draft={draft} busy={busy} perform={perform}/>
+
 
         <h2 tabIndex={-1} ref={heading}>Objetivo de la encuesta</h2><details className="wizard-advanced"><summary>Identificar las respuestas en Survey123</summary><Field label="Nombre de cada respuesta" hint="Opcional. Expresión de Connect, por ejemplo concat('Visita: ', ${q_nombre}). Se comprueba al abrir la plantilla en Connect."><input maxLength={2000} value={draft.instance_name||''} onChange={e=>edit({instance_name:e.target.value})}/></Field></details><p>Defina el propósito de la encuesta. Puede guardar y retomar este borrador después.</p>
         <Field label="Nombre de la encuesta" hint="Un nombre que su equipo reconozca fácilmente."><input maxLength={120} placeholder="Ej. Visitas a espacios comunitarios" value={draft.title} onChange={e => edit({ title: e.target.value })}/></Field>
@@ -293,5 +296,6 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
       <p>La importación XLSForm admite preguntas básicas y condiciones simples. Si existen cálculos, grupos, repeticiones u otras propiedades no compatibles, se detiene sin simplificarlas. La adaptación crea identificadores nuevos; revise los requisitos antes de generar el paquete.</p>
       {versions && <ul>{versions.map(record => <li key={record.revision}>Versión {record.revision}: {record.design.title || 'Sin título'} <button disabled={busy || saving} onClick={() => restore(record)}>Recuperar versión {record.revision}</button></li>)}</ul>}
     </details>
+    </div>
   </main>
 }

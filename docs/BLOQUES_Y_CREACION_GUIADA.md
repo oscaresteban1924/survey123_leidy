@@ -1,8 +1,10 @@
 # Inicio rápido y bloques de preguntas
 
-En Crear encuesta, cuando el borrador todavía no contiene preguntas ni bloques, el botón **Crear encuesta** prepara un diseño vacío con el título editable «Nueva encuesta» y un «Primer bloque». Conserva los datos generales que ya se hayan escrito. No reemplaza un diseño existente.
+En Crear encuesta, **Crear encuesta en Survey123** abre las preguntas previas de nombre, propósito, responsable, precisión y uso de manzana. **Generar preforma con estándares** produce un XLSForm real con la base territorial, sus recursos, expediente y un bloque «Preguntas del proyecto». No añade preguntas temáticas ni modifica el diseño existente.
 
-La base territorial del generador permanece incluida. El botón inicia un borrador, no descarga un XLSForm ni publica en ArcGIS. No inventa el responsable, el propósito o la precisión: estos requisitos siguen siendo obligatorios antes de exportar. No constituye una certificación distrital.
+**Abrir Connect y carpeta de la preforma** inicia la aplicación instalada en una ubicación habitual y abre una copia editable del paquete comprobado. En Connect debe elegir Nueva encuesta → Archivo → encuesta.xlsx y copiar media/scripts a la carpeta de la nueva encuesta. El enlace oficial de Connect admite identificadores de encuestas del portal, no la importación de un archivo local nuevo: https://doc.arcgis.com/en/survey123/get-started/integrate-launchconnect.htm . Si Connect no se encuentra, se informa y queda disponible el ZIP para apertura manual.
+
+Continúe editando desde XLSForm en Connect. Los estándares implementados ya están en la preforma; la revisión institucional y las pruebas antes de producción siguen siendo obligatorias. Editar externamente cambia la huella del archivo y requiere una nueva validación.
 
 En Crear preguntas, **Bloques de preguntas** aparece antes del editor:
 

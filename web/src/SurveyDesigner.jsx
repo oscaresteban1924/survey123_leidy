@@ -1,3 +1,4 @@
+import ConnectTemplate from './ConnectTemplate'
 import {DesignSettings, ExtendedQuestion, NestedModule} from './DesignExtensions'
 import {organizeQuestions, orderedModules, sanitizeAnswers} from './designStructure'
 import {kinds, hiddenKinds, choiceKinds, ElementCatalog, ConnectProperties, RepeatProperties, QuestionCaptureOptions} from './ConnectControls'
@@ -202,7 +203,8 @@ export default function SurveyDesigner({ entry, session, request, busy, setBusy,
     <section id="survey-design-editor" className="wizard-card" aria-busy={busy}>
       <fieldset disabled={busy} className="designer-fields">
       {step === 0 && <>
-        {!draft.questions.length&&!(draft.modules||[]).length&&<section className="standard-start"><h2>Comience con la base estándar</h2><p>Cree un formulario sin preguntas propias, con la base territorial incluida y un primer bloque listo para editar. Podrá completar el nombre, responsable y parámetros del proyecto después.</p><button type="button" className="primary" onClick={()=>{const id=`m_${crypto.randomUUID().replaceAll('-','').slice(0,12)}`;edit({title:draft.title||'Nueva encuesta',modules:[{id,label:'Primer bloque',hint:''}]});setTargetModule(id);setComposerDismissed(true);setStep(2)}}>Crear encuesta</button><small>Es un borrador: la revisión de estándares y los requisitos de exportación siguen siendo obligatorios.</small></section>}
+        <ConnectTemplate base={base} request={request} draft={draft} busy={busy} perform={perform}/>
+
         <h2 tabIndex={-1} ref={heading}>Objetivo de la encuesta</h2><details className="wizard-advanced"><summary>Identificar las respuestas en Survey123</summary><Field label="Nombre de cada respuesta" hint="Opcional. Expresión de Connect, por ejemplo concat('Visita: ', ${q_nombre}). Se comprueba al abrir la plantilla en Connect."><input maxLength={2000} value={draft.instance_name||''} onChange={e=>edit({instance_name:e.target.value})}/></Field></details><p>Defina el propósito de la encuesta. Puede guardar y retomar este borrador después.</p>
         <Field label="Nombre de la encuesta" hint="Un nombre que su equipo reconozca fácilmente."><input maxLength={120} placeholder="Ej. Visitas a espacios comunitarios" value={draft.title} onChange={e => edit({ title: e.target.value })}/></Field>
         <Field label="Información que se requiere obtener" hint="Describa qué decisiones tomará con las respuestas."><textarea maxLength={1500} placeholder="Queremos conocer el estado de… para priorizar…" value={draft.purpose} onChange={e => edit({ purpose: e.target.value })}/></Field>

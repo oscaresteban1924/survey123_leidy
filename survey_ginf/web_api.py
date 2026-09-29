@@ -786,6 +786,40 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
             except ValueError as exc:
                 raise HTTPException(409, str(exc)) from exc
 
+    @app.post("/api/sessions/{session_id}/connect-template")
+    def prepare_connect_template(session_id: str, project: SurveyDesign):
+        from .connect_template import build_template
+        state = store.get(session_id)
+        with state.lock:
+            try:
+                result = build_template(project, state.root / 'survey_pilots')
+                _write_json(state.root / 'survey_pilots' / result['id'] / 'connect-template.json', {'id': result['id']})
+                return result
+            except ValueError as exc:
+                raise HTTPException(409, str(exc)) from exc
+
+    @app.post("/api/sessions/{session_id}/connect-template/{bundle_id}/open")
+    def open_connect_template(session_id: str, bundle_id: str):
+        from .connect_template import launch_connect
+        # Validate the package and session ownership before launching anything.
+        download_design(session_id, bundle_id)
+        directory = store.get(session_id).root / 'survey_pilots' / bundle_id
+        if not (directory / 'connect-template.json').is_file():
+            raise HTTPException(404, 'Preforma no encontrada.')
+        # Unpack the verified archive into a fresh editable directory; never open
+        # mutable loose originals as if they still matched their receipt.
+        destination = directory / ('editar_' + uuid.uuid4().hex[:12])
+        destination.mkdir()
+        with zipfile.ZipFile(directory / 'piloto.zip') as archive:
+            for name in archive.namelist():
+                relative = Path(name)
+                if relative.is_absolute() or '..' in relative.parts or ':' in name or '\\' in name:
+                    raise HTTPException(409, 'Ruta no válida en la preforma.')
+            archive.extractall(destination)
+        opened = launch_connect()
+        _open_path(destination)
+        return {'connect_opened': opened, 'path': str(destination), 'workbook': str(destination / 'encuesta.xlsx')}
+
     @app.get("/api/sessions/{session_id}/designer/{bundle_id}/download")
     def download_design(session_id: str, bundle_id: str):
         state = store.get(session_id)

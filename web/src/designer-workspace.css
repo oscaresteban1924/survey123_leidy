@@ -62,3 +62,13 @@
 .survey-designer.designer-workspace .route-guidance{padding:18px 22px;margin:16px 0 22px;border-left:4px solid #4c52c8;border-radius:0 10px 10px 0;background:#f0f3ff}.route-guidance strong{font-size:17px;color:#283d60}.route-guidance p{font-size:14px;line-height:1.6;color:#526681;margin:8px 0 0}.survey-designer.designer-workspace .begin-question{display:flex;gap:12px;flex-wrap:wrap}.begin-question>p,.begin-question>small{flex-basis:100%;margin:0}.begin-question>small{font-size:13px;color:#536881;line-height:1.6}.survey-designer.designer-workspace>.designer-library{margin-top:24px}
 
 .survey-designer.designer-workspace .begin-question button.secondary:not(:disabled){background:white;color:#354b70;border:1px solid #becbe0;box-shadow:none}
+
+/* Block editing is a primary task, separate from the advanced question catalog. */
+.standard-start,.block-workspace{padding:24px;border:1px solid #cbd5e1;border-radius:16px;background:#f8fafc;margin-bottom:24px}
+.standard-start h2,.block-workspace h3{margin-top:0}.standard-start small{display:block;margin-top:12px;color:#475569}
+.block-workspace>header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.block-workspace .module-editor{background:white;border:1px solid #cbd5e1;border-radius:12px;margin:12px 0;padding:16px}
+.block-workspace .module-editor>summary{font-weight:700;font-size:1.05rem;cursor:pointer;padding:8px 0}
+.block-question-links{display:grid;gap:8px;margin:16px 0}.block-question-links button{text-align:left;white-space:normal;overflow-wrap:anywhere}
+.block-advanced{margin:16px 0}.block-destination{padding:12px;background:#e0f2fe;border-radius:8px;color:#0c4a6e}
+@media(max-width:600px){.standard-start,.block-workspace{padding:14px}.block-workspace>header{flex-direction:column}.block-workspace button{max-width:100%;white-space:normal}}

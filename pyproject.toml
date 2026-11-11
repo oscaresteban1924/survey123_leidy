@@ -4,11 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "survey-ginf"
-version = "7.27.1"
+version = "7.37.0"
 description = "Control institucional, normalización y gobernanza de encuestas Survey123 según DE-GINF-018."
 readme = "README.md"
 requires-python = ">=3.13,<3.15"
 dependencies = [
+  "lxml>=5,<7",
   "regex>=2026.9.10,<2027",
   "pandas>=2.2,<4",
   "numpy>=2.0,<3",
@@ -20,6 +21,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+test = ["pytest>=8,<10", "lxml>=5,<7"]
 gui = ["PySide6>=6.8,<7"]
 web = ["fastapi>=0.116,<1", "pydantic>=2.11,<3", "uvicorn[standard]>=0.35,<1", "python-multipart>=0.0.20,<1", "httpx>=0.28,<1"]
 arcgis = ["arcgis==2.4.3"]
@@ -34,4 +36,4 @@ survey-ginf-gui-legacy = "survey_ginf.gui:run_app"
 packages = ["survey_ginf"]
 
 [tool.setuptools.package-data]
-survey_ginf = ["resources/*.toml", "resources/*.json", "web_dist/*", "web_dist/assets/*"]
+survey_ginf = ["resources/branding/*", "resources/*.toml", "resources/*.json", "resources/*.xlsx", "web_dist/*", "web_dist/assets/*"]

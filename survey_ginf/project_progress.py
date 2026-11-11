@@ -26,6 +26,7 @@ class ProgressData(BaseModel):
     prepared_by: str = Field(default='', max_length=120)
     objective: str = Field(default='texts', pattern='^(texts|choices|rules|project)$')
     step: str = Field(default='edit', pattern='^(edit|review)$')
+    complete_district: bool = False
     result_id: str = Field(default='', pattern='^([a-f0-9]{32})?$')
 
 

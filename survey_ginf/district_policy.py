@@ -47,6 +47,18 @@ def _check(read, names):
             raise ValueError("Falta el diccionario")
         if "EXPEDIENTE_DISTRITAL/INFORME_CALIDAD.json" not in expected:
             raise ValueError("Falta el informe de calidad")
+        from .official_dictionary import FILENAME, REPORT, validate_dictionary
+        dictionary_path = "EXPEDIENTE_DISTRITAL/" + FILENAME
+        report_path = "EXPEDIENTE_DISTRITAL/" + REPORT
+        if not {dictionary_path, report_path} <= expected:
+            raise ValueError("Falta el formato oficial FO-GINF-041 o su validación")
+        dictionary_report = json.loads(read(report_path))
+        if dictionary_report.get("structure_valid") is not True or dictionary_report.get("official_delivery_allowed") is not False:
+            raise ValueError("Estado de diccionario inválido")
+        dictionary_content = read(dictionary_path)
+        if hashlib.sha256(dictionary_content).hexdigest() != dictionary_report.get("workbook_sha256"):
+            raise ValueError("El diccionario no coincide con su validación")
+        validate_dictionary(dictionary_content, dictionary_report.get("field_count"))
         actual = {name for name in names if name.startswith("EXPEDIENTE_DISTRITAL/") and not name.endswith("/") and name != CONTROL}
         if expected != actual:
             raise ValueError("El expediente tiene documentos ausentes o no registrados")
@@ -92,7 +104,9 @@ def prepare_form_dossier(root: Path, form: Path, title: str, identity: str) -> d
             if sheet in workbook.sheet_names:
                 write_safe_csv(pd.read_excel(workbook, sheet_name=sheet, dtype=object, keep_default_na=False),
                                docs / filename, index=False, encoding='utf-8-sig')
-    quality = {"status": STATUS, "scope": "Diseño XLSForm; no evalúa respuestas capturadas",
+    from .official_dictionary import from_xlsform
+    dictionary_check = from_xlsform(form, docs, title, identity)
+    quality = {"dictionary": {"structure_valid": dictionary_check["structure_valid"], "pending_count": len(dictionary_check["pending"])}, "status": STATUS, "scope": "Diseño XLSForm; no evalúa respuestas capturadas",
                "rows": len(fields), "official_delivery_allowed": False,
                "pending": [{"section": s, "requirement": t, "action": a} for s, t, a in PENDING]}
     (docs / "INFORME_CALIDAD.json").write_text(json.dumps(quality, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -129,6 +143,11 @@ def prepare_report_dossier(root: Path, title: str, identity: str) -> dict:
     (docs / 'DICCIONARIO_DOCUMENTAL.json').write_text(json.dumps({
         "perfil": "EVIDENCIA_DOCUMENTAL", "campos": {"archivo": "Ruta relativa del documento", "sha256": "Huella de integridad del documento"},
         "documentos": inventory}, ensure_ascii=False, indent=2), encoding='utf-8')
+    from .official_dictionary import write_dictionary
+    write_dictionary(docs, [{"name": "inventario_documental", "alias": title, "description": "Inventario de los documentos de esta entrega", "count": len(inventory),
+        "notes": "Tabla documental sin geometría; sistema de coordenadas no aplicable.", "fields": [
+        {"name": "archivo", "type": "Texto/String", "description": "Ruta relativa del documento", "nullable": False},
+        {"name": "sha256", "type": "Texto/String", "length": 64, "description": "Huella SHA-256 del archivo", "nullable": False}]}], scope="INVENTARIO_DOCUMENTAL")
     (docs / 'INFORME_CALIDAD.json').write_text(json.dumps({
         "status": STATUS, "official_delivery_allowed": False,
         "alcance": "Inventario y trazabilidad documental. No representa validación geográfica o normativa.",

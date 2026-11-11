@@ -63,7 +63,7 @@ def test_adaptation_api_exports_version_and_rejects_tampering(tmp_path):
 
 def test_traceability_does_not_label_editor_rules_as_district_requirements():
     checks = {c['code']:c for c in assess(SurveyDesign(manzana_reason='Observación sin unidad catastral'))['checks']}
-    assert checks['MANZANA']['traceability']['applicability'] == 'No aplica, con justificación'
+    assert checks['MANZANA']['traceability']['applicability'] == 'Consulta espacial: manzana o excepción rural verificada'
     assert checks['SUPERVISOR']['traceability']['section'].startswith('10.4')
     assert checks['QUESTIONS']['traceability']['source'] is None
 
@@ -80,3 +80,57 @@ def test_exportable_design_does_not_certify_district_delivery():
         assert '#page=' not in checks[code]['traceability']['source']
     assert 'ISO 19115/19139' in checks['DELIVERY_METADATA']['action']
     assert 'ObjectID' in checks['DELIVERY_STRUCTURE']['action']
+
+
+def test_arcgis_working_copy_preserves_assets_and_requires_listed_form(tmp_path, monkeypatch):
+    from survey_ginf.arcgis_service import Survey123Service
+    package = io.BytesIO()
+    with zipfile.ZipFile(package, 'w') as archive:
+        archive.writestr('form.xlsx', workbook())
+        archive.writestr('media/places.csv', 'name,label\n1,Centro')
+    calls = []
+    def download(service, identifier):
+        calls.append(identifier)
+        return package.getvalue()
+    monkeypatch.setattr(Survey123Service, 'download_editable_project', download)
+    app = create_api(tmp_path); state = app.state.session_store.create()
+    identifier = 'a' * 32
+    url = f'/api/sessions/{state.id}/arcgis/forms/{identifier}/adapt'
+    with TestClient(app) as client:
+        assert client.post(url).status_code == 409
+        state.arcgis_user = 'ana'
+        assert client.post(url).status_code == 404
+        assert not calls
+        state.surveys = [{'id': identifier}]
+        response = client.post(url)
+        assert response.status_code == 200, response.text
+        folder = state.root / 'adaptations' / response.json()['adaptationId']
+        assert (folder / 'original.xlsx').read_bytes() == workbook_bytes_from(package.getvalue())
+        assert (folder / 'project.bin').read_bytes() == package.getvalue()
+        inspected = __import__('json').loads((folder / 'inspection.json').read_text())
+        assert inspected['dependencies']['missing'] == []
+        assert calls == [identifier]
+        monkeypatch.setattr(Survey123Service, 'download_editable_project', lambda *args: b'invalid zip')
+        assert client.post(url).status_code == 422
+        assert len(list(folder.parent.iterdir())) == 1
+
+
+def workbook_bytes_from(data):
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        return archive.read('form.xlsx')
+
+
+def test_download_editable_project_is_read_only_and_bounded(tmp_path):
+    from types import SimpleNamespace
+    from survey_ginf.arcgis_service import Survey123Service
+    service = Survey123Service()
+    class Source:
+        def download(self, save_path, file_name):
+            target = __import__('pathlib').Path(save_path) / file_name
+            target.write_bytes(b'project')
+            return str(target)
+    service._source_item = lambda identifier: Source()
+    assert service.download_editable_project('a' * 32) == b'project'
+    service._source_item = lambda identifier: SimpleNamespace(download=lambda **kwargs: str(tmp_path / 'outside.zip'))
+    with pytest.raises(ValueError, match='ruta'):
+        service.download_editable_project('a' * 32)

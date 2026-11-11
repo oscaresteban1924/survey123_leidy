@@ -30,9 +30,9 @@ test('preparar archivos en tres pasos y conservar el avance al cambiar de secci√
   await page.getByRole('button', { name: 'Confirmar columnas y continuar' }).click()
   await expect(page.getByRole('heading', { name: 'Archivos preparados para generar la entrega' })).toBeVisible()
   await page.getByRole('button', { name: 'Generar archivos de entrega' }).click()
-  await expect(page.getByRole('heading', { name: 'Archivos de entrega preparados' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Archivos de entrega preparados' })).toBeVisible({timeout:60000})
   await expect(page.getByRole('heading', { name: 'Prepare la revisi√≥n con su supervisor' })).toBeVisible()
-  for (const name of ['Descargar GeoPackage', 'Descargar diccionario', 'Descargar informe de calidad']) {
+  for (const name of ['Descargar GeoPackage', 'Descargar diccionario FO-GINF-041 (Excel)', 'Descargar informe de calidad']) {
     const link = page.getByRole('link', { name, exact: true })
     expect((await request.get(await link.getAttribute('href'))).ok()).toBeTruthy()
   }

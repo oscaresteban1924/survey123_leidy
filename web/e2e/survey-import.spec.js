@@ -1,0 +1,70 @@
+import {test,expect} from '@playwright/test'
+
+test('unificar permite seleccionar respuestas Survey123 y continuar con archivos locales',async({page,request},info)=>{
+ const session=await(await request.post('/api/sessions')).json()
+ await page.addInitScript(id=>localStorage.setItem('survey-ginf-session-id',id),session.id)
+ const id='a'.repeat(32)
+ const surveys=[{id,title:'Visitas de campo',owner:'equipo'}]
+ let imported=false
+ await page.route(`**/api/sessions/${session.id}/arcgis`,route=>route.fulfill({json:{connected:false,surveys:[]}}))
+ await page.route(`**/api/sessions/${session.id}/arcgis/connect`,route=>route.fulfill({json:{ok:true,user:'equipo',surveys}}))
+ await page.route(`**/api/sessions/${session.id}/arcgis/import-responses`,async route=>{
+   expect(route.request().postDataJSON()).toEqual({survey_ids:[id]})
+   const upload=await request.post(`/api/sessions/${session.id}/files`,{multipart:{files:{name:'Visitas_de_campo.csv',mimeType:'text/csv',buffer:Buffer.from('GlobalID,longitud,latitud,CreationDate\ng1,-75.57,6.24,2026-11-11\n')}}})
+   expect(upload.ok()).toBeTruthy();imported=true
+   await route.fulfill({json:{ok:true,records:1,sources:[{survey_id:id}]}})
+ })
+ await page.goto('/')
+ await page.getByRole('button',{name:'Unificar archivos',exact:true}).click()
+ await page.getByRole('button',{name:'Seleccionar formularios de Survey123',exact:true}).click()
+ await page.getByLabel('Usuario de ArcGIS para importar',{exact:true}).fill('equipo')
+ await page.getByLabel('Contraseña de ArcGIS para importar',{exact:true}).fill('test-only')
+ await page.getByRole('button',{name:'Conectar y buscar formularios',exact:true}).click()
+ await page.getByRole('checkbox',{name:'Visitas de campo equipo'}).check()
+ await page.setViewportSize({width:390,height:844})
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
+ await page.screenshot({path:info.outputPath('survey-import-mobile.png'),fullPage:true})
+ await page.getByRole('button',{name:'Agregar respuestas de 1 formulario',exact:true}).click()
+ await expect(page.getByText('1 formulario agregado · 1 registro',{exact:true})).toBeVisible()
+ expect(imported).toBeTruthy()
+ await expect(page.getByText('Visitas_de_campo.csv',{exact:true})).toBeVisible()
+ await page.getByRole('button',{name:'Revisar columnas',exact:true}).click()
+ await expect(page.getByRole('heading',{name:'Confirme la correspondencia de las columnas'})).toBeVisible()
+})
+
+test('selección masiva conserva filtros y reintenta solo el lote pendiente',async({page,request})=>{
+ const session=await(await request.post('/api/sessions')).json()
+ await page.addInitScript(id=>localStorage.setItem('survey-ginf-session-id',id),session.id)
+ const surveys=Array.from({length:12},(_,i)=>({id:(i+1).toString(16).padStart(32,'0'),title:`Encuesta ${String(i+1).padStart(2,'0')}`,owner:'equipo'}))
+ await page.route(`**/api/sessions/${session.id}/arcgis`,route=>route.fulfill({json:{connected:true,user:'equipo',surveys}}))
+ const batches=[]
+ let fail=true
+ await page.route(`**/api/sessions/${session.id}/arcgis/import-responses`,route=>{
+  const ids=route.request().postDataJSON().survey_ids;batches.push(ids)
+  if(ids.includes(surveys[10].id)&&fail)return route.fulfill({status:502,json:{detail:'Fallo temporal de ArcGIS'}})
+  return route.fulfill({json:{ok:true,records:ids.length,sources:ids.map(survey_id=>({survey_id}))}})
+ })
+ await page.goto('/')
+ await page.getByRole('button',{name:'Unificar archivos',exact:true}).click()
+ await page.getByRole('button',{name:'Seleccionar formularios de Survey123',exact:true}).click()
+ await page.getByLabel('Buscar formulario para unificar',{exact:true}).fill('Encuesta 01')
+ await page.getByRole('button',{name:'Seleccionar resultados',exact:true}).click()
+ await page.getByLabel('Buscar formulario para unificar',{exact:true}).fill('Encuesta 02')
+ await page.getByRole('button',{name:'Seleccionar resultados',exact:true}).click()
+ await expect(page.getByText('2 seleccionados · 1 visibles · 1 disponibles en esta búsqueda',{exact:true})).toBeVisible()
+ await page.getByRole('button',{name:'Deseleccionar resultados',exact:true}).click()
+ await page.getByLabel('Buscar formulario para unificar',{exact:true}).fill('')
+ await page.getByRole('button',{name:'Seleccionar todos',exact:true}).click()
+ await expect(page.getByRole('checkbox',{checked:true})).toHaveCount(12)
+ await page.getByRole('button',{name:'Agregar respuestas de 12 formularios',exact:true}).click()
+ await expect(page.getByText('Fallo temporal de ArcGIS',{exact:true})).toBeVisible()
+ await expect(page.getByRole('checkbox',{checked:true})).toHaveCount(2)
+ expect(batches.map(b=>b.length)).toEqual([10,2])
+ fail=false
+ await page.getByRole('button',{name:'Agregar respuestas de 2 formularios',exact:true}).click()
+ await expect(page.getByRole('checkbox',{checked:true})).toHaveCount(0)
+ expect(batches[2]).toEqual(surveys.slice(10).map(s=>s.id))
+ await page.getByRole('button',{name:'Seleccionar todos',exact:true}).click()
+ await page.getByRole('button',{name:'Limpiar selección',exact:true}).click()
+ await expect(page.getByRole('checkbox',{checked:true})).toHaveCount(0)
+})

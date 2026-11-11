@@ -1,3 +1,105 @@
+# 7.37.0
+
+- Sistema visual común en crear, adaptar, unificar, revisar, recuperar y ajustes.
+- Indicador de pasos compartido y ayuda contextual por módulo.
+- Selección explícita de origen al adaptar; edición separada de la preparación para publicar.
+- Vista cómoda/compacta persistente, revisión con decisiones en lenguaje claro y opciones avanzadas progresivas.
+- Editor, formularios, tablas, resultados y errores con patrones comunes; comprobación en escritorio y móvil.
+
+# 7.36.0
+
+- Inicio simplificado: fuentes compactas, acciones secundarias en una fila y ayuda desplegable.
+- Eliminación de accesos duplicados; creación y unificación con acceso directo.
+- Menos altura en móvil, cabecera equilibrada y manual accesible en todos los tamaños.
+
+# 7.35.0
+
+- Inicio reorganizado: adaptar como acción principal, crear y unificar como accesos directos.
+- Guía breve de tres pasos, trabajo guardado separado y diseño adaptable.
+- Cabecera institucional más compacta y componentes visuales consistentes.
+
+# 7.34.1
+
+- Aplicación de azul oscuro y cian del manual V20; navegación, botones y selección coherentes.
+- Cabecera institucional integrada, proporciones originales de logos y revisión visual de pantallas completas.
+- Portadas de informe con la misma paleta.
+
+# 7.34.0
+
+- Integridad por celdas en unificación; protección de tipos, identificadores y fórmulas.
+- Identidad oficial de EDU y Medellín en aplicación y portadas HTML; acceso al manual V20.
+- Las unificaciones anteriores requieren regeneración para activar los nuevos controles.
+
+# 7.33.0
+
+- Unificación real por filas en una tabla, con selección de fuentes y hojas y equivalencias explícitas entre columnas.
+- Vista previa, conteos de vacíos y conciliación de entrada, salida y exclusiones; conserva todo por defecto.
+- Exclusión opcional solo de filas idénticas, con motivo y registro; los IDs con respuestas distintas permanecen.
+- Conversión de coordenadas por fuente a WGS84 y revisión distrital posterior con X/Y EPSG:9377.
+- Tabla final Excel y una capa, con diccionario oficial FO-GINF-041 y expediente distrital existente.
+- Fuentes binarias y configuración de unión incluidas en la entrega atestada, con comprobación de hashes y conteo final.
+- Borrador recuperable y sesión derivada independiente; los originales y la configuración permanecen disponibles.
+
+# 7.32.0
+
+- Revisión previa de fuentes: registros, estructuras, copias binarias idénticas, filas repetidas, identificadores y columnas vacías.
+- Comparación de columnas y vista previa de datos; hoja utilizada visible y aviso para libros con varias hojas.
+- Búsqueda y retiro masivo con confirmación, conservando originales y comunicando fallos parciales.
+- Avisos de comprobación visibles incluso en archivos técnicamente preparados; nombres originales en la revisión.
+- Diagnóstico limitado a las primeras 50.000 filas por fuente, indicando explícitamente el muestreo; ninguna deduplicación automática.
+
+# 7.31.0
+
+- Abrir formularios de ArcGIS en el editor de adaptación, sin requisitos de publicación.
+- Importación de solo lectura con conservación del XLSForm, archivos de apoyo y procedencia.
+- Recorridos separados para editar una copia y preparar una publicación distrital.
+- Responsable precargado, comparación legible y editor conservado al regresar a la selección.
+
+# 7.30.2
+
+- Adaptar Survey123 permite continuar inmediatamente después de seleccionar el formulario.
+- Configuración separada de la selección, con mensajes explícitos de datos pendientes y regreso para cambiar el original.
+- Se mantienen la verificación de la copia y los controles previos a la publicación.
+
+# 7.30.1
+
+- Selección masiva de formularios en Unificar, con selección por búsqueda y limpieza.
+- Importación automática en lotes de diez; conserva los lotes completos y la selección pendiente ante fallos.
+
+# 7.30.0
+
+- Diccionarios generados en la plantilla oficial FO-GINF-041 V2 publicada por Medellín.
+- Se conservan hojas, logos, instructivo, fórmulas y validaciones extendidas de Excel.
+- El expediente exige el formato oficial y valida estructura, cobertura de campos e integridad.
+- Se documentan pendientes por celda sin inventar autorizaciones o clasificación.
+
+# 7.29.0
+
+- Unificar archivos importa respuestas de uno o varios formularios Survey123.
+- Consulta de solo lectura, importación por lotes y control de registros incompletos.
+- Cada repetición se agrega como tabla independiente, con vínculos y procedencia conservados.
+- Recuperación de procedencia al reabrir sesiones y protección frente a duplicados.
+
+# 7.28.2
+
+- Listar formularios consulta solo metadatos, sin abrir servicios relacionados.
+- Errores de conexión distinguen autenticación y consulta; diagnóstico sin secretos.
+- Se rechazan sesiones anónimas y se limpia el estado tras una conexión fallida.
+
+# 7.28.1
+
+- Conexión ArcGIS incluida en el instalador Windows con Python 3.13.
+- El lanzador local utiliza el entorno compatible cuando está disponible.
+- Corregido el texto duplicado de las opciones de conexión.
+
+# 7.28.0 — 2026-11-11
+
+- Base oficial común para creador y preforma; X/Y nativos sin JavaScript.
+- Pin interactivo y cruce territorial oficial, con excepción rural verificada.
+- Hora final end; migración de esquema documentada.
+- Completar campos faltantes en adaptaciones, con rosado y conservación del original.
+- Pruebas de proyección, ruralidad, integridad y distribución.
+
 ## 7.16.0 — Módulos, elementos y correspondencia del XLSForm
 
 - Grupos simples con orden, asignación de elementos y protección de dependencias.

@@ -21,7 +21,7 @@ No edite la carpeta atestada: complete documentos oficiales en una copia de trab
 
 ## Alcance pendiente
 
-La salida trabaja con puntos normalizados. No reconstruye relaciones entre repeticiones ni exporta líneas, polígonos o adjuntos del servicio ArcGIS. No acredita exactitud de campo, completitud respecto al universo esperado ni reglas temáticas/topológicas de un modelo particular. La plantilla FO-GINF-041 no se obtuvo. La guía DE-GINF-033 V3 se consultó, pero el XML requiere completar información del proyecto y validar el perfil y esquema. No se generaron aprobaciones ni se modificaron permisos del portal.
+La salida trabaja con puntos normalizados. No reconstruye relaciones entre repeticiones ni exporta líneas, polígonos o adjuntos del servicio ArcGIS. No acredita exactitud de campo, completitud respecto al universo esperado ni reglas temáticas/topológicas de un modelo particular. Desde 7.30.0 se incluye el Excel FO-GINF-041 V2 oficial y su validación; consulte DICCIONARIO_OFICIAL.md. La guía DE-GINF-033 V3 se consultó, pero el XML requiere completar información del proyecto y validar el perfil y esquema. No se generaron aprobaciones ni se modificaron permisos del portal.
 
 Permanecen pendientes las pruebas reales de repeticiones anidadas publicadas, dispositivos móviles, trabajo sin conexión, comparación integral de adjuntos y distintos roles de ArcGIS. Este cambio se concentra en el punto 6 de la revisión.
 

@@ -36,13 +36,20 @@ def prospective_blockers(path, report, *, accuracy=None, accuracy_block=False):
         headers = list(rows[0])
         records = [dict(zip(headers, row)) for row in rows[1:] if any(row)]
         fields = {r.get('name'): r for r in records}
+        if report.territory_lookup_mode == 'OFFICIAL_SPATIAL_QUERY':
+            from .district_template import validate_base
+            if not accuracy or not math.isfinite(accuracy) or accuracy <= 0 or not accuracy_block:
+                return ['Defina una precisión GPS máxima y active su control.']
+            return validate_base(fields, accuracy, report.capture_target)
         for spec in STANDARD_FIELDS:
             if spec.required and spec.name not in fields:
                 issues.append(f'Falta el campo obligatorio: {spec.alias}.')
-        for name in ('id_enc', 'longitud', 'latitud', 'coord_x', 'coord_y', 'fecha', 'hr_inicio', 'hr_fin'):
+        for name in ('id_enc', 'longitud', 'latitud', 'coord_x', 'coord_y', 'fecha', 'hr_inicio'):
             field = fields.get(name, {})
             if field.get('type') != 'calculate' or str(field.get('calculation') or '').strip() in {'', "''", '""'}:
                 issues.append(f'{name}: necesita un cálculo automático completo antes de la captura.')
+        if fields.get('hr_fin', {}).get('type') != 'end' or fields.get('hr_fin', {}).get('bind::esri:fieldType') != 'esriFieldTypeDate':
+            issues.append('hr_fin: necesita el metadato nativo end de fecha y hora.')
         if not report.comuna_question or not report.barrio_questions:
             issues.append('Faltan preguntas de comuna y barrio con opciones oficiales. Utilice el creador de encuestas o complete el formulario original.')
         for name in [report.comuna_question, *report.barrio_questions]:

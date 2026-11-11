@@ -351,7 +351,7 @@ def patch_xlsform(
     capture_target = str(capture_target or "HYBRID").upper()
     if capture_target not in {"HYBRID", "MOBILE", "WEB", "FIELD"}:
         raise ValueError(f"capture_target invalido: {capture_target}")
-    report = PatchReport(output_xlsx, media_dir, scripts_dir, js_projection=use_js_projection, capture_target=capture_target)
+    report = PatchReport(output_xlsx, media_dir, scripts_dir, js_projection=False, capture_target=capture_target)
     if capture_target == "HYBRID":
         report.compatibility_notes.append("Modelo comun para Survey123 Mobile/field y web: dispositivo se registra mediante userAgent; deviceid no se exige porque no esta soportado en web.")
     elif capture_target in {"MOBILE", "FIELD"}:
@@ -522,9 +522,6 @@ def patch_xlsform(
         writer.writeheader()
         writer.writerows(territory_rows)
 
-    if use_js_projection:
-        (scripts_dir / "origen_nacional.js").write_text(JS_ORIGEN_NACIONAL, encoding="utf-8")
-
     # --- Metadatos automaticos ---
     start_existing = next((r for r in records if r["type"].lower() == "start"), None)
     end_existing = next((r for r in records if r["type"].lower() == "end"), None)
@@ -592,10 +589,12 @@ def patch_xlsform(
         "bind::esri:fieldType": "esriFieldTypeString", "bind::esri:fieldLength": 8,
     }, enforce=True)
     upsert({
-        "type": "calculate", "name": "hr_fin", "label": "Hora Fin",
-        "calculation": f"format-date(${{{end_name}}},'%H:%M:%S')",
-        "bind::esri:fieldType": "esriFieldTypeString", "bind::esri:fieldLength": 8,
+        "type": "end", "name": "hr_fin", "label": "Hora final de captura",
+        "calculation": "", "bind::esri:fieldType": "esriFieldTypeDate", "bind::esri:fieldLength": "",
+        "readonly": "", "relevant": "", "default": "", "required": "", "constraint": "",
     }, enforce=True)
+    report.warnings.append('hr_fin es fecha/hora nativa end. Si el servicio anterior lo almacena como texto, planifique la migración; no elimine registros al republicar.')
+
 
     # Territorio normalizado sin pulldata() de CSV. En la generacion Survey123
     # Studio/Mobile 2026 esa funcion aun no esta soportada. Generamos expresiones
@@ -663,29 +662,9 @@ def patch_xlsform(
         "type": "calculate", "name": "latitud", "label": "Latitud",
         "calculation": f"round(pulldata('@geopoint',${{{g}}},'y'),6)", "bind::esri:fieldType": "esriFieldTypeDouble",
     }, enforce=True)
-    if use_js_projection:
-        upsert({
-            "type": "calculate", "name": "coord_x", "label": "Coordenada X",
-            "calculation": "pulldata('@javascript','origen_nacional.js','x9377',${longitud},${latitud})",
-            "bind::esri:fieldType": "esriFieldTypeDouble",
-        }, enforce=True)
-        upsert({
-            "type": "calculate", "name": "coord_y", "label": "Coordenada Y",
-            "calculation": "pulldata('@javascript','origen_nacional.js','y9377',${longitud},${latitud})",
-            "bind::esri:fieldType": "esriFieldTypeDouble",
-        }, enforce=True)
-    else:
-        upsert({
-            "type": "calculate", "name": "coord_x", "label": "Coordenada X", "calculation": "''",
-            "bind::esri:fieldType": "esriFieldTypeDouble",
-        }, enforce=True)
-        upsert({
-            "type": "calculate", "name": "coord_y", "label": "Coordenada Y", "calculation": "''",
-            "bind::esri:fieldType": "esriFieldTypeDouble",
-        }, enforce=True)
-        report.warnings.append(
-            "Proyeccion JS deshabilitada: coord_x/coord_y quedan para postproceso Python. Esto evita una funcion no soportada en encuestas publicas."
-        )
+    from .district_template import projection_rows
+    for definition in projection_rows(g):
+        upsert(definition, enforce=True)
 
     # Manzana y observaciones: se reutiliza equivalencia clara; si no, se crea campo controlado.
     manz = _candidate(records, ("manzana",), require_select=False)
@@ -744,20 +723,15 @@ def patch_xlsform(
         "bind::esri:fieldType": "esriFieldTypeString", "bind::esri:fieldLength": 120,
     }, enforce=True)
 
-    if use_js_projection:
-        report.prospective_status = "MODELO_CONTROLADO_ORGANIZACIONAL"
-    else:
-        report.prospective_status = "POSTPROCESO_EPSG9377_REQUERIDO"
-        report.warnings.append(
-            "La encuesta no usa JavaScript para EPSG:9377; coord_x/coord_y se completan en postproceso y la captura no es autocontenida respecto a esos dos atributos."
-        )
+    report.prospective_status = "MODELO_NATIVO_EPSG9377"
+    report.compatibility_notes.append('X/Y calculados en XLSForm sin JavaScript ni postproceso. El parámetro antiguo use_js_projection ya no cambia el cálculo.')
 
     output_xlsx.parent.mkdir(parents=True, exist_ok=True)
     wb.save(output_xlsx)
     wb.close()
     _normalize_xlsx_archive(output_xlsx)
 
-    compatibility = scan_xlsform(output_xlsx, target=capture_target, public=not use_js_projection)
+    compatibility = scan_xlsform(output_xlsx, target=capture_target, public=False)
     report.compatibility_issues = [x.__dict__ for x in compatibility.issues]
     for issue in compatibility.blockers:
         code = issue.code

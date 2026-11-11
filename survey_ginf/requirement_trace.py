@@ -19,7 +19,7 @@ def annotate(checks, design):
             'method': 'Revisión humana pendiente' if check['status'] == 'PENDING' else 'Comprobación automática del diseño; no acredita resultados de campo',
             'responsible': 'Supervisor o interventor' if code in {'SUPERVISOR', 'DELIVERY', 'ACCURACY'} else 'Responsable del diseño y equipo de campo',
             'evidence': check['action'] or 'Regla comprobada en el diseño guardado',
-            'applicability': 'No aplica, con justificación' if code == 'MANZANA' and not design.manzana and design.manzana_reason else 'Por revisar' if code == 'MANZANA' and not design.manzana else 'Aplica',
+            'applicability': 'Consulta espacial: manzana o excepción rural verificada' if code == 'MANZANA' else 'Aplica',
             'justification': design.manzana_reason if code == 'MANZANA' and not design.manzana else '',
         }
     return checks

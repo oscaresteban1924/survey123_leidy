@@ -228,10 +228,10 @@ def _coordinate_detection(df: pd.DataFrame, h: dict[str, str], recipe: MappingRe
             conf["coord_x"] = conf["coord_y"] = 100
             notes["coord_x"] = notes["coord_y"] = f"Obtenida de la geometría de la capa Shapefile ({recipe.input_crs})."
 
-    recipe.lon_source = recipe.lon_source or _pick(h, ["longitud", "longitude", "lon", "long", "x_wgs84", "__shp_longitud"])
-    recipe.lat_source = recipe.lat_source or _pick(h, ["latitud", "latitude", "lat", "y_wgs84", "__shp_latitud"])
-    recipe.x_source = recipe.x_source or _pick(h, ["coord_x", "coordenada x", "x magna", "x_origen_nacional", "este", "easting", "__shp_x"])
-    recipe.y_source = recipe.y_source or _pick(h, ["coord_y", "coordenada y", "y magna", "y_origen_nacional", "norte", "northing", "__shp_y"])
+    recipe.lon_source = recipe.lon_source or _pick(h, ["longitud", "d_longitud", "longitude", "lon", "long", "x_wgs84", "__shp_longitud"])
+    recipe.lat_source = recipe.lat_source or _pick(h, ["latitud", "d_latitud", "latitude", "lat", "y_wgs84", "__shp_latitud"])
+    recipe.x_source = recipe.x_source or _pick(h, ["coord_x", "d_coord_x", "coordenada x", "x magna", "x_origen_nacional", "este", "easting", "__shp_x"])
+    recipe.y_source = recipe.y_source or _pick(h, ["coord_y", "d_coord_y", "coordenada y", "y magna", "y_origen_nacional", "norte", "northing", "__shp_y"])
 
     raw_x = _pick(h, ["x"])
     raw_y = _pick(h, ["y"])
@@ -319,7 +319,7 @@ def detect_mapping(df: pd.DataFrame) -> Detection:
     notes: dict[str, str] = {}
     recipe = MappingRecipe(sheet_name=df.attrs.get("source_sheet", "AUTO"))
 
-    recipe.id_source = _pick(h, ["GlobalID", "global_id", "id_enc", "uuid", "guid", "id encuesta", "id"])
+    recipe.id_source = _pick(h, ["GlobalID", "global_id", "id_enc", "d_id_enc", "uuid", "guid", "id encuesta", "id"])
     if recipe.id_source:
         conf["id_enc"] = 100 if normalize_header(recipe.id_source) in {"globalid", "global_id", "id_enc"} else 85
         notes["id_enc"] = "Se prioriza GlobalID/UUID; ObjectID no se usa como identificador estandar."
@@ -328,7 +328,7 @@ def detect_mapping(df: pd.DataFrame) -> Detection:
         notes["id_enc"] = "No existe ID estable; el historico recibira UUID5 deterministico basado en el contenido de la fila."
 
     recipe.comuna_source = _pick(h, [
-        "Comuna o corregimiento", "comuna_corregimiento", "comuna", "codigo comuna", "cod_com", "codcomuna"
+        "cod_com", "d_cod_com", "Comuna o corregimiento", "comuna_corregimiento", "comuna", "codigo comuna", "cod_com", "codcomuna"
     ])
     if recipe.comuna_source:
         conf["cod_com"] = 95
@@ -339,7 +339,7 @@ def detect_mapping(df: pd.DataFrame) -> Detection:
         norm = normalize_text(col)
         if re.search(r"\b(barrio|vereda)\b", norm) and not re.search(r"codigo|cod\b", norm):
             barrio_sources.append(str(col))
-    single = _pick(h, ["barrio", "vereda", "barrio o vereda", "nombre barrio", "nombre vereda"])
+    single = _pick(h, ["cod_bar", "d_cod_bar", "barrio", "vereda", "barrio o vereda", "nombre barrio", "nombre vereda"])
     if single and single not in barrio_sources:
         barrio_sources.insert(0, single)
     recipe.barrio_sources = barrio_sources
@@ -349,13 +349,13 @@ def detect_mapping(df: pd.DataFrame) -> Detection:
 
     candidates, coord_blockers, coord_warnings = _coordinate_detection(df, h, recipe, conf, notes)
 
-    recipe.fecha_source = _pick(h, ["fecha", "fecha encuesta", "fecha captura", "CreationDate", "creation date"])
+    recipe.fecha_source = _pick(h, ["fecha", "d_fecha", "fecha encuesta", "fecha captura", "CreationDate", "creation date"])
     if recipe.fecha_source:
         conf["fecha"] = 85 if normalize_header(recipe.fecha_source) == "creationdate" else 95
         notes["fecha"] = "CreationDate puede respaldar la fecha de creacion, pero no sustituye los metadatos start/end."
 
-    recipe.start_source = _pick(h, ["start", "inicio", "fecha inicio", "hora inicio", "starttime", "f_inicio"])
-    recipe.end_source = _pick(h, ["end", "fin", "fecha fin", "hora fin", "endtime", "f_fin"])
+    recipe.start_source = _pick(h, ["inicio_dt", "d_inicio_dt", "hr_inicio", "d_hr_inicio", "start", "inicio", "fecha inicio", "hora inicio", "starttime", "f_inicio"])
+    recipe.end_source = _pick(h, ["hr_fin", "d_hr_fin", "fin_dt", "end", "fin", "fecha fin", "hora fin", "endtime", "f_fin"])
     if recipe.start_source:
         conf["hr_inicio"] = 100
     else:
@@ -367,17 +367,17 @@ def detect_mapping(df: pd.DataFrame) -> Detection:
         conf["hr_fin"] = 0
         notes["hr_fin"] = "No se sintetiza desde EditDate: una edicion posterior no equivale al fin de captura."
 
-    recipe.device_source = _pick(h, ["deviceid", "device id", "dispositivo", "dispositivo utilizado", "disposit"])
+    recipe.device_source = _pick(h, ["disposit", "d_disposit", "deviceid", "device id", "dispositivo", "dispositivo utilizado", "disposit"])
     if recipe.device_source:
         conf["disposit"] = 100
     else:
         conf["disposit"] = 0
         notes["disposit"] = "No recuperable si el Survey original no capturo deviceid u otro campo equivalente."
 
-    recipe.manzana_source = _pick(h, ["codigo manzana", "cod_manz", "manzana", "manzana catastral"])
+    recipe.manzana_source = _pick(h, ["d_cod_manz", "codigo manzana", "cod_manz", "manzana", "manzana catastral"])
     conf["cod_manz"] = 100 if recipe.manzana_source else 0
 
-    recipe.observ_source = _pick(h, ["observaciones", "observacion", "obs", "notas referenciador", "observ"])
+    recipe.observ_source = _pick(h, ["d_observ", "observaciones", "observacion", "obs", "notas referenciador", "observ"])
     if recipe.observ_source:
         conf["observ"] = 90
     else:

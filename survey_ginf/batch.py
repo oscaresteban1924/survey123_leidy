@@ -131,7 +131,7 @@ def process_file(
                     and summary.get("preservation_status") == "VERIFICADO"
                 )
                 if archive_ok:
-                    data = pd.read_excel(output, sheet_name="datos_estandar", dtype=object, keep_default_na=False, na_values=[""])
+                    data = read_table(output, sheet_name="datos_estandar")
                     audit = pd.read_csv(audit_csv, encoding="utf-8-sig")
                     ledger.append("FILE_CACHE_HIT", {"source": source.name, "signature": signature,
                                                       "output": str(output)}, run_id=run_id)
@@ -335,6 +335,7 @@ def process_batch(
     run_id: str | None = None,
     cancel_event: Event | None = None,
     progress: Callable[[dict], None] | None = None,
+    union_evidence: Path | None = None,
 ) -> tuple[Path, Path, pd.DataFrame]:
     """Procesa un lote V7 con cache, reglas declarativas y paralelismo por archivo.
 
@@ -490,6 +491,9 @@ def process_batch(
     def seal_current_state() -> None:
         nonlocal delivery
         delivery, _ = build_final_delivery(outdir, payload)
+        if union_evidence is not None and blocked == 0:
+            from .table_union import attach_evidence
+            attach_evidence(union_evidence, delivery)
         delivery_attestation = attest_delivery(delivery, payload, actor="survey-ginf-batch")
         run_attestation = attest_run(outdir, actor="survey-ginf-batch")
         delivery_check = verify_attestation(delivery_attestation)

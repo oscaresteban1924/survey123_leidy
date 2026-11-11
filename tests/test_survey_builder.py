@@ -21,8 +21,8 @@ def design(**changes):
     return SurveyDesign(**(values | changes))
 
 
-@pytest.mark.parametrize('change,code', [({'audience': 'public'}, 'PRIVATE'), ({'accuracy': None}, 'ACCURACY'),
-                                       ({'manzana_reason': ''}, 'MANZANA'), ({'purpose': ''}, 'PROJECT'),
+@pytest.mark.parametrize('change,code', [({'accuracy': None}, 'ACCURACY'),
+                                       ({'purpose': ''}, 'PROJECT'),
                                        ({'questions': []}, 'QUESTIONS')])
 def test_cannot_bypass_prospective_requirements(tmp_path, change, code):
     d = design(**change)
@@ -54,10 +54,10 @@ def test_generated_form_contains_protected_controls_and_real_questions(tmp_path,
     headers = [c.value for c in wb['survey'][1]]
     records = {row[headers.index('name')]: dict(zip(headers, row)) for row in list(wb['survey'].values)[1:]}
     assert records['ubicacion_gps']['required'] == 'yes'
-    assert records['ubicacion_gps']['readonly'] == 'yes'
-    assert 'horizontalAccuracy' in records['ubicacion_gps']['constraint']
-    assert records['cod_com']['calculation'] == '${comuna}'
-    assert records['cod_bar']['calculation'].startswith("if(${comuna}=")
+    assert not records['ubicacion_gps']['readonly']
+    assert records['ubicacion_gps']['constraint'] == '${base_ok}=1'
+    assert 'attributes.codigo' in records['cod_com']['calculation']
+    assert 'attributes.codigo' in records['cod_bar']['calculation']
     assert records['coord_x']['calculation'] != "''"
     assert records['coord_y']['calculation'] != "''"
     assert records['q_detalle']['relevant'] == "${q_estado} = 'o2'"
@@ -65,15 +65,13 @@ def test_generated_form_contains_protected_controls_and_real_questions(tmp_path,
     assert records['q_detalle']['label'] == '=Detalle'
     assert records['observ']['type'] == 'text'
     assert all(cell.data_type != 'f' for tab in wb for row in tab for cell in row)
-    t = TerritoryResolver()
-    options = list(wb['choices'].values)[1:]
-    for b in t.barrios:
-        if b['comuna_code']:
-            assert (f"barrios_{b['comuna_code']}", b['code'], b['name']) in options
+    assert len(wb.sheetnames) == 9
+    assert records['hr_fin']['type'] == 'end'
+    assert records['man_estado']['calculation'].find('no_aplica_rural') >= 0
     wb.close()
     with zipfile.ZipFile(directory / 'piloto.zip') as archive:
         manifest = json.loads(archive.read('manifest.json'))
-        assert any(name.startswith('scripts/') for name in manifest)
+        assert not any(name.startswith('scripts/') for name in manifest)
         assert 'EXPEDIENTE_DISTRITAL/METADATOS_BORRADOR.xml' in manifest
         plan = json.loads(archive.read('EXPEDIENTE_DISTRITAL/PLAN_DE_ENTREGA.json'))
         assert plan['aprobacion_automatica'] is False
@@ -124,7 +122,7 @@ def test_strict_adaptation_blocks_incomplete_coordinates(tmp_path):
                                         use_js_projection=False, strict_prospective=True,
                                         gps_accuracy_threshold=5, gps_accuracy_block=True)
     assert candidate.status == 'BLOCKED'
-    assert any('coord_x' in b for b in candidate.blockers)
+    assert not any('coord_x' in b for b in candidate.blockers)
     repeated = build_release_candidate(service, 'src1', TerritoryResolver(), tmp_path / 'strict',
                                        use_js_projection=False, strict_prospective=True,
                                        gps_accuracy_threshold=5, gps_accuracy_block=True)

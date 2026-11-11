@@ -4,13 +4,14 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from html import escape
 import json
+from .branding import add_report_cover
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
 import pandas as pd
 
 from .geopackage import write_geopackage
-from .io_utils import write_safe_csv
+from .io_utils import write_safe_csv, read_table
 from .requirement_trace import STANDARD_URL
 
 METADATA_GUIDE_URL = "https://www.medellin.gov.co/es/wp-content/uploads/2024/10/DE-GINF-033-Guia-para-la-creacion-y-administracion-de-metadatos-V3.pdf"
@@ -37,7 +38,7 @@ PENDING = [
     ("11", "Modelo y relaciones", "Confirmar identificadores propios, dominios y relaciones de repeticiones con el modelo aprobado. Este contenedor exporta las tablas normalizadas como capas punto independientes."),
     ("11.2", "Nombre contractual", "Acordar el identificador del contenedor c##########_yyyy_nombre. El archivo entrega_revision.gpkg usa un nombre provisional, sin inventar contrato."),
     ("13.1", "Metadatos oficiales", "Completar responsable, propósito, fechas del recurso, restricciones, linaje y cobertura; contrastar el XML borrador con DE-GINF-033 y validar su esquema."),
-    ("13.2", "Diccionario oficial", "Revisar las definiciones y dominios y trasladar el diccionario técnico a la plantilla FO-GINF-041 vigente."),
+    ("13.2", "Diccionario oficial", "Completar las celdas pendientes del Excel FO-GINF-041 V2 incluido, verificar definiciones y dominios con las fuentes oficiales y obtener revisión del responsable."),
     ("14", "Calidad temática y topológica", "Aportar universo esperado, reglas temáticas y topológicas y criterios de aceptación; la revisión automática de puntos no evalúa redes, polígonos ni cobertura esperada."),
     ("15", "Aceptación de la entrega", "Revisar el expediente con el supervisor y registrar su concepto. La huella de integridad no equivale a aprobación normativa."),
 ]
@@ -97,7 +98,7 @@ def prepare_design_dossier(directory: Path, design, bundle_id: str) -> None:
         "1. Revise el modelo de preguntas, grupos y repeticiones en encuesta.xlsx y diccionario.json.\n"
         "2. Complete y valide METADATOS_BORRADOR.xml con DE-GINF-033. El responsable del diseño no se declara automáticamente custodio del recurso.\n"
         "3. Acuerde los requisitos siguientes con el supervisor antes de capturar datos.\n"
-        "4. Tras las pruebas y la captura, exporte las respuestas y utilice Unificar archivos para generar el GeoPackage punto, el diccionario técnico y el informe de calidad.\n"
+        "4. Tras las pruebas y la captura, exporte las respuestas y utilice Unificar archivos para generar el GeoPackage punto, el diccionario FO-GINF-041 y el informe de calidad.\n"
         "5. Revise por separado las relaciones de repeticiones, adjuntos, líneas y polígonos; la unificación de puntos no los reconstruye.\n\n"
         + checklist + "\n", encoding="utf-8")
 
@@ -111,8 +112,7 @@ def build_district_delivery(delivery: Path, layers: list[dict], run_id: str) -> 
     datasets = []
     for layer in layers:
         # Read normalized Excel, never the DBF (which can truncate long text).
-        frame = pd.read_excel(delivery / layer["tabla_xlsx"], sheet_name="datos_estandar",
-                              dtype=object, keep_default_na=False, na_values=[""])
+        frame = read_table(delivery / layer["tabla_xlsx"], sheet_name="datos_estandar")
         if len(frame) != layer["registros"]:
             raise ValueError("El número de registros de la tabla no coincide con el manifiesto")
         datasets.append((layer["archivo_fuente"], frame))
@@ -135,7 +135,9 @@ def build_district_delivery(delivery: Path, layers: list[dict], run_id: str) -> 
     write_safe_csv(pd.DataFrame(dictionary, columns=["capa", "campo_origen", "campo_gpkg", "tipo_almacenamiento", "nulos", "definicion", "dominio"]),
                    docs / "DICCIONARIO_TECNICO.csv", index=False, encoding="utf-8-sig")
     _json(docs / "DICCIONARIO_TECNICO.json", dictionary)
-    payload = {"formato": "survey-ginf-district-delivery-v1", "run_id": run_id,
+    from .official_dictionary import from_delivery
+    official_dictionary = from_delivery(delivery, docs, layers, reports, datasets)
+    payload = {"dictionary": {"file": "DICCIONARIO_FO_GINF_041.xlsx", "structure_valid": official_dictionary["structure_valid"], "pending_count": len(official_dictionary["pending"])}, "formato": "survey-ginf-district-delivery-v1", "run_id": run_id,
                "norma": "DE-GINF-018 V4", "fuente_normativa": STANDARD_URL,
                "estado": "PENDIENTE_REVISION_DISTRITAL", "aprobacion_automatica": False,
                "crs": "EPSG:9377", "capas": reports,
@@ -153,11 +155,11 @@ def build_district_delivery(delivery: Path, layers: list[dict], run_id: str) -> 
 <p class="status"><strong>Pendiente de revisión distrital.</strong> Los archivos están preparados para comprobación técnica. No constituyen una certificación ni un aval del supervisor.</p>
 <section><h2>1. Abra y compruebe los datos</h2><p>Abra <a href="../DATOS_SIG/entrega_revision.gpkg">el GeoPackage</a> en su aplicación SIG. Compruebe las capas punto en EPSG:9377 y sus atributos completos. El nombre del contenedor es provisional.</p><p>Se conserva cada fila, incluso cuando no tiene geometría. Los nombres de campos tienen hasta diez caracteres; consulte su correspondencia en el <a href="DICCIONARIO_TECNICO.csv">diccionario técnico</a>.</p></section>
 <section><h2>2. Revise los hallazgos</h2><p>Las cifras son conteos sobre lo recibido; no miden exactitud de campo ni completitud respecto a un universo desconocido. Los identificadores duplicados se cuentan por fila dentro de cada capa.</p><div class="scroll"><table><thead><tr><th>Capa</th><th>Filas</th><th>Sin geometría</th><th>Sin ID</th><th>ID duplicado</th><th>Celdas vacías</th></tr></thead><tbody>""" + rows + """</tbody></table></div><p>Corrija las fuentes o utilice el flujo de revisión de la aplicación y genere nuevamente la entrega. No reemplace vacíos por códigos especiales sin confirmar la causa.</p><a href="INFORME_CALIDAD.json">Consultar evidencia detallada</a></section>
-<section><h2>3. Complete el expediente con el responsable</h2><p>Abra cada requisito para conocer la siguiente acción. Los XML de METADATOS_BORRADOR contienen campos ausentes explícitos; deben completarse y validarse antes de una entrega oficial.</p>""" + steps + """</section><section><h2>4. Obtenga y conserve la aprobación</h2><p>Preserve esta carpeta original y su atestación. Trabaje los documentos oficiales en una copia separada y conserve el concepto del supervisor. Modificar archivos de la carpeta atestada invalida su verificación de integridad.</p><p>Este expediente no incluye pruebas móviles, publicación de repeticiones ni validación de roles de ArcGIS.</p></section></main></html>"""
+<section><h2>3. Complete el expediente con el responsable</h2><p>Descargue el <a href="DICCIONARIO_FO_GINF_041.xlsx">diccionario en el formato oficial FO-GINF-041 V2</a> y consulte las <a href="VALIDACION_DICCIONARIO.json">celdas pendientes</a>. Se preservan el instructivo, las listas y las hojas oficiales. Su diligenciamiento no equivale a aprobación distrital.</p><p>Abra cada requisito para conocer la siguiente acción. Los XML de METADATOS_BORRADOR contienen campos ausentes explícitos; deben completarse y validarse antes de una entrega oficial.</p>""" + steps + """</section><section><h2>4. Obtenga y conserve la aprobación</h2><p>Preserve esta carpeta original y su atestación. Trabaje los documentos oficiales en una copia separada y conserve el concepto del supervisor. Modificar archivos de la carpeta atestada invalida su verificación de integridad.</p><p>Este expediente no incluye pruebas móviles, publicación de repeticiones ni validación de roles de ArcGIS.</p></section></main></html>"""
     if not reports:
         html = html.replace('<a href="../DATOS_SIG/entrega_revision.gpkg">el GeoPackage</a>',
                             'el contenedor cuando existan datos procesados (no se generó GeoPackage en esta ejecución)')
-    (docs / "EMPEZAR_AQUI.html").write_text(html, encoding="utf-8")
+    (docs / "EMPEZAR_AQUI.html").write_text(add_report_cover(html, "Expediente de entrega distrital", "Datos, diccionario y controles para revisión"), encoding="utf-8")
     return {"estado": payload["estado"], "guia": "EXPEDIENTE_DISTRITAL/EMPEZAR_AQUI.html",
             "informe": "EXPEDIENTE_DISTRITAL/INFORME_CALIDAD.json", "geopackage": gpkg if reports else None,
             "capas": len(reports)}

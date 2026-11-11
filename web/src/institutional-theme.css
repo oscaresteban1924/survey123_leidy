@@ -1,0 +1,30 @@
+
+/* Medellín MIV V20, pp. 8–9. Original logos remain unchanged. */
+:root{--blue:#003a57;--blue-dark:#002a2e;--nav:#003a57;--ink:#23343d;--muted:#5b6d76;--line:#dce5e9;font-family:Arial,"Segoe UI",sans-serif}
+body{background:#f4f7f8;color:var(--ink)}
+.app-shell .sidebar{background:#003a57;border:0;color:white;padding-top:28px}
+.sidebar .brand strong{color:white;letter-spacing:.015em}.sidebar .brand span{color:#c1d8e3}
+.sidebar .brand-mark{background:#00aeef;color:#003a57;border-radius:8px}
+.sidebar .nav-label{color:#aacbdc;letter-spacing:.12em;margin-top:36px}
+.sidebar nav button{color:#d9e7ee;min-height:46px;margin-bottom:5px}
+.sidebar nav button:hover{background:#114c68;color:white}
+.sidebar nav button.active{background:#fff;color:#003a57;box-shadow:inset 4px 0 #00aeef}
+.sidebar .catalog-card{background:#104963;border:1px solid #326079;color:#d7e6ed}.sidebar .catalog-card strong{color:white}
+.sidebar .catalog-card p,.sidebar .version{color:#bad1dd}
+.app-shell .topbar{height:48px;min-height:48px;background:#fff;border-top:1px solid #edf1f3;border-bottom:1px solid #dce5e9}
+.app-shell .primary{background:#003a57;border-color:#003a57;border-radius:7px;color:white;box-shadow:none}
+.app-shell .primary:hover{background:#002a2e;border-color:#002a2e}
+.app-shell .secondary{border-color:#c6d6dd;color:#003a57;background:white;border-radius:7px}
+.app-shell .secondary:hover{background:#eef8fc;border-color:#007fa9}
+.app-shell .text-action,.app-shell summary{color:#003a57}
+.app-shell :focus-visible{outline:3px solid #007fa9;outline-offset:3px}
+.app-shell input[type=checkbox],.app-shell input[type=radio]{accent-color:#003a57}
+.app-shell .page{padding-top:32px}.desk-heading h1,.task-heading h1{color:#003a57;font-weight:700}
+.desk-heading .eyebrow{color:#5b6d76;letter-spacing:.12em;font-size:10px}
+.desk-navigation button[aria-pressed=true]{border-bottom:3px solid #00aeef;color:#003a57}
+.source-options article{padding:26px;border-color:#dce5e9;box-shadow:0 3px 12px #003a5705;border-radius:10px}
+.source-options .file-source{border-color:#dce5e9}.source-options .source-symbol{background:#eef8fc;color:#003a57;border-radius:8px}
+.source-options h3{color:#003a57}.work-list{border-color:#dce5e9;border-radius:10px}.work-list-heading{background:#fafcfd}
+.district-policy-banner{background:#eef8fc!important;border-color:#d9eaf1!important;color:#405b69}
+.district-policy-banner summary{font-size:12px;color:#003a57}
+@media(max-width:1000px){.app-shell .sidebar{padding:14px 20px}.sidebar .menu-toggle{color:white;border-color:#83a7bb;background:transparent}}

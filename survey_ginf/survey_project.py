@@ -34,6 +34,11 @@ def unpack_project(data):
             return data, {}, 'encuesta.xlsx'
         generated = {'original.xlsx', 'adaptado.xlsx', 'cambios.json', 'LEEME.txt'} <= set(archive.namelist())
         books = [n for n in archive.namelist() if n.lower().endswith('.xlsx') and not PurePosixPath(n).name.startswith('~$')]
+        from .official_dictionary import FILENAME, validate_dictionary
+        for name in list(books):
+            if PurePosixPath(name).name == FILENAME and 'EXPEDIENTE_DISTRITAL' in PurePosixPath(name).parts:
+                validate_dictionary(archive.read(name))
+                books.remove(name)
         if generated and set(books) == {'original.xlsx', 'adaptado.xlsx'}:
             books = ['adaptado.xlsx']
         if len(books) != 1:

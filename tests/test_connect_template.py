@@ -20,11 +20,11 @@ def test_template_real_workbook_preserves_draft_and_opens_verified_copy(tmp_path
     import io
     with zipfile.ZipFile(io.BytesIO(data.content)) as archive:
         assert 'encuesta.xlsx' in archive.namelist()
-        assert any(n.startswith('scripts/') for n in archive.namelist())
+        assert not any(n.startswith('scripts/') for n in archive.namelist())
         workbook=load_workbook(io.BytesIO(archive.read('encuesta.xlsx')))
         rows=list(workbook['survey'].values);headers=rows[0]
         names={r[headers.index('name')] for r in rows[1:]}
-        assert {'ubicacion_gps','comuna','cod_com','cod_bar','m_proyecto','q_instrucciones'}<=names
+        assert {'ubicacion_gps','cod_com','cod_bar','m_proyecto','q_instrucciones'}<=names
         workbook.close()
     assert client.get(base+'/designer').json()==before
     with patch('survey_ginf.connect_template.launch_connect',return_value=True),patch('survey_ginf.web_api.subprocess.Popen') as opener:

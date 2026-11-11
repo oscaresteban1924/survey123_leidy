@@ -15,7 +15,6 @@ test('proyecto sin distracciones y vista previa interactiva durante el diseño y
  await expect(preview).toHaveCount(0)
  await page.getByLabel('Precisión máxima permitida (metros)',{exact:true}).fill('5')
  await page.getByLabel('¿Por qué esa precisión es adecuada?').fill('Definida para esta prueba')
- await page.getByLabel('¿Por qué no aplica la manzana catastral?').fill('No corresponde a este proyecto')
  await page.getByRole('button',{name:'Ir a: Crear preguntas',exact:true}).click()
  await page.getByRole('button',{name:'Visita de campo',exact:true}).click()
  await page.getByRole('button',{name:'Vista previa del formulario',exact:true}).click()

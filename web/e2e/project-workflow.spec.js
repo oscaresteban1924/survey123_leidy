@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test('proyecto completo, regla guiada, respuestas corregidas y revisión vinculada', async ({page}, info) => {
   await page.goto('/')
   await page.getByRole('button',{name:'Conectar ArcGIS'}).click()
-  await page.getByText('Adaptar un archivo XLSForm de este equipo, sin conectar ArcGIS',{exact:true}).click()
+  await page.getByRole('button',{name:/Archivo de este equipo/}).click()
   await page.getByLabel('Seleccione el XLSForm original o proyecto ZIP').setInputFiles('e2e/fixtures/project-survey.zip')
   await page.getByRole('radio',{name:/Información del proyecto/}).check()
   await page.getByLabel('Persona que prepara esta versión').fill('Ana')

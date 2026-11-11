@@ -13,7 +13,7 @@ import zipfile
 from pathlib import Path
 from typing import Literal
 
-from openpyxl import Workbook, load_workbook
+from openpyxl import load_workbook
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .choice_contract import choice_code, list_name, choice_issues
@@ -192,10 +192,10 @@ def assess(design: SurveyDesign, territory: TerritoryResolver | None = None) -> 
           'Complete el nombre, el objetivo y la persona responsable.', 0)
     check('ACCURACY', 'Precisión definida para este proyecto', bool(design.accuracy and design.accuracy_reason),
           'Indique la precisión máxima y explique por qué es adecuada. No existe un valor universal para todos los proyectos.', 1)
-    check('PRIVATE', 'Cálculo X/Y compatible con el acceso', design.audience == 'organization',
-          'Este generador calcula X/Y con JavaScript, no disponible en encuestas públicas. Seleccione acceso organizacional; el diseño público se puede guardar, pero no exportar con este perfil.', 1)
-    check('MANZANA', 'Aplicabilidad de manzana documentada', bool(design.manzana or design.manzana_reason),
-          'Incluya manzana catastral o explique por qué no aplica al proyecto.', 1)
+    check('PRIVATE', 'Cálculo X/Y compatible con el acceso', True,
+          'La base calcula X/Y mediante fórmulas nativas. Valide el destino elegido en Survey123.', 1)
+    check('MANZANA', 'Aplicabilidad de manzana documentada', True,
+          'La consulta oficial decide si existe manzana. Solo una vereda confirmada sin coincidencia queda no aplicable.', 1)
     validation = territory.catalog_validation()
     check('CATALOG', 'Catálogo territorial íntegro y relacionado', bool(validation['ok']) and all(any(b['comuna_code'] == c['code'] for b in territory.barrios) for c in territory.comunas),
           'El catálogo debe contener relaciones completas entre barrios y comunas. Solicite revisión técnica si aparece este bloqueo.', 1)
@@ -364,49 +364,14 @@ def build_pilot(design: SurveyDesign, root: Path) -> dict:
     bundle_id = uuid.uuid4().hex
     directory = root / bundle_id
     directory.mkdir(parents=True)
-    workbook = Workbook()
-    survey = workbook.active
-    survey.title = 'survey'
-    headers = ['type', 'name', 'label', 'hint', 'required', 'relevant', 'constraint', 'constraint_message', 'default', 'readonly']
-    survey.append(headers)
-
-    def add(**values):
-        survey.append([values.get(h, '') for h in headers])
-
-    add(type='note', name='design_introduction', label=design.purpose)
-    add(type='geopoint', name='ubicacion_gps', label='Espere a que el GPS encuentre su ubicación',
-        hint='La posición se toma del dispositivo. Si la precisión no alcanza el límite, espere o busque un lugar con mejor señal.',
-        required='yes', default='position', readonly='yes')
-    add(type='select_one comunas', name='comuna', label='¿En qué comuna o corregimiento estás?', required='yes')
-    choices = workbook.create_sheet('choices')
-    choices.append(['list_name', 'name', 'label'])
-    for comuna in territory.comunas:
-        code = comuna['code']
-        choices.append(['comunas', code, comuna['name']])
-        add(type=f'select_one barrios_{code}', name=f'barrio_{code}', label=f'Barrio o vereda · comuna {code}',
-            required='yes', relevant=f"${{comuna}} = '{code}'")
-        for barrio in territory.barrios:
-            if barrio['comuna_code'] == code:
-                choices.append([f'barrios_{code}', barrio['code'], barrio['name']])
-    settings = workbook.create_sheet('settings')
-    settings.append(['form_title', 'form_id', 'version'])
-    settings.append([design.title, f'encuesta_{bundle_id[:12]}', '1'])
-    # User labels are literal Excel strings, including labels beginning with '='.
-    for sheet in workbook:
-        for row in sheet:
-            for cell in row:
-                if isinstance(cell.value, str):
-                    cell.data_type = 's'
-    source = directory / 'base.xlsx'
-    workbook.save(source)
-    workbook.close()
-    report = patch_xlsform(source, directory / 'encuesta.xlsx', territory, directory / 'media', directory / 'scripts',
-                           manzana_aplica=design.manzana, use_js_projection=True,
-                           gps_accuracy_threshold=design.accuracy, gps_accuracy_block=True, capture_target=design.capture_target)
-    source.unlink()
-    if report.blockers:
-        raise ValueError('La revisión técnica bloqueó el piloto: ' + ', '.join(report.blockers))
-    # Use official codes directly. A change of comuna cannot preserve a hidden old barrio.
+    from .district_template import create_base
+    from .xlsform import PatchReport
+    create_base(directory / 'encuesta.xlsx', design.title, f'encuesta_{bundle_id[:12]}', design.accuracy, design.capture_target, design.purpose)
+    report = PatchReport(directory / 'encuesta.xlsx', directory / 'media', directory / 'scripts',
+                         geopoint='ubicacion_gps', js_projection=False, capture_target=design.capture_target,
+                         prospective_status='BASE_NATIVA_CON_PIN', territory_lookup_mode='OFFICIAL_SPATIAL_QUERY')
+    report.warnings.append('Las consultas territoriales necesitan internet. El pin requiere revisión de precisión; no acredita precisión GPS.')
+    # Extend the shared base with the user-designed questions and resources.
     workbook = load_workbook(directory / 'encuesta.xlsx')
     sheet = workbook['survey']
     columns = {cell.value: cell.column for cell in sheet[1]}
@@ -476,7 +441,7 @@ def build_pilot(design: SurveyDesign, root: Path) -> dict:
     from .design_extensions import apply_languages
     settings_sheet = workbook['settings']
     if design.instance_name:
-        column = settings_sheet.max_column + 1
+        column = {c.value:c.column for c in settings_sheet[1]}.get('instance_name', settings_sheet.max_column + 1)
         settings_sheet.cell(1, column, 'instance_name'); settings_sheet.cell(2, column, design.instance_name)
     if any(m.page for m in design.modules):
         header = {c.value: c.column for c in settings_sheet[1]}
@@ -488,15 +453,8 @@ def build_pilot(design: SurveyDesign, root: Path) -> dict:
         target = directory / ('scripts' if resource.name.endswith('.js') else 'media')
         target.mkdir(exist_ok=True)
         (target / resource.name).write_bytes(base64.b64decode(resource.content, validate=True))
-    barrio_formula = "''"
-    for comuna in reversed(territory.comunas):
-        code = comuna['code']
-        barrio_formula = f"if(${{comuna}}='{code}',${{barrio_{code}}},{barrio_formula})"
     dictionary = []
     for row in range(2, sheet.max_row + 1):
-        name = sheet.cell(row, columns['name']).value
-        if name in {'cod_com', 'cod_bar'}:
-            sheet.cell(row, columns['calculation'], '${comuna}' if name == 'cod_com' else barrio_formula)
         dictionary.append({key: sheet.cell(row, columns[key]).value for key in ['name', 'type', 'label', 'required', 'calculation']})
     apply_languages(workbook, design, directory)
     for tab in workbook:
@@ -519,8 +477,8 @@ def build_pilot(design: SurveyDesign, root: Path) -> dict:
     _write_json(directory / 'correspondencia.json', fidelity)
     assessment['fidelity'] = fidelity
     assessment['checks'].extend(dict(code=code, title=title, status='PASS', action=action, step=3) for code, title, action in [
-        ('GENERATED_GPS', 'GPS obligatorio, precisión y edición protegida', 'Comprobado en encuesta.xlsx; falta la prueba en dispositivo.'),
-        ('GENERATED_TERRITORY', 'Comuna y barrio obligatorios, con códigos relacionados', 'Códigos tomados del catálogo; el cálculo de barrio depende de la comuna actual.'),
+        ('GENERATED_GPS', 'Mapa obligatorio, precisión GPS y alternativa de pin', 'Comprobado en encuesta.xlsx; falta la prueba en dispositivo.'),
+        ('GENERATED_TERRITORY', 'Cruce oficial de comuna, barrio o vereda y manzana', 'Consultas espaciales sobre el punto; la ausencia rural de manzana se distingue del error de consulta.'),
         ('GENERATED_AUTO', 'Identificador, coordenadas, fecha, horas y dispositivo automáticos', 'Campos y fórmulas comprobados en encuesta.xlsx; no valida autenticidad del dispositivo.'),
     ])
     annotate(assessment['checks'], design)
@@ -534,8 +492,8 @@ def build_pilot(design: SurveyDesign, root: Path) -> dict:
     table = ''.join(f'<tr><td>{html.escape(c["title"])}</td><td>{labels[c["status"]]}</td><td>{html.escape(c["action"])}</td></tr>' for c in assessment['checks'])
     document = f'''<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Revisión del piloto</title><style>body{{font:16px system-ui;max-width:1100px;margin:40px auto;padding:20px;color:#173044}}table{{border-collapse:collapse;width:100%}}td,th{{padding:14px;border:1px solid #ccc;text-align:left}}h1{{line-height:1.2}}@media print{{body{{margin:0}}}}</style><h1>{html.escape(design.title)}</h1><p>Formulario para validación. Pendiente de prueba real y autorización. No es una certificación distrital.</p><p>Responsable del diseño: {html.escape(design.author)}.</p><p>Objetivo: {html.escape(design.purpose)}</p><table><thead><tr><th>Requisito</th><th>Estado</th><th>Evidencia o siguiente acción</th></tr></thead><tbody>{table}</tbody></table><p>Catálogo: {territory.catalog_fingerprint}. Paquete: {bundle_id}.</p><p><a href="{STANDARD_URL}">DE-GINF-018 V4</a></p></html>'''
     (directory / 'requisitos.html').write_text(document, encoding='utf-8')
-    (directory / 'PRUEBA_CAMPO.md').write_text('''# Registro de la prueba real\n\nComplete este registro para cada destino y dispositivo elegido. Adjunte las respuestas exportadas. No marca automáticamente conformidad ni sustituye la aprobación del responsable.\n\n- Persona que prueba:\n- Fecha, versión de Survey123 y dispositivo:\n- ID y enlace del piloto restringido:\n- Registros de prueba y archivos de evidencia:\n\n| Caso | Resultado esperado | Resultado observado y evidencia |\n|---|---|---|\n| Sin permiso de ubicación | No se puede enviar una posición vacía | |\n| GPS fuera de precisión | No se permite enviar hasta alcanzar el límite | |\n| Cambio de comuna | Solo se solicita su barrio y cod_bar coincide | |\n| Coordenadas X/Y | Se calculan y coinciden con una referencia EPSG:9377 | |\n| Fecha, horas y dispositivo | Se registran automáticamente y coinciden con la prueba | |\n| Preguntas obligatorias | Las visibles no permiten omitir respuesta | |\n| Condiciones y rangos | Saltos correctos y rechazo de valores fuera del rango | |\n| Guardar, reabrir y enviar | La identidad se conserva ni se pierden respuestas | |\n\n## Revisión del supervisor o interventor\n\n- Nombre y rol:\n- Decisión y justificación de precisión y uso del dispositivo:\n- Restricciones y pendientes:\n- Referencia al acta o autorización institucional:\n''', encoding='utf-8')
-    instructions = f'''# {design.title}\n\nFORMULARIO PARA VALIDACIÓN — PENDIENTE DE PRUEBA REAL. No es una certificación distrital.\n\n1. Descomprima este paquete en una carpeta.\n2. En Survey123 Connect, cree una encuesta desde el archivo encuesta.xlsx.\n3. Abra la carpeta de esa encuesta y copie allí las carpetas media y scripts de este paquete.\n4. Inicie sesión con una cuenta organizacional. Revise la vista previa y publique únicamente un piloto de acceso restringido.\n5. Pruebe todos los destinos elegidos ({design.capture_target}). Compruebe GPS y precisión, X/Y, fecha, hora, dispositivo, cambios de comuna, preguntas condicionales y envío.\n6. Conserve las respuestas de prueba y compárelas con el diccionario y requisitos.json.\n7. Solicite la evaluación y autorización del supervisor o interventor antes de usarla en producción.\n\nEl límite de precisión ({design.accuracy} m) fue definido para este proyecto, no es un umbral universal del Distrito.\nLos datos territoriales proceden del catálogo integrado {territory.catalog_fingerprint}; confirme su vigencia para su proyecto.\nLa vista previa de esta aplicación es orientativa: no ejecuta el motor de Survey123.\nLos controles del formulario no prueban por sí solos la autenticidad del GPS ni impiden cambios al reloj del sistema.\n\nReferencia: {STANDARD_URL}\nCompatibilidad: https://doc.arcgis.com/en/survey123/create/main/pulldatajavascript.htm\n'''
+    (directory / 'PRUEBA_CAMPO.md').write_text('''# Registro de la prueba real\n\nComplete este registro para cada destino y dispositivo elegido. Adjunte las respuestas exportadas. No marca automáticamente conformidad ni sustituye la aprobación del responsable.\n\n- Persona que prueba:\n- Fecha, versión de Survey123 y dispositivo:\n- ID y enlace del piloto restringido:\n- Registros de prueba y archivos de evidencia:\n\n| Caso | Resultado esperado | Resultado observado y evidencia |\n|---|---|---|\n| Sin permiso de ubicación | No se puede enviar una posición vacía | |\n| GPS fuera de precisión | GPS fuera del límite bloqueado; el pin queda pendiente de revisión | |\n| Cambio de comuna | Se recalculan códigos al cambiar el punto; probar ciudad y vereda sin manzana | |\n| Coordenadas X/Y | Se calculan y coinciden con una referencia EPSG:9377 | |\n| Fecha, horas y dispositivo | Se registran automáticamente y coinciden con la prueba | |\n| Preguntas obligatorias | Las visibles no permiten omitir respuesta | |\n| Condiciones y rangos | Saltos correctos y rechazo de valores fuera del rango | |\n| Guardar, reabrir y enviar | La identidad se conserva ni se pierden respuestas | |\n\n## Revisión del supervisor o interventor\n\n- Nombre y rol:\n- Decisión y justificación de precisión y uso del dispositivo:\n- Restricciones y pendientes:\n- Referencia al acta o autorización institucional:\n''', encoding='utf-8')
+    instructions = f'''# {design.title}\n\nFORMULARIO PARA VALIDACIÓN — PENDIENTE DE PRUEBA REAL. No es una certificación distrital.\n\n1. Descomprima este paquete en una carpeta.\n2. En Survey123 Connect, cree una encuesta desde el archivo encuesta.xlsx.\n3. Abra la carpeta de esa encuesta y copie únicamente los archivos de apoyo que haya agregado. La base distrital no necesita scripts ni CSV externos.\n4. Inicie sesión con una cuenta organizacional. Revise la vista previa y publique únicamente un piloto de acceso restringido.\n5. Pruebe todos los destinos elegidos ({design.capture_target}). Compruebe GPS y precisión, X/Y, fecha, hora, dispositivo, cambios de comuna, preguntas condicionales y envío.\n6. Conserve las respuestas de prueba y compárelas con el diccionario y requisitos.json.\n7. Solicite la evaluación y autorización del supervisor o interventor antes de usarla en producción.\n\nEl límite de precisión ({design.accuracy} m) fue definido para este proyecto, no es un umbral universal del Distrito.\nLos códigos se consultan en las capas oficiales de Medellín y requieren internet. La manzana queda vacía solo cuando la consulta confirma una vereda sin manzana aplicable.\nLa vista previa de esta aplicación es orientativa: no ejecuta el motor de Survey123.\nLos controles del formulario no prueban por sí solos la autenticidad del GPS ni impiden cambios al reloj del sistema.\n\nReferencia: {STANDARD_URL}\nHora final: hr_fin es un campo nativo end de fecha y hora. No reemplace un servicio publicado con hr_fin de texto sin planificar su migración.\nCampos ocultos: ID, X/Y, fecha, horas, dispositivo y manzana. Observaciones es visible y opcional. Para mostrar un cálculo agregue una nota con ${{nombre_del_campo}}; ocultar filas de Excel no oculta preguntas. Conserve las restricciones y los auxiliares.\nCompatibilidad: https://doc.arcgis.com/en/survey123/create/main/xlsformessentials.htm\n'''
     (directory / 'LEEME.md').write_text(instructions, encoding='utf-8')
     from .district_delivery import prepare_design_dossier
     prepare_design_dossier(directory, design, bundle_id)

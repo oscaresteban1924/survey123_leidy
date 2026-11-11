@@ -78,6 +78,8 @@ class Survey123Service:
         host = parsed.hostname.casefold()
         if host != 'www.arcgis.com' and not host.endswith('.maps.arcgis.com') and host not in approved:
             raise ValueError('Portal no autorizado. El administrador debe incluir su dominio en SURVEY_GINF_PORTAL_HOSTS.')
+        self.gis = None
+        self.manager = None
         GIS, SurveyManager = self._imports()
         if profile and not username and not password:
             self.gis = GIS(profile=profile)
@@ -87,7 +89,11 @@ class Survey123Service:
             self.gis = GIS(url=portal_url, username=username, password=password)
         self.manager = SurveyManager(self.gis)
         me = self.gis.users.me
-        return getattr(me, "username", str(me))
+        if me is None or not getattr(me, "username", None):
+            self.gis = None
+            self.manager = None
+            raise RuntimeError("ArcGIS did not establish an authenticated session")
+        return me.username
 
     def _require(self):
         if self.gis is None or self.manager is None:
@@ -96,8 +102,10 @@ class Survey123Service:
     def list_surveys(self) -> list[SurveyInfo]:
         self._require()
         result: list[SurveyInfo] = []
-        for survey in self.manager.surveys:
-            p = survey.properties
+        # Listing metadata must not open every form's related feature services.
+        owner = self.gis.users.me.username.replace('\\', '\\\\').replace('"', '\\"')
+        query = f'type:"Form" AND NOT tags:"noxlsform" AND NOT tags:"draft" AND NOT typekeywords:"draft" AND owner:"{owner}"'
+        for p in self.gis.content.search(query=query, max_items=10000, outside_org=False):
             result.append(SurveyInfo(
                 item_id=str(p.get("id")),
                 title=str(p.get("title")),
@@ -143,6 +151,21 @@ class Survey123Service:
         if str(source.type).lower() != "form":
             raise ValueError(f"El item {source_item_id} no es de tipo Form: {source.type}")
         return source
+
+    def download_editable_project(self, source_item_id: str) -> bytes:
+        """Download a read-only working copy; never creates or updates portal items."""
+        source = self._source_item(source_item_id)
+        with tempfile.TemporaryDirectory(prefix="survey_ginf_edit_") as directory:
+            destination = Path(directory).resolve()
+            downloaded = source.download(save_path=str(destination), file_name="project.zip")
+            if not downloaded:
+                raise ValueError('ArcGIS no devolvió el proyecto del formulario.')
+            package = Path(downloaded).resolve()
+            if destination not in package.parents or not package.is_file():
+                raise ValueError('ArcGIS devolvió una ruta de descarga no válida.')
+            if not 0 < package.stat().st_size <= 25 * 1024 * 1024:
+                raise ValueError('El proyecto supera 25 MB. Descárguelo desde Connect para revisar sus archivos de apoyo.')
+            return package.read_bytes()
 
     def _extract_source(self, source, tmp: Path) -> tuple[Path, dict | None, Path, Path]:
         downloaded = source.download(save_path=str(tmp), file_name=f"{source.id}.zip")
@@ -215,8 +238,7 @@ class Survey123Service:
             warnings.extend(report.compatibility_notes)
             if source_info is None:
                 warnings.append("No se encontro archivo .info; Inbox, Sent, mapas y ajustes avanzados deberan revisarse en la copia.")
-            if not use_js_projection:
-                warnings.append("La copia esta configurada para postprocesar coord_x/coord_y en EPSG:9377 fuera del formulario.")
+            warnings.append("X/Y se calculan con fórmulas nativas, sin scripts externos.")
             return OnlinePreflight(str(source.id), str(source.title), report, list(dict.fromkeys(warnings)))
 
     def prepare_release_candidate(self, source_item_id: str, territory: TerritoryResolver, output_dir: str | Path, **kwargs):
@@ -334,7 +356,6 @@ class Survey123Service:
                 warnings.append("No se encontro un archivo .info reutilizable; revise Inbox, Sent, mapas y otros ajustes de Survey123.")
             warnings.append("La comparticion no se copia automaticamente: revise grupos/publico antes de uso productivo.")
             warnings.append("La copia queda administrada por el XLSForm publicado para los componentes gestionados por Connect/Studio.")
-            if use_js_projection:
-                warnings.append("coord_x/coord_y usan JavaScript local: utilice este modo solo dentro de la misma organizacion, no en surveys publicos.")
+            warnings.append("X/Y se calculan con fórmulas nativas; compruebe el destino elegido en Survey123.")
 
             return CopyResult(str(source.id), new_id, title, report, list(dict.fromkeys(warnings)))

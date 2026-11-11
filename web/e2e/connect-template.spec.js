@@ -13,7 +13,6 @@ test('preforma real independiente del diseñador',async({page,request})=>{
  await form.getByRole('button',{name:'Continuar: configurar captura',exact:true}).click()
  await form.getByLabel('Precisión GPS requerida (metros)',{exact:true}).fill('5')
  await form.getByLabel('Justificación de la precisión',{exact:true}).fill('Definida por el proyecto')
- await form.getByLabel('Incluir manzana catastral',{exact:true}).check()
  await form.getByRole('button',{name:'Continuar: revisar preforma',exact:true}).click()
  await form.getByRole('button',{name:'Generar preforma con estándares',exact:true}).click()
  await expect(form.getByRole('heading',{name:'Preforma lista para editar en Connect'})).toBeVisible()

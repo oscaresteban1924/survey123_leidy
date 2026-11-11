@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import socket
+import sys
 import threading
 import time
 import webbrowser
@@ -36,5 +37,6 @@ def run_web_app() -> int:
         webbrowser.open(url)
 
     threading.Thread(target=open_when_ready, daemon=True).start()
-    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning",
+                log_config=None if sys.stderr is None else uvicorn.config.LOGGING_CONFIG)
     return 0

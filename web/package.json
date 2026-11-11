@@ -1,7 +1,7 @@
 {
   "name": "survey-ginf-web",
   "private": true,
-  "version": "7.27.1",
+  "version": "7.37.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

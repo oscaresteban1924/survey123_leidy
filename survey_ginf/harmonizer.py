@@ -44,6 +44,14 @@ def _first_nonempty(row: pd.Series, columns: list[str]) -> object | None:
 def _to_datetime(value: object) -> pd.Timestamp | None:
     if _is_empty(value):
         return None
+    # ArcGIS Date values arrive as UTC epoch milliseconds (also in CSV strings).
+    # Keep Excel serial dates and already-local naive dates on the existing path.
+    try:
+        numeric = float(value)
+        if 100_000_000_000 <= numeric <= 10_000_000_000_000:
+            return pd.Timestamp(pd.to_datetime(numeric, unit='ms', utc=True)).tz_convert('America/Bogota')
+    except (TypeError, ValueError, OverflowError):
+        pass
     if isinstance(value, (int, float, np.integer, np.floating)):
         try:
             return pd.Timestamp("1899-12-30") + pd.to_timedelta(float(value), unit="D")
@@ -51,7 +59,10 @@ def _to_datetime(value: object) -> pd.Timestamp | None:
             pass
     try:
         ts = pd.to_datetime(value, errors="coerce")
-        return None if pd.isna(ts) else pd.Timestamp(ts)
+        if pd.isna(ts):
+            return None
+        timestamp = pd.Timestamp(ts)
+        return timestamp.tz_convert('America/Bogota') if timestamp.tzinfo is not None else timestamp
     except Exception:
         return None
 

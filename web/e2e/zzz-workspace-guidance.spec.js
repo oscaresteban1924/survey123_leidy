@@ -59,7 +59,7 @@ test('adaptar por objetivos conserva textos y recupera la tarea desde el inicio'
   await page.evaluate(id=>localStorage.setItem('survey-ginf-session-id',id),session.id)
   await page.reload()
   await page.getByRole('button',{name:'Conectar ArcGIS'}).click()
-  await page.getByText('Adaptar un archivo XLSForm de este equipo, sin conectar ArcGIS',{exact:true}).click()
+  await page.getByRole('button',{name:/Archivo de este equipo/}).click()
   await page.getByLabel('Seleccione el XLSForm original o proyecto ZIP').setInputFiles('e2e/fixtures/project-survey.zip')
   await page.getByLabel('Texto de la pregunta: Edad',{exact:true}).fill('Edad de la persona')
   await page.getByRole('radio',{name:/Opciones de respuesta/}).check()

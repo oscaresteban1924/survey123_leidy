@@ -81,6 +81,7 @@ class AdaptChanges(BaseModel):
     model_config = ConfigDict(extra='forbid')
     changes: list[TextChange] = Field(max_length=10000)
     rules: list[GuidedRule] = Field(default_factory=list, max_length=1000)
+    complete_district: bool = False
     prepared_by: str = Field(default='', max_length=120)
 
 
@@ -160,6 +161,7 @@ class SessionState:
 class SessionMetadata(BaseModel):
     model_config = ConfigDict(strict=True)
     file_names: dict[str, str] = Field(default_factory=dict)
+    file_info: dict[str, dict] = Field(default_factory=dict)
     workers: int = Field(default=2, ge=1, le=8)
     resume: bool = True
     require_approved_recipe: bool = True
@@ -210,6 +212,10 @@ class SessionStore:
                 file_id = path.parent.name
                 state.files[file_id] = path
                 saved_name = (metadata.get("file_names") or {}).get(file_id)
+                if file_id in metadata.get("file_info", {}):
+                    saved_source = metadata["file_info"][file_id].get("survey_source")
+                    if isinstance(saved_source, dict):
+                        state.file_info[file_id] = {"kind": "table", "survey_source": saved_source}
                 suffix = path.suffix.lower()
                 inferred = re.sub(rf"__{re.escape(file_id)}$", "", path.stem) + suffix
                 state.file_names[file_id] = saved_name or inferred
@@ -686,9 +692,12 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
         await file.close()
         if not uploaded or len(uploaded) > 25 * 1024 * 1024:
             raise HTTPException(413, 'Seleccione un XLSForm o proyecto ZIP de hasta 25 MB.')
+        return await run_in_threadpool(register_adaptation, state, uploaded)
+
+    def register_adaptation(state, uploaded):
         try:
-            data, assets, filename = await run_in_threadpool(unpack_project, uploaded)
-            report = await run_in_threadpool(inspect_local, data)
+            data, assets, filename = unpack_project(uploaded)
+            report = inspect_local(data)
             tables = project_schema(data)
             report.update(title=(tables.get('settings', {}).get('rows') or [{}])[0].get('form_title') or filename, dependencies=dependencies(data, assets), questions=tables['survey']['rows'],
                           choices=tables.get('choices', {}).get('rows', []), filename=filename,
@@ -724,6 +733,10 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
                         raise ValueError('Los archivos de apoyo cambiaron. Vuelva a importar el proyecto.')
                     _, assets, _ = unpack_project(uploaded)
                 output, report = adapt_local(data, [c.model_dump() for c in payload.changes], [r.model_dump() for r in payload.rules])
+                if payload.complete_district:
+                    from .district_template import complete_missing
+                    output, additions = complete_missing(output)
+                    report['district_additions'] = additions
                 report['dependencies'] = dependencies(output, assets)
             except (ValueError, KeyError, TypeError, OSError, zipfile.BadZipFile, ParseError) as exc:
                 raise HTTPException(422, str(exc)) from exc
@@ -738,6 +751,7 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
             if report['dependencies']['missing']:
                 report['pending'].append('Faltan archivos: ' + ', '.join(report['dependencies']['missing']))
             report['pending'].extend(report['dependencies']['unresolved'])
+            report['pending'].extend(report.get('district_additions', {}).get('pending', []))
             report['output_sha256'] = hashlib.sha256(output).hexdigest()
             archive = directory / (version + '.zip')
             dossier = form_dossier_entries(output, report['title'], version)
@@ -935,7 +949,11 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
             } for key, path in state.files.items()],
             "structures": list(state.structures.values()),
             "recoveryWarnings": state.recovery_warnings,
+            "union": json.loads((state.root/'union_evidence'/'CONCILIACION_UNIFICACION.json').read_text(encoding='utf-8')) if (state.root/'union_evidence'/'CONCILIACION_UNIFICACION.json').is_file() else None,
         }
+
+    from .table_union_api import register_union_routes
+    register_union_routes(app, store, _assert_mutable, get_session)
 
     @app.post("/api/sessions/{session_id}/files")
     async def upload_files(session_id: str, files: list[UploadFile] = File(...)):
@@ -996,19 +1014,31 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
         finally:
             shutil.rmtree(stage, ignore_errors=True)
 
+    from .survey_import_api import register_survey_import_routes
+    register_survey_import_routes(app, store, upload_files, _assert_mutable)
+
     @app.delete("/api/sessions/{session_id}/files/{file_id}")
     def delete_file(session_id: str, file_id: str):
         state = store.get(session_id)
-        _assert_mutable(state)
-        path = state.files.pop(file_id, None)
-        if path is None:
-            raise HTTPException(404, "Archivo no encontrado.")
-        shutil.rmtree(path.parent, ignore_errors=True)
-        state.file_names.pop(file_id, None)
-        state.file_info.pop(file_id, None)
-        state.structures.clear()
-        store.save(state)
-        return {"ok": True, "total": len(state.files)}
+        with state.lock:
+            _assert_mutable(state)
+            path = state.files.pop(file_id, None)
+            if path is None:
+                raise HTTPException(404, "Archivo no encontrado.")
+            shutil.rmtree(path.parent, ignore_errors=True)
+            state.file_names.pop(file_id, None)
+            state.file_info.pop(file_id, None)
+            state.structures.clear()
+            store.save(state)
+            return {"ok": True, "total": len(state.files)}
+
+    @app.get("/api/sessions/{session_id}/source-review")
+    def source_review(session_id: str):
+        from .source_review import review_sources
+        state = store.get(session_id)
+        with state.lock:
+            _assert_mutable(state)
+            return review_sources(dict(state.files), dict(state.file_names), dict(state.file_info))
 
     @app.post("/api/sessions/{session_id}/analyze")
     def analyze(session_id: str):
@@ -1027,6 +1057,13 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
         for file_id, path in state.files.items():
             frame = read_table(path)
             detection = detect_mapping(frame)
+            if (state.root/'union_evidence').exists():
+                detection.recipe.lon_source='u_longitud'
+                detection.recipe.lat_source='u_latitud'
+                detection.recipe.x_source=None
+                detection.recipe.y_source=None
+                detection.recipe.coordinate_authority='WGS84'
+
             fingerprint = schema_fingerprint(frame.columns)
             semantic = semantic_signature(frame)
             structure_id = f"{fingerprint}--{semantic}"
@@ -1126,6 +1163,14 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
         pending = [item["fingerprint"] for item in state.structures.values() if not item.get("reviewed")]
         if pending:
             raise HTTPException(409, "Confirme las correspondencias de todas las estructuras.")
+        if (state.root/'union_evidence').exists():
+            from .table_union import verify_evidence
+            if len(state.files)!=1:
+                raise HTTPException(409,'La sesión de tabla unificada debe contener una sola fuente. Regrese a las fuentes originales para cambiar la selección.')
+            try:
+                verify_evidence(state.root/'union_evidence',next(iter(state.files.values())))
+            except (OSError,ValueError,KeyError) as exc:
+                raise HTTPException(409,'La evidencia de unificación cambió. Vuelva a crear la tabla desde sus fuentes.') from exc
         report_dir = state.output_dir / "comprobaciones"
         csv_path, json_path, _ = write_preflight_report(
             list(state.files.values()), report_dir, territory, recipes=state.recipe_store,
@@ -1133,6 +1178,9 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
         )
         report = json.loads(json_path.read_text(encoding="utf-8"))
         results = report["resultados"]
+        display_names = {path.name: state.file_names.get(identifier, path.name) for identifier, path in state.files.items()}
+        for item in results:
+            item['display_name'] = display_names.get(item['archivo'], item['archivo'])
         ready = sum(1 for item in results if item["ok"])
         return {"ok": ready == len(results), "ready": ready, "blocked": len(results) - ready, "files": results,
                 "artifacts": {"csv": str(csv_path), "json": str(json_path)}}
@@ -1168,6 +1216,7 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
                 ledger=GovernanceLedger(state.output_dir / ".survey_ginf" / "control_v7.sqlite"),
                 run_id=run_id,
                 cancel_event=state.cancel_event, progress=progress,
+                union_evidence=state.root/'union_evidence' if (state.root/'union_evidence').exists() else None,
             )
             state.latest_run_dir = run_dir
             store.save(state)
@@ -1186,6 +1235,7 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
         blocked = sum(1 for row in records if row.get("estado_lote") == "BLOQUEADO/ERROR")
         return {
             "ok": blocked == 0, "processed": processed, "blocked": blocked,
+            "union": (state.root/"union_evidence").exists(),
             "rows": int(manifest["registros"].sum()) if not manifest.empty else 0,
             "outputDir": str(run_dir), "manifest": records, "runId": run_id,
             "definitiveOutput": str(run_dir / "ENTREGA_FINAL_GINF"),
@@ -1231,11 +1281,17 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
     @app.get("/api/sessions/{session_id}/district-delivery/{artifact}")
     def download_district_artifact(session_id: str, artifact: str):
         allowed = {
+            "union-reconciliation": ("EVIDENCIA/UNIFICACION/CONCILIACION_UNIFICACION.json", "application/json"),
             "geopackage": ("DATOS_SIG/entrega_revision.gpkg", "application/geopackage+sqlite3"),
             "quality": ("EXPEDIENTE_DISTRITAL/INFORME_CALIDAD.json", "application/json"),
-            "dictionary": ("EXPEDIENTE_DISTRITAL/DICCIONARIO_TECNICO.csv", "text/csv"),
+            "dictionary": ("EXPEDIENTE_DISTRITAL/DICCIONARIO_FO_GINF_041.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+            "dictionary-review": ("EXPEDIENTE_DISTRITAL/VALIDACION_DICCIONARIO.json", "application/json"),
         }
         state = store.get(session_id)
+        if artifact=='unified-table' and state.latest_run_dir is not None and (state.root/'union_evidence').exists():
+            books=list((state.latest_run_dir/'ENTREGA_FINAL_GINF'/'TABLAS_XLSX').glob('*.xlsx'))
+            if len(books)==1:
+                allowed[artifact]=('TABLAS_XLSX/'+books[0].name,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
         if artifact not in allowed or state.latest_run_dir is None:
             raise HTTPException(404, "Documento de entrega no disponible.")
         delivery = (state.latest_run_dir / "ENTREGA_FINAL_GINF").resolve()
@@ -1291,12 +1347,25 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
         state = store.get(session_id)
         _assert_mutable(state)
         _invalidate_release(state)
-        user = state.arcgis.connect(
-            payload.portal or "https://www.arcgis.com", username=payload.username or None,
-            password=payload.password or None, profile=payload.profile or None,
-            save_profile=payload.save_profile,
-        )
-        surveys = state.arcgis.list_surveys()
+        state.arcgis_user = None
+        state.surveys = []
+        stage = "authentication"
+        try:
+            user = state.arcgis.connect(
+                payload.portal or "https://www.arcgis.com", username=payload.username or None,
+                password=payload.password or None, profile=payload.profile or None,
+                save_profile=payload.save_profile,
+            )
+            stage = "list_surveys"
+            surveys = state.arcgis.list_surveys()
+        except ArcGISUnavailable:
+            raise
+        except Exception as exc:
+            from .connection_diagnostics import record_connection_failure
+            incident, detail = record_connection_failure(root / "diagnosticos", stage, exc)
+            state.arcgis.gis = None
+            state.arcgis.manager = None
+            raise HTTPException(502, f"{detail} Referencia: {incident}.") from None
         state.arcgis_user = user
         state.surveys = [
             {"id": item.item_id, "title": item.title, "owner": item.owner,
@@ -1308,6 +1377,26 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
     def arcgis_state(session_id: str):
         state = store.get(session_id)
         return {"connected": bool(state.arcgis_user), "user": state.arcgis_user, "surveys": state.surveys}
+
+    @app.post("/api/sessions/{session_id}/arcgis/forms/{survey_id}/adapt")
+    def import_arcgis_adaptation(session_id: str, survey_id: str):
+        state = store.get(session_id)
+        with state.lock:
+            _assert_mutable(state)
+            if not state.arcgis_user:
+                raise HTTPException(409, 'Conecte su cuenta de ArcGIS para abrir el formulario.')
+            if not re.fullmatch(r'[a-f0-9]{32}', survey_id) or not any(item['id'] == survey_id for item in state.surveys):
+                raise HTTPException(404, 'Seleccione un formulario disponible en la cuenta conectada.')
+            try:
+                uploaded = state.arcgis.download_editable_project(survey_id)
+            except Exception as exc:
+                from .connection_diagnostics import record_connection_failure
+                incident, _ = record_connection_failure(root / 'diagnosticos', 'download_adaptation', exc)
+                raise HTTPException(502, f'No se pudo descargar el formulario. Compruebe la conexión y los permisos. Referencia: {incident}.') from None
+            record = register_adaptation(state, uploaded)
+            record['arcgis_source'] = {'id': survey_id, 'title': next(item.get('title', '') for item in state.surveys if item['id'] == survey_id), 'imported_at': datetime.now(timezone.utc).isoformat()}
+            _write_json(state.root / 'adaptations' / record['id'] / 'inspection.json', {key: value for key, value in record.items() if key != 'id'})
+            return {'ok': True, 'adaptationId': record['id']}
 
     @app.post("/api/sessions/{session_id}/arcgis/portfolio")
     def arcgis_portfolio(session_id: str, payload: SurveyOptions):

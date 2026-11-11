@@ -19,7 +19,7 @@
 .element-library .wizard-check input[type="checkbox"]{width:auto;flex:0 0 auto;padding:0}
 
 .preview-repeat > button,.preview-repeat-record > button{font:inherit;font-size:13px;line-height:1.4;border-radius:8px;padding:9px 12px;cursor:pointer;max-width:100%;white-space:normal}
-.preview-repeat > button{color:#2442b5;background:#eef2ff;border:1px solid #b9c7ee;margin-top:10px}
+.preview-repeat > button{color:#003a57;background:#eef8fc;border:1px solid #bde7f5;margin-top:10px}
 .preview-repeat-record > button{color:#52627a;background:transparent;border:1px solid #d2dcea;margin-top:12px}
 .preview-repeat button:disabled{opacity:.55;cursor:default}
-.preview-repeat button:focus-visible{outline:3px solid #5b75df;outline-offset:2px}
+.preview-repeat button:focus-visible{outline:3px solid #003a57;outline-offset:2px}

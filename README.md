@@ -1,4 +1,9 @@
-# Survey GINF V7.27.1 — crear y adaptar encuestas Survey123
+# Survey GINF 7.33.0 — plantillas distritales integradas
+
+Los diccionarios se generan en el Excel oficial FO-GINF-041 V2, conservando sus hojas, instructivo y listas. El informe identifica celdas pendientes de revisión; usar el formato oficial no acredita aprobación institucional. Consulte [la guía del diccionario](docs/DICCIONARIO_OFICIAL.md).
+
+Crear encuesta y Crear preforma usan la plantilla oficial con pin, cálculos nativos X/Y sin scripts, hora final nativa y tratamiento rural sin manzana. Adaptar permite agregar solo los campos faltantes en rosado. Consulte [la guía de uso y migración](docs/PLANTILLAS_7_28.md).
+
 
 La versión 7.27.1 corrige las advertencias incompatibles detectadas en Connect 3.24.31. Consulte [la validación real y sus pendientes](docs/VALIDACION_CONNECT_7_27.md).
 
@@ -18,7 +23,7 @@ Consulte [el recorrido de usuario](docs/EXPERIENCIA_7_3_1.md).
 > **Estado:** V7.3.0 genera una entrega independiente al aplicar revisiones aprobadas, permite recuperar entregas y borradores conocidos, y muestra progreso y cancelación entre archivos. Conserva la entrada/salida Shapefile y el catálogo territorial embebido. La integración real con ArcGIS en staging permanece pendiente; las pruebas locales usan servicios simulados.
 
 El paquete Windows actualizado se genera con `python scripts/build_release.py`, después de `pnpm --dir web build`.
-Su instalación limpia se comprueba con `python scripts/smoke_wheel.py`. Consulte [validación y operación 7.3.0](docs/OPERACION_7_3.md).
+El instalador Windows incluye el conector ArcGIS y requiere Python 3.13 de 64 bits; no requiere ArcPy. Su instalación limpia, incluido el conector, se comprueba con `python scripts/smoke_wheel.py --arcgis` usando Python 3.13. Consulte [validación y operación 7.3.0](docs/OPERACION_7_3.md).
 
 
 Plataforma Python para **inventariar, normalizar, gobernar, revisar y migrar encuestas Survey123** al modelo mínimo del capítulo 10.4 de `DE-GINF-018 – Estándares básicos para el manejo de información geográfica de la Alcaldía de Medellín, V4`.
@@ -268,3 +273,42 @@ Catálogo por categorías con búsqueda, preguntas multimedia y geográficas, cl
 ### Constructor Connect 7.18.0
 
 Añade grupos y repeticiones anidados, cantidades por expresión, páginas, traducciones, listas dependientes, servicios ArcGIS y archivos de apoyo. La vista previa conserva respuestas por registro y filtra las opciones. La exportación comprueba estas configuraciones y los archivos incluidos. Consulte [la guía del constructor](docs/CONSTRUCTOR_CONNECT.md) para pasos, límites y diferencias entre destinos.
+
+### Adaptar un formulario de ArcGIS
+
+Conecte su cuenta, seleccione el formulario y pulse **Continuar con este formulario → Abrir en el editor**. La aplicación descarga una copia del proyecto (hasta 25 MB) y conserva el original en ArcGIS. El proyecto debe contener un XLSForm .xlsx editable; los formularios que solo contienen la definición del diseñador web necesitan obtener primero un XLSForm mediante Survey123 Connect.
+
+En el editor puede cambiar textos y ayudas, etiquetas de opciones y reglas guiadas. Puede activar **Agregar únicamente los campos distritales que faltan**. Revise la comparación y descargue el ZIP con la copia, archivos de apoyo, registro de cambios y expediente distrital. El avance se guarda en la sesión; las adaptaciones guardadas se recuperan desde el editor local. No se requiere configurar precisión GPS ni aprobar una publicación para editar. Las modificaciones de estructura y cálculos avanzados se continúan en Survey123 Connect.
+
+**Preparar una copia distrital para publicar en ArcGIS** es un recorrido independiente: aplica su configuración al original seleccionado, no a las modificaciones del editor. La copia editada se descarga para revisar y publicar desde Connect. Ambos recorridos requieren comprobar el resultado antes de utilizarlo en campo; la aplicación no certifica aprobación institucional.
+
+### Revisar fuentes antes de unificar
+
+En **Unificar archivos → Revisar calidad de las fuentes** se muestran conteos de registros, columnas comunes y distintas, archivos binariamente idénticos, filas repetidas dentro de cada fuente, identificadores sugeridos ausentes o repetidos y columnas vacías. El diagnóstico examina hasta las primeras 50.000 filas por fuente; si supera ese límite, indica que los hallazgos corresponden a una muestra. El número total de registros procede de la tabla leída completa. La vista previa muestra hasta cinco filas y doce columnas, abreviando textos a 200 caracteres sin modificar los datos.
+
+Los identificadores son sugerencias de detección: confírmelos en Revisar columnas. Los registros repetidos nunca se eliminan automáticamente y no se comparan entre encuestas. Compartir un ID en tablas de repeticiones puede ser legítimo. Los libros de varias hojas muestran la elegida por el lector; para procesar otras hojas, cárguelas como fuentes independientes. La entrega mantiene tablas y capas separadas por fuente y no reconstruye automáticamente relaciones de Survey123.
+
+Use **Buscar archivos del lote**, seleccione fuentes visibles y confirme su retiro. La selección se conserva entre búsquedas. Si falla un retiro masivo, se informa cuántos archivos se retiraron y se actualiza el lote con los restantes. Retirar una fuente solo elimina su copia de la sesión, no el archivo del equipo ni los registros de ArcGIS. Añadir o retirar fuentes invalida el diagnóstico para evitar presentar resultados antiguos. En la comprobación final, revise también los avisos de las fuentes que superaron la validación técnica.
+
+### Unificar realmente en una sola tabla (7.33)
+
+1. Agregue los archivos o las respuestas de Survey123 y pulse **Unificar en una sola tabla**.
+2. Seleccione las hojas que contienen los registros que desea reunir. Confirme que representan la misma entidad (visitas con visitas, personas con personas). Puede elegir varias hojas de un libro.
+3. Abra cada fuente y asigne el mismo nombre de destino a columnas equivalentes. Se conservan todas las columnas: una columna que solo existe en una fuente queda vacía en las otras. Dos columnas de una misma tabla nunca se sobrescriben entre sí.
+4. Confirme las columnas y el sistema de coordenadas de cada fuente. Longitud/latitud se sugiere como EPSG:4326; para coordenadas proyectadas indique su EPSG real. Cada tabla se transforma independientemente a WGS84; los valores originales permanecen como columnas y en las fuentes binarias.
+5. Conserve todas las filas o elija excluir únicamente filas idénticas, justificándolo. Se compara el contenido completo unificado y la ubicación; se mantiene la primera aparición según el orden de selección. Los IDs repetidos con respuestas distintas no se eliminan. El archivo EXCLUSIONES_JUSTIFICADAS.xlsx conserva las exclusiones con procedencia.
+6. Revise la vista previa y la conciliación: entrada = conservados + exclusiones. La vista previa muestra diez filas y abrevia textos, pero la creación evalúa todas las filas seleccionadas. Cambiar la fuente o el plan invalida la vista previa.
+7. Pulse **Crear tabla y comprobar estándares**, confirme las correspondencias distritales y genere la entrega. Descargue **tabla unificada Excel**, el diccionario oficial y la conciliación. La hoja datos_estandar contiene una única tabla final; datos_originales y auditoría son hojas de respaldo, no tablas adicionales de encuestas.
+
+La sesión derivada contiene una única fuente unificada y conserva la referencia a la sesión de origen. **Guardar configuración** permite recuperar la selección, equivalencias y política desde la sesión original. **Volver a las fuentes y correspondencias** recupera ese proyecto para crear otra versión. Las copias binarias originales, relaciones declaradas por Survey123, hashes, correspondencias, conteos y exclusiones se incluyen en EVIDENCIA/UNIFICACION de la entrega final antes de atestar su integridad. Si el conteo final no coincide, la entrega no se confirma.
+
+Las columnas u_archivo, u_hoja, u_fila y u_sha256 identifican el origen de cada fila. u_longitud y u_latitud contienen la ubicación convertida. u_fila representa el ordinal de la fila tabular incluyendo el encabezado; en CSV con líneas vacías no es el número de línea física. Los nombres técnicos pueden cambiar en las exportaciones SIG; consulte el diccionario.
+
+Alcance: esta operación suma filas, no ejecuta un join ni aplana relaciones uno-a-muchos. Las claves y referencias de repeticiones se conservan; no se inventan relaciones ni se actualizan respuestas por fecha automáticamente. La normalización distrital posterior conserva su revisión de calidad, diccionario FO-GINF-041, metadatos y estado pendiente de aprobación institucional. No constituye certificación de cumplimiento de campo. Límites de esta operación: 100 tablas, 200.000 filas, 500 columnas y 2.000.000 de celdas finales; textos que excedan la capacidad de Excel se rechazan sin truncarlos.
+
+
+## Interfaz 7.37
+
+Los módulos comparten navegación, tipografía, controles, mensajes e indicador de pasos. «Cómo trabajar en este módulo» describe el recorrido y el resultado esperado. «Vista cómoda» alterna con «Vista compacta»; la preferencia se conserva en el navegador y no cambia las validaciones ni los datos.
+
+Crear presenta el recorrido y el formulario en áreas separadas; las propiedades avanzadas se abren cuando se necesitan. Adaptar distingue archivos locales y ArcGIS. Unificar conserva la revisión explícita de columnas. Revisiones utiliza decisiones legibles con los mismos valores internos y el mismo proceso de aprobación. Se mantienen los controles distritales y la comprobación de integridad.

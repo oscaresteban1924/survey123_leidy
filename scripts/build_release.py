@@ -29,12 +29,16 @@ info = {'version': version, 'wheel': wheel.name, 'sha256': digest,
         'built_utc': datetime.now(timezone.utc).isoformat(),
         'git_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip(),
         'working_tree_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=root, text=True).strip())}
-installer = r'''param([string]$Python = "python")
+installer = r'''param([string]$Python = "")
 $ErrorActionPreference = "Stop"
+if (-not $Python) {
+    $Python = & py -3.13 -c "import sys; print(sys.executable)"
+    if ($LASTEXITCODE -ne 0 -or -not $Python) { throw 'Instale Python 3.13 de 64 bits para conectar ArcGIS.' }
+}
 $release = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'release.json') -Raw | ConvertFrom-Json
 $wheel = Join-Path $PSScriptRoot $release.wheel
 if ((Get-FileHash -LiteralPath $wheel -Algorithm SHA256).Hash.ToLower() -ne $release.sha256) { throw 'El paquete no coincide con su huella.' }
-& $Python -c "import sys; assert (3,13) <= sys.version_info[:2] < (3,15), 'Se requiere Python 3.13 o 3.14'"
+& $Python -c "import sys; assert sys.version_info[:2] == (3,13), 'La conexión ArcGIS requiere Python 3.13'"
 if ($LASTEXITCODE -ne 0) { throw 'Python no compatible' }
 $installPath = Join-Path $env:LOCALAPPDATA ('SurveyGINF\' + $release.version)
 & $Python -m venv $installPath
@@ -42,7 +46,7 @@ if ($LASTEXITCODE -ne 0) { throw 'No se pudo crear el entorno' }
 $runtime = Join-Path $installPath 'Scripts\python.exe'
 & $runtime -m pip install --upgrade 'pip>=26.2'
 if ($LASTEXITCODE -ne 0) { throw 'Fallo al actualizar el instalador seguro' }
-& $runtime -m pip install ($wheel + '[web]')
+& $runtime -m pip install ($wheel + '[web,arcgis]')
 if ($LASTEXITCODE -ne 0) { throw 'Fallo al instalar dependencias' }
 Write-Host 'Instalado. Ejecute iniciar.bat. Los datos se guardan en LOCALAPPDATA\SurveyGINF\datos.'
 '''
@@ -55,7 +59,7 @@ if errorlevel 1 pause
 '''
 readme = rf'''Survey GINF {version}
 
-1. Instale Python 3.13 o 3.14 para Windows.
+1. Instale Python 3.13 de 64 bits para Windows.
 2. Extraiga este ZIP completo. Abra PowerShell en la carpeta y ejecute .\instalar.ps1
 3. Abra iniciar.bat.
 
@@ -65,7 +69,7 @@ El wheel tiene SHA-256 en release.json y SHA256SUMS.txt; no es una firma digital
 Los datos se conservan en %LOCALAPPDATA%\SurveyGINF\datos entre versiones.
 La instalación no copia ni elimina resultados de instalaciones anteriores del proyecto.
 Para consultar esos resultados, mantenga su ubicación original o abra el proyecto anterior.
-ArcGIS es opcional y no se instala aquí. Se realizaron pruebas sintéticas parciales en portal;
+El conector ArcGIS API for Python se incluye en la instalación. No necesita ArcPy. Se realizaron pruebas sintéticas parciales en portal;
 esto no certifica captura móvil, operación sin conexión ni cumplimiento distrital.
 '''
 archive = root / 'dist' / f'survey-ginf-{version}-windows.zip'
@@ -75,7 +79,7 @@ with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr('instalar.ps1', installer)
     z.writestr('iniciar.bat', launcher.replace('\n', '\r\n'))
     z.writestr('LEEME.txt', readme)
-    for guide in ('GUIA_USUARIO.md', 'SISTEMA_DISENO.md', 'CREACION_ROBUSTA.md', 'MODULOS_Y_CORRESPONDENCIA.md', 'CONSTRUCTOR_CONNECT.md', 'CREADOR_7_22.md', 'CREADOR_7_23.md', 'CREADOR_7_24.md', 'CREADOR_7_25.md', 'CREADOR_7_26.md', 'CREADOR_7_27.md'):
+    for guide in ('GUIA_USUARIO.md', 'SISTEMA_DISENO.md', 'CREACION_ROBUSTA.md', 'MODULOS_Y_CORRESPONDENCIA.md', 'CONSTRUCTOR_CONNECT.md', 'CREADOR_7_22.md', 'CREADOR_7_23.md', 'CREADOR_7_24.md', 'CREADOR_7_25.md', 'CREADOR_7_26.md', 'CREADOR_7_27.md', 'PLANTILLAS_7_28.md', 'IMPORTAR_SURVEY123.md', 'DICCIONARIO_OFICIAL.md'):
         z.write(root / 'docs' / guide, 'documentacion/' + guide)
     z.writestr('SHA256SUMS.txt', f'{digest}  {wheel.name}\n')
 checksums = {wheel.name: digest, archive.name: hashlib.sha256(archive.read_bytes()).hexdigest()}

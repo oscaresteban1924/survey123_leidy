@@ -15,7 +15,9 @@ with TemporaryDirectory(prefix='ginf-wheel-test-') as temporary:
     venv.EnvBuilder(with_pip=True).create(target / 'env')
     python = target / 'env' / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
     subprocess.run([str(python), '-m', 'pip', 'install', '--upgrade', 'pip>=26.2'], check=True)
-    subprocess.run([str(python), '-m', 'pip', 'install', f'{wheel}[web]'], check=True)
+    subprocess.run([str(python), '-m', 'pip', 'install', f"{wheel}[{'web,arcgis' if '--arcgis' in sys.argv else 'web'}]"], check=True)
+    if '--arcgis' in sys.argv:
+        subprocess.run([str(python), '-c', 'from survey_ginf.arcgis_service import Survey123Service; Survey123Service._imports(); print("ARCGIS_CONNECTOR_SMOKE_OK")'], cwd=target, check=True)
     code = '''
 from pathlib import Path
 from fastapi.testclient import TestClient
@@ -29,6 +31,10 @@ assert APP_VERSION == EXPECTED_VERSION
 assert (package / 'web_dist/index.html').is_file()
 assert list((package / 'web_dist/assets').glob('*.js'))
 assert list((package / 'resources').glob('*.json'))
+assert (package / 'resources/connect_official.xlsx').is_file()
+from survey_ginf.official_dictionary import source
+assert source()[1]['code'] == 'FO-GINF-041'
+assert (package / 'resources/connect_base.json').is_file()
 app = create_api(Path('sessions'))
 app.mount('/', StaticFiles(directory=package / 'web_dist', html=True), name='ui')
 with TestClient(app, headers={"Authorization": "Bearer " + app.state.access_token}) as client:

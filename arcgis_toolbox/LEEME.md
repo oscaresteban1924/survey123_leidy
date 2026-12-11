@@ -3,6 +3,8 @@
 Conserve esta carpeta completa y una copia del ZIP en otra unidad. No contiene sus encuestas,
 geodatabases, resultados anteriores, perfiles, tokens ni contraseñas: respalde esos datos por separado.
 No necesita que el repositorio original permanezca en su equipo para usar esta copia.
+La subcarpeta `aplicacion` incluye el código Python, el código editable de la interfaz,
+las pruebas y los scripts de construcción, además de los recursos compilados.
 
 ## Empezar en este equipo
 

@@ -24,6 +24,20 @@ def build(destination):
     shutil.copytree(ROOT / 'docs', destination / 'documentacion', ignore=shutil.ignore_patterns('previews'))
     for name in ['pyproject.toml', 'README.md', 'CHANGELOG.md']:
         shutil.copy2(ROOT / name, destination / 'aplicacion' / name)
+    # Include editable frontend, tests and build scripts, not only compiled assets.
+    tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode('utf-8').split('\0')
+    for name in tracked:
+        if not name:
+            continue
+        if (name.startswith(('web/src/', 'web/e2e/', 'scripts/', 'tests/', 'arcgis_toolbox/', '.github/'))
+            or name in {'main.py', 'selftest.py', 'VERSION', '.gitignore', 'web/package.json',
+                        'web/pnpm-lock.yaml', 'web/vite.config.js', 'web/playwright.config.js', 'web/index.html'}
+            or name.startswith('requirements-')):
+            source = ROOT / name
+            if source.is_file():
+                target = destination / 'aplicacion' / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, target)
     release = ROOT / 'dist' / f'survey-ginf-{version}-windows.zip'
     if not release.is_file():
         raise FileNotFoundError('Construya primero scripts/build_release.py')

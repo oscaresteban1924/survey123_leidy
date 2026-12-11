@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Iterable
 
-APP_VERSION = "7.41.0"
+APP_VERSION = "7.42.0"
 
 
 @dataclass(frozen=True)

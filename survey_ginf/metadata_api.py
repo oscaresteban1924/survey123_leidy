@@ -77,8 +77,8 @@ def register_metadata_routes(app, store, validate_xlsx):
     @app.get('/api/sessions/{session_id}/metadata')
     def list_work(session_id: str):
         root = home(session_id)
-        books = sorted([json.loads(p.read_text(encoding='utf-8')) for p in root.glob('*/book.json')], key=lambda row: row.get('created_at', ''))
-        jobs = sorted([json.loads(p.read_text(encoding='utf-8')) for p in root.glob('*/job.json')], key=lambda row: row.get('created_at', ''))
+        books = sorted([service.read_json(p) for p in root.glob('*/book.json')], key=lambda row: row.get('created_at', ''))
+        jobs = sorted([service.read_json(p) for p in root.glob('*/job.json')], key=lambda row: row.get('created_at', ''))
         for job in jobs:
             if job['status'] == 'running' and not gate.locked():
                 job.update(status='interrupted', error='La aplicación se reinició. Revise los resultados locales antes de repetir.')
@@ -192,7 +192,7 @@ def register_metadata_routes(app, store, validate_xlsx):
     @app.get('/api/sessions/{session_id}/metadata/jobs/{job_id}/download')
     def download(session_id: str, job_id: str):
         root = home(session_id)
-        job = json.loads(item(root, job_id, 'job.json').read_text(encoding='utf-8'))
+        job = service.read_json(item(root, job_id, 'job.json'))
         path = item(root, job_id, 'resultado.zip')
         if not job.get('package_sha256') or service.digest(path) != job['package_sha256']:
             raise HTTPException(409, 'El resultado no coincide con su registro de integridad.')

@@ -1,3 +1,10 @@
+## 7.42.0
+
+- Caja de herramientas ArcGIS Pro y respaldo reproducible con aplicación, 29 herramientas, instalador y huellas.
+- Actualización de Vite y dependencias transitivas sin vulnerabilidades conocidas en la auditoría npm.
+- Lectura y escritura coordinadas de progreso de metadatos para evitar bloqueos transitorios de Windows.
+- Corrección de navegación en pantallas intermedias y actualización del recorrido automatizado de adaptación local.
+
 # 7.41.0
 
 - ArcGIS Online en Gestión de metadatos con conexión independiente o reutilizada, sin ArcPy.

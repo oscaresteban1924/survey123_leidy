@@ -9,6 +9,7 @@ import subprocess
 import zipfile
 import time
 import uuid
+import threading
 from .metadata_engine.libro import Book
 from .metadata_engine.modelo import parse, prep, text
 
@@ -31,7 +32,26 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+JSON_LOCK = threading.RLock()
+
+
+def read_json(path):
+    with JSON_LOCK:
+        for attempt in range(20):
+            try:
+                return json.loads(path.read_text(encoding='utf-8'))
+            except PermissionError:
+                if attempt == 19:
+                    raise
+                time.sleep(0.05)
+
+
 def save_json(path, value):
+    with JSON_LOCK:
+        _save_json(path, value)
+
+
+def _save_json(path, value):
     temporary = path.with_name(path.name + '.' + uuid.uuid4().hex + '.tmp')
     try:
         temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding='utf-8')

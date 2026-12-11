@@ -26,6 +26,21 @@ def test_atomic_progress_retries_windows_reader_lock(tmp_path, monkeypatch):
     assert len(calls) == 3 and not list(tmp_path.glob('*.tmp'))
 
 
+def test_progress_read_retries_windows_replace_lock(tmp_path, monkeypatch):
+    path = tmp_path / 'job.json'
+    service.save_json(path, {'status': 'completed'})
+    original = Path.read_text
+    calls = []
+    def read(source, *args, **kwargs):
+        calls.append(source)
+        if len(calls) < 3:
+            raise PermissionError('Simulated replacement lock')
+        return original(source, *args, **kwargs)
+    monkeypatch.setattr(Path, 'read_text', read)
+    assert service.read_json(path)['status'] == 'completed'
+    assert len(calls) == 3
+
+
 @pytest.fixture
 def client(tmp_path):
     return TestClient(create_api(tmp_path / 'data'))

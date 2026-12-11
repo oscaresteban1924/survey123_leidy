@@ -5,12 +5,26 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'aplicacion'))
+# Isolated Python (-I) ignores PYTHONIOENCODING. Set the IPC encoding explicitly
+# so Windows' legacy console code page cannot corrupt accents in JSON or paths.
+for stream in (sys.stdin, sys.stdout, sys.stderr):
+    if hasattr(stream, 'reconfigure'):
+        stream.reconfigure(encoding='utf-8')
 
 def main():
     mode = sys.argv[1]
-    if mode == 'gui':
-        from survey_ginf.web_app import run_web_app
-        return run_web_app()
+    if mode == 'native':
+        from survey_ginf.pro_native import execute
+        try:
+            result = execute(json.load(sys.stdin))
+        except ValueError as error:
+            print(str(error), file=sys.stderr)
+            return 2
+        except Exception:
+            print('No se confirmó la operación. Revise entradas, permisos y resultados parciales.', file=sys.stderr)
+            return 1
+        print(json.dumps(result, ensure_ascii=False))
+        return 0
     if mode == 'cli':
         from survey_ginf.cli import main as cli
         return cli(sys.argv[2:])

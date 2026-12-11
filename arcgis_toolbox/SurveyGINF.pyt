@@ -32,7 +32,7 @@ def executable(value):
             return str(candidate)
     raise RuntimeError('Instale el paquete incluido con instalar.ps1 o seleccione el Python de Survey GINF. No modifique arcgispro-py3.')
 
-def command(parameters, args, detached=False):
+def command(parameters, args, detached=False, payload=None):
     python = executable(parameters[0].valueAsText)
     workspace = Path(parameters[1].valueAsText).resolve()
     if not workspace.is_dir():
@@ -50,7 +50,8 @@ def command(parameters, args, detached=False):
                                        stdout=handle, stderr=handle, creationflags=flags, env=environment)
         arcpy.AddMessage('Aplicación iniciada. Se abrirá el navegador. Registro: ' + str(log))
         return process.pid
-    result = subprocess.run(argv, cwd=workspace, stdin=subprocess.DEVNULL, capture_output=True,
+    stdin_options = {'stdin': subprocess.DEVNULL} if payload is None else {'input': json.dumps(payload, ensure_ascii=False)}
+    result = subprocess.run(argv, cwd=workspace, capture_output=True, **stdin_options,
                             encoding='utf-8', errors='replace', creationflags=flags,
                             env=environment)
     if result.stdout:
@@ -58,6 +59,7 @@ def command(parameters, args, detached=False):
     if result.returncode:
         arcpy.AddError(result.stderr or 'La validación detectó pendientes. Consulte los mensajes y resultados.')
         raise arcpy.ExecuteError
+    return result.stdout
 
 class Diagnosticar:
     def __init__(self):
@@ -75,16 +77,6 @@ class Diagnosticar:
                 raise RuntimeError('Respaldo incompleto o modificado: ' + name)
         arcpy.AddMessage('Integridad del respaldo verificada. SHA-256 no es una firma institucional.')
         command(parameters, ['doctor'])
-
-class AbrirAplicacion:
-    def __init__(self):
-        self.label = '02 · Abrir aplicación completa'
-        self.description = 'Crear y adaptar Survey123, unificar tablas, diccionarios, revisiones, recuperación y gestión de metadatos. Abre la interfaz guiada en el navegador.'
-        self.category = 'Inicio'
-    def getParameterInfo(self):
-        return runtime_parameters()
-    def execute(self, parameters, messages):
-        command(parameters, ['gui'], detached=True)
 
 class ExportarXML:
     def __init__(self):
@@ -146,12 +138,15 @@ class CliTool:
                 args.extend(values)
         command(parameters, args)
 
-TOOLS = [Diagnosticar, AbrirAplicacion, ExportarXML]
+# Native dialogs below use the same synchronous engines, never the web interface.
+exec(compile((ROOT / 'native_tools.py').read_text(encoding='utf-8'), str(ROOT / 'native_tools.py'), 'exec'))
+TOOLS = [Diagnosticar, ExportarXML] + NATIVE_TOOLS
 for spec in SPECS:
     name = 'Cmd' + ''.join(word.title() for word in spec['command'].split('-'))
     tool = type(name, (CliTool,), {'spec': spec, '__module__': __name__})
     globals()[name] = tool
     TOOLS.append(tool)
+del tool  # Otherwise ArcGIS exposes the last command under the alias "tool".
 
 class Toolbox:
     def __init__(self):

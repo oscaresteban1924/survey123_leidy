@@ -16,7 +16,7 @@ def build(destination):
     destination = Path(destination).resolve()
     destination.mkdir(parents=True, exist_ok=False)
     version = (ROOT / 'VERSION').read_text().strip()
-    for name in ['SurveyGINF.pyt', 'runner.py', 'LEEME.md']:
+    for name in ['SurveyGINF.pyt', 'runner.py', 'native_tools.py', 'LEEME.md']:
         shutil.copy2(ROOT / 'arcgis_toolbox' / name, destination / name)
     shutil.copy2(ROOT / 'VERSION', destination / 'VERSION')
     shutil.copytree(ROOT / 'survey_ginf', destination / 'aplicacion/survey_ginf',
@@ -66,11 +66,13 @@ def build(destination):
                              choices=list(action.choices or []), default=default))
         tools.append(dict(command=name, label=helps[name], description=helps[name], args=args))
     (destination / 'herramientas.json').write_text(json.dumps(tools, ensure_ascii=False, indent=2), encoding='utf-8')
+    from survey_ginf.survey_builder import SurveyDesign
+    (destination / 'DISENO_SCHEMA.json').write_text(json.dumps(SurveyDesign.model_json_schema(), ensure_ascii=False, indent=2), encoding='utf-8')
     files = {p.relative_to(destination).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
              for p in sorted(destination.rglob('*')) if p.is_file()}
     manifest = dict(version=version, commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                     files_sha256=files, credentials_included=False, user_data_included=False,
-                    coverage='Motor CLI y aplicación guiada completa. No todos los módulos son herramientas nativas.')
+                    coverage='Herramientas de geoprocesamiento para crear, adaptar, unificar, metadatos, Online y controles CLI; sin navegador.')
     (destination / 'MANIFIESTO.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
     archive = destination.with_suffix('.zip')
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as package:
@@ -78,7 +80,7 @@ def build(destination):
             if path.is_file():
                 package.write(path, destination.name + '/' + path.relative_to(destination).as_posix())
     archive.with_suffix('.sha256.txt').write_text(hashlib.sha256(archive.read_bytes()).hexdigest() + '  ' + archive.name, encoding='utf-8')
-    print(json.dumps({'folder': str(destination), 'zip': str(archive), 'tools': len(tools) + 3}, ensure_ascii=False))
+    print(json.dumps({'folder': str(destination), 'zip': str(archive), 'cli_tools': len(tools)}, ensure_ascii=False))
 
 if __name__ == '__main__':
     build(sys.argv[1])

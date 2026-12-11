@@ -1,3 +1,10 @@
+## 7.43.0
+
+- Caja de herramientas con creación, edición e importación de diseños, adaptación XLSForm, revisión y aplicación de unificación, metadatos, diccionarios y consultas Online sin abrir navegador.
+- Tablas nativas de parámetros y resultados; propiedades avanzadas del modelo original y conservación de opciones al reeditar.
+- Simulación obligatoria de metadatos y verificación de fuentes antes de unificar; expediente distrital compartido.
+- Transporte UTF-8 explícito entre ArcGIS Pro y el motor aislado para conservar acentos y rutas Unicode.
+
 ## 7.42.0
 
 - Caja de herramientas ArcGIS Pro y respaldo reproducible con aplicación, 29 herramientas, instalador y huellas.

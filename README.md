@@ -319,3 +319,8 @@ Crear presenta el recorrido y el formulario en áreas separadas; las propiedades
 Nuevo módulo para revisar el Excel V9.1 e intercambiar metadatos con ArcGIS Pro.
 Consulte [la guía de uso y validación](docs/GESTION_METADATOS.md).
 La revisión del Excel no requiere ArcPy; el intercambio nativo con geodatabases sí requiere ArcGIS Pro con licencia.
+
+
+## ArcGIS Pro
+
+Caja nativa sin navegador: [manual y alcance](arcgis_toolbox/LEEME.md). El generador `scripts/build_arcgis_toolbox.py` empaqueta la caja, el motor, recursos, esquema del diseñador e instalador. La validación nativa reproducible está en `scripts/validate_pro_toolbox.py`.

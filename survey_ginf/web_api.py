@@ -517,6 +517,8 @@ def create_api(data_root: str | Path | None = None, *, access_token: str | None 
     register_progress_routes(app, store)
     register_guidance_routes(app, store)
     register_extension_routes(app, store)
+    from .metadata_api import register_metadata_routes
+    register_metadata_routes(app, store, _validate_xlsx_archive)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],

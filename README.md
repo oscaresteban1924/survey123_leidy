@@ -312,3 +312,10 @@ Alcance: esta operación suma filas, no ejecuta un join ni aplana relaciones uno
 Los módulos comparten navegación, tipografía, controles, mensajes e indicador de pasos. «Cómo trabajar en este módulo» describe el recorrido y el resultado esperado. «Vista cómoda» alterna con «Vista compacta»; la preferencia se conserva en el navegador y no cambia las validaciones ni los datos.
 
 Crear presenta el recorrido y el formulario en áreas separadas; las propiedades avanzadas se abren cuando se necesitan. Adaptar distingue archivos locales y ArcGIS. Unificar conserva la revisión explícita de columnas. Revisiones utiliza decisiones legibles con los mismos valores internos y el mismo proceso de aprobación. Se mantienen los controles distritales y la comprobación de integridad.
+
+
+## Gestión de metadatos (7.38)
+
+Nuevo módulo para revisar el Excel V9.1 e intercambiar metadatos con ArcGIS Pro.
+Consulte [la guía de uso y validación](docs/GESTION_METADATOS.md).
+La revisión del Excel no requiere ArcPy; el intercambio nativo con geodatabases sí requiere ArcGIS Pro con licencia.

@@ -1,3 +1,29 @@
+# 7.41.0
+
+- ArcGIS Online en Gestión de metadatos con conexión independiente o reutilizada, sin ArcPy.
+- Búsqueda paginada por título o ID, alcance propio u organización y selección de hasta 100 elementos.
+- Descarga de XML originales con índice, expediente, controles de permisos y resultados parciales.
+- Pruebas de API e interfaz y lectura real de metadatos de un elemento público.
+
+# 7.40.0
+
+- Botón Buscar geodatabase con selector nativo de carpetas .gdb y archivos .sde.
+- Selector compartido para descarga XML y operaciones de Excel; ruta manual opcional.
+- Cancelación sin perder la selección anterior, control de ventanas simultáneas y mensajes de error.
+
+# 7.39.0
+
+- Conexión visible a geodatabases desde el inicio del módulo de metadatos.
+- Inventario de capas con búsqueda, selección múltiple y exportación directa de XML nativos sin Excel.
+- Descarga en ZIP con índice de capas, huellas y registro de elementos sin metadatos.
+
+# 7.38.0
+
+- Nuevo módulo Gestión de metadatos con Excel V9.1, revisión por capa y matriz de 44 criterios.
+- Intercambio con ArcGIS Pro: exportación, simulación, confirmación, respaldo y relectura.
+- Bloqueo de cambios posteriores a la simulación y descargas con expediente e integridad.
+- Prueba nativa con ArcGIS Pro 3.7.3 sobre una geodatabase de ensayo.
+
 # 7.37.0
 
 - Sistema visual común en crear, adaptar, unificar, revisar, recuperar y ajustes.

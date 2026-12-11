@@ -11,7 +11,8 @@ test('metadatos: plantilla, carga, revisión y navegación móvil',async({page,r
  const example=await request.get('/api/metadata/resources/example')
  await page.getByLabel('Excel y archivos de apoyo').setInputFiles({name:'ejemplo.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:await example.body()})
  await page.getByRole('button',{name:'Cargar y revisar Excel'}).click()
- await expect(page.getByText('1 capas · 4 contactos · 6 campos documentados · 5 valores de dominio')).toBeVisible()
+ // The supplied workbook is 13 MB; parsing can exceed Playwright's default 5 seconds on CI.
+ await expect(page.getByText('1 capas · 4 contactos · 6 campos documentados · 5 valores de dominio')).toBeVisible({timeout:30000})
  await page.getByRole('button',{name:'Continuar a la simulación'}).click()
  await expect(page.getByRole('button',{name:'Simular cambios sin guardar'})).toBeDisabled()
  await page.evaluate(()=>window.scrollTo(0,0))

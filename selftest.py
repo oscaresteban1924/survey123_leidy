@@ -1,4 +1,4 @@
-"""Pruebas de regresion Survey GINF v7.2 sin credenciales ArcGIS.
+"""Pruebas de regresion Survey GINF sin credenciales ArcGIS.
 
 Ejecutar desde la raiz:
     python selftest.py
@@ -96,7 +96,7 @@ def _package_form(xlsx: Path, zip_path: Path):
 
 
 def main() -> int:
-    assert APP_VERSION == "7.2.3"
+    assert APP_VERSION == (Path(__file__).resolve().parent / "VERSION").read_text(encoding="utf-8").strip()
 
     # Regresion de normalizacion: nunca romper palabras que comienzan por "no".
     assert normalize_text("Nombre completo") == "nombre completo"
@@ -196,7 +196,7 @@ def main() -> int:
         _make_xlsform(source_form)
         report = patch_xlsform(source_form, patched, territory, d / "media", d / "scripts", gps_accuracy_threshold=10)
         assert not report.blockers, report.blockers
-        assert report.prospective_status == "MODELO_CONTROLADO_ORGANIZACIONAL"
+        assert report.prospective_status == "MODELO_NATIVO_EPSG9377"
         wb = load_workbook(patched, data_only=False)
         ws = wb["survey"]
         headers = {str(c.value): c.column for c in ws[1] if c.value is not None}
@@ -257,7 +257,7 @@ def main() -> int:
             svc.create_standardized_copy("bad_id", territory, unsafe_bypass_governance=True)
             raise AssertionError("El geotrace debio bloquear la copia incluso en bypass técnico")
         except RuntimeError as exc:
-            assert "BLOQUEADO" in str(exc)
+            assert "CONTROL_DISTRITAL_OBLIGATORIO" in str(exc)
         assert svc.manager.create_calls == 0
 
         # La ruta directa solo existe como bypass técnico explícito; el flujo normal usa Release Candidate.
@@ -265,10 +265,12 @@ def main() -> int:
         _package_form(source_form, good_zip)
         good_source = _FakeSource("good_id", "Good survey", good_zip)
         svc2 = Survey123Service(); svc2.gis = _FakeGIS(good_source); svc2.manager = _FakeManager()
-        created = svc2.create_standardized_copy("good_id", territory, gps_accuracy_threshold=10, unsafe_bypass_governance=True)
-        assert svc2.manager.create_calls == 1
-        assert svc2.manager.last.publish_calls == 1
-        assert created.new_item_id == "new_1"
+        try:
+            svc2.create_standardized_copy("good_id", territory, gps_accuracy_threshold=10, unsafe_bypass_governance=True)
+            raise AssertionError("Ni una encuesta válida puede omitir el expediente obligatorio")
+        except RuntimeError as exc:
+            assert "CONTROL_DISTRITAL_OBLIGATORIO" in str(exc)
+        assert svc2.manager.create_calls == 0
 
         # Bitacora encadenada y cola de revision.
         ledger = GovernanceLedger(d / "control.sqlite")
@@ -284,7 +286,7 @@ def main() -> int:
         review_df = pd.read_excel(review_path, sheet_name="revision")
         assert len(review_df) == 0  # este registro queda brecha historica, no REQUIERE_REVISION
 
-    print("SELFTEST_V7_2_OK")
+    print("SELFTEST_OK", APP_VERSION)
     return 0
 
 

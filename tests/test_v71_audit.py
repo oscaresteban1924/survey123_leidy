@@ -6,6 +6,9 @@ from pathlib import Path
 import tempfile
 import unittest
 import zipfile
+from datetime import datetime, timezone
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 import pandas as pd
 from openpyxl import Workbook
@@ -118,10 +121,15 @@ class TestFinalAudit(unittest.TestCase):
     def test_reprepare_same_release_preserves_approval_and_zip_is_stable(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); c,b=catalogs(root); territory=TerritoryResolver(c,b); x=root/"s.xlsx"; xlsform(x); svc=AssetService(x)
-            rc1=build_release_candidate(svc,"src1",territory,root/"rel",use_js_projection=False,prepared_by="alice")
+            clock = SimpleNamespace(datetime=Mock(wraps=datetime), timezone=timezone)
+            clock.datetime.now.return_value = datetime(2026, 1, 1, tzinfo=timezone.utc)
+            with patch("openpyxl.writer.excel.datetime", clock):
+                rc1=build_release_candidate(svc,"src1",territory,root/"rel",use_js_projection=False,prepared_by="alice")
             approve_release_candidate(rc1.directory,approver="bob",note="revisión independiente completa")
             zip_hash_approved=file_sha256(rc1.zip_path)
-            rc2=build_release_candidate(svc,"src1",territory,root/"rel",use_js_projection=False,prepared_by="alice")
+            clock.datetime.now.return_value = datetime(2026, 1, 2, tzinfo=timezone.utc)
+            with patch("openpyxl.writer.excel.datetime", clock):
+                rc2=build_release_candidate(svc,"src1",territory,root/"rel",use_js_projection=False,prepared_by="alice")
             self.assertEqual(rc1.release_id,rc2.release_id)
             self.assertTrue((rc2.directory/"RELEASE_APPROVAL.json").exists())
             self.assertEqual(zip_hash_approved,file_sha256(rc2.zip_path))

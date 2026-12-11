@@ -1,13 +1,15 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 import hashlib
 import json
 import os
 import shutil
 import tempfile
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
+from threading import Event
+from typing import Callable
 
 import pandas as pd
 
@@ -94,6 +96,12 @@ def process_file(
         pf.source_hash, recipe_sha, territory.catalog_fingerprint, policy.fingerprint, APP_VERSION, contract_sha,
         rulepack.fingerprint
     )
+    # La misma fuente conserva su nombre; fuentes distintas no comparten artefactos,
+    # aunque tengan igual nombre o contenido. Invalida cachés del formato anterior.
+    source_identity = hashlib.sha256(str(source.resolve()).encode("utf-8")).hexdigest()
+    signature = hashlib.sha256(f"integrity-v3|{signature}|{source_identity}".encode()).hexdigest()
+    stem = "".join(ch if ch.isalnum() or ch in "_-" else "_" for ch in source.stem)[:40] or "fuente"
+    output_stem = f"{stem}__{source_identity[:24]}_GINF"
 
     # V6: reanudacion idempotente. Solo reutiliza si todas las huellas coinciden y
     # el artefacto en disco conserva el SHA-256 registrado.
@@ -105,7 +113,15 @@ def process_file(
             summary_json = Path(cached.get("summary_path") or "")
             lineage_csv = Path(cached.get("lineage_csv") or "")
             lineage_json = lineage_csv.with_suffix(".json") if lineage_csv else outdir / f"{source.stem}_GINF_linaje.json"
-            if output.exists() and file_sha256(output) == cached["output_sha256"] and audit_csv.exists() and summary_json.exists():
+            try:
+                hashes = json.loads(cached.get("files_sha256") or "{}")
+                sidecars_ok = all(
+                    p.is_file() and hashes.get(str(p)) == file_sha256(p)
+                    for p in (audit_csv, summary_json, lineage_csv, lineage_json)
+                )
+            except (OSError, ValueError, TypeError):
+                sidecars_ok = False
+            if output.is_file() and file_sha256(output) == cached["output_sha256"] and sidecars_ok:
                 summary = json.loads(summary_json.read_text(encoding="utf-8"))
                 archive_text = str(summary.get("source_archive") or "")
                 archive = Path(archive_text) if archive_text else None
@@ -115,7 +131,7 @@ def process_file(
                     and summary.get("preservation_status") == "VERIFICADO"
                 )
                 if archive_ok:
-                    data = pd.read_excel(output, sheet_name="datos_estandar")
+                    data = read_table(output, sheet_name="datos_estandar")
                     audit = pd.read_csv(audit_csv, encoding="utf-8-sig")
                     ledger.append("FILE_CACHE_HIT", {"source": source.name, "signature": signature,
                                                       "output": str(output)}, run_id=run_id)
@@ -158,10 +174,10 @@ def process_file(
         codes = sorted({x.code for x in contract_report.issues})
         raise ValueError("Contrato de datos V7 incumplido: " + ",".join(codes))
 
-    final_output = outdir / f"{source.stem}_GINF.xlsx"
-    final_audit = outdir / f"{source.stem}_GINF_auditoria.csv"
-    final_summary = outdir / f"{source.stem}_GINF_resumen.json"
-    final_lineage_base = outdir / f"{source.stem}_GINF_linaje"
+    final_output = outdir / f"{output_stem}.xlsx"
+    final_audit = outdir / f"{output_stem}_auditoria.csv"
+    final_summary = outdir / f"{output_stem}_resumen.json"
+    final_lineage_base = outdir / f"{output_stem}_linaje"
     final_lineage_csv = final_lineage_base.with_suffix(".csv")
     final_lineage_json = final_lineage_base.with_suffix(".json")
     archive_dir = outdir / "fuentes_originales"
@@ -184,6 +200,11 @@ def process_file(
         "rulepack_id": rulepack.pack_id,
         "rulepack_version": rulepack.version,
         "rulepack_fingerprint": rulepack.fingerprint,
+        "review_context_json": json.dumps({
+            "policy": asdict(policy), "rulepack": asdict(rulepack),
+            "manzana_aplica": pf.recipe.manzana_aplica,
+            "catalog_fingerprint": territory.catalog_fingerprint,
+        }, ensure_ascii=False, sort_keys=True),
         "contract_fingerprint": contract_sha,
         "control_asterisco": "NO_VERIFICABLE_EN_EXPORT_HISTORICO",
         "run_id": run_id or "SIN_LEDGER",
@@ -295,6 +316,10 @@ def process_file(
     )
 
 
+class BatchCancelled(RuntimeError):
+    """Cancelación cooperativa: nunca confirma una entrega parcial."""
+
+
 def process_batch(
     files: list[str | Path],
     output_dir: str | Path,
@@ -308,6 +333,9 @@ def process_batch(
     resume: bool = True,
     workers: int = 1,
     run_id: str | None = None,
+    cancel_event: Event | None = None,
+    progress: Callable[[dict], None] | None = None,
+    union_evidence: Path | None = None,
 ) -> tuple[Path, Path, pd.DataFrame]:
     """Procesa un lote V7 con cache, reglas declarativas y paralelismo por archivo.
 
@@ -316,6 +344,9 @@ def process_batch(
     """
     outdir = Path(output_dir)
     outdir.mkdir(parents=True, exist_ok=True)
+    identities = [str(Path(path).resolve()).casefold() if os.name == "nt" else str(Path(path).resolve()) for path in files]
+    if len(set(identities)) != len(identities):
+        raise ValueError("El lote contiene la misma fuente más de una vez")
     policy = policy or QualityPolicy()
     rulepack = rulepack or RulePack()
     workers = max(1, int(workers or 1))
@@ -328,15 +359,25 @@ def process_batch(
     rows: list[dict[str, object]] = []
     review_items: list[tuple] = []
 
+    def check_cancel():
+        if cancel_event is not None and cancel_event.is_set():
+            raise BatchCancelled("Lote cancelado; se conserva la entrega anterior")
+
+    def report(completed: int, phase: str, filename: str = ""):
+        if progress:
+            progress({"completed": completed, "total": len(files), "phase": phase, "file": filename, "run_id": run_id})
+
     def one(source: str | Path):
         p = Path(source)
         try:
+            check_cancel()
             res = process_file(
                 p, outdir, territory, recipes=recipes,
                 require_approved_recipe=require_approved_recipe,
                 ledger=ledger, run_id=run_id, policy=policy, rulepack=rulepack, resume=resume,
             )
-            spatial = export_point_shapefile(res.data, res.audit, outdir, f"{p.stem}_GINF")
+            check_cancel()
+            spatial = export_point_shapefile(res.data, res.audit, outdir, res.output.stem)
             summary_custom = res.summary.get("custom_rules_v7") or {}
             row = {
                 "run_id": run_id, "archivo": p.name, "estado_lote": "REUTILIZADO_CACHE" if res.cache_hit else "PROCESADO",
@@ -362,6 +403,8 @@ def process_batch(
             review = (p, None, None, res.output, res.output_sha256,
                       res.preflight.source_hash, run_id, res.audit_csv)
             return row, review
+        except BatchCancelled:
+            raise
         except Exception as exc:
             ledger.append("FILE_BLOCKED", {"source": p.name, "error": str(exc)}, run_id=run_id)
             row = {
@@ -377,14 +420,44 @@ def process_batch(
             }
             return row, None
 
-    if workers == 1:
-        results = [one(x) for x in files]
-    else:
-        results = []
-        with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="survey-ginf") as ex:
-            futures = {ex.submit(one, x): str(x) for x in files}
-            for fut in as_completed(futures):
-                results.append(fut.result())
+    results = []
+    report(0, "PROCESSING")
+    try:
+        if workers == 1:
+            for source in files:
+                check_cancel()
+                results.append(one(source))
+                report(len(results), "PROCESSING", Path(source).name)
+        else:
+            # Como máximo workers archivos en vuelo; no se encola todo el lote.
+            pending_sources = iter(files)
+            with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="survey-ginf") as ex:
+                futures = {}
+                for source in pending_sources:
+                    check_cancel()
+                    futures[ex.submit(one, source)] = source
+                    if len(futures) == workers:
+                        break
+                while futures:
+                    check_cancel()
+                    done, _ = wait(futures, return_when=FIRST_COMPLETED)
+                    for future in done:
+                        source = futures.pop(future)
+                        results.append(future.result())
+                        report(len(results), "PROCESSING", Path(source).name)
+                    for _ in range(workers - len(futures)):
+                        check_cancel()
+                        source = next(pending_sources, None)
+                        if source is None:
+                            break
+                        futures[ex.submit(one, source)] = source
+        check_cancel()
+    except BatchCancelled:
+        ledger.finish_run(run_id, status="CANCELLED", processed=len(results), blocked=0)
+        (outdir / "CANCELLED_RUN.json").write_text(json.dumps({"run_id": run_id, "completed": len(results), "total": len(files)}), encoding="utf-8")
+        report(len(results), "CANCELLED")
+        raise
+    report(len(results), "FINALIZING")
     # Orden estable del manifiesto aunque la ejecucion haya sido concurrente.
     results.sort(key=lambda x: str(x[0].get("archivo", "")).casefold())
     for row, review in results:
@@ -418,6 +491,9 @@ def process_batch(
     def seal_current_state() -> None:
         nonlocal delivery
         delivery, _ = build_final_delivery(outdir, payload)
+        if union_evidence is not None and blocked == 0:
+            from .table_union import attach_evidence
+            attach_evidence(union_evidence, delivery)
         delivery_attestation = attest_delivery(delivery, payload, actor="survey-ginf-batch")
         run_attestation = attest_run(outdir, actor="survey-ginf-batch")
         delivery_check = verify_attestation(delivery_attestation)
@@ -452,4 +528,5 @@ def process_batch(
         except Exception:
             pass
         raise
+    report(len(results), "COMPLETED")
     return csv_path, json_path, manifest

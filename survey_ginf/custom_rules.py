@@ -5,6 +5,8 @@ from pathlib import Path
 import hashlib
 import json
 import re
+import regex
+import time
 import tomllib
 from typing import Any
 
@@ -104,12 +106,17 @@ def _scope_mask(df: pd.DataFrame, rule: CustomRule) -> pd.Series:
 
 def evaluate_rulepack(df: pd.DataFrame, pack: RulePack) -> pd.DataFrame:
     hits: list[dict[str, Any]] = []
+    deadline = time.monotonic() + 5
     for r in pack.rules:
-        if r.field not in df.columns:
-            # La ausencia de columna es un hallazgo de configuración si la regla es required/error.
-            if r.operator == "required":
-                hits.append({"row_index": None, "id_enc": "", "rule_id": r.rule_id, "severity": r.severity,
-                             "field": r.field, "message": f"CAMPO_NO_EXISTE: {r.message}", "value": ""})
+        referenced = [r.field]
+        if r.when_field:
+            referenced.append(r.when_field)
+        if r.operator in {"equals_field", "not_equals_field"}:
+            referenced.append(r.other_field or "")
+        missing = [name for name in referenced if name not in df.columns]
+        if missing:
+            hits.append({"row_index": None, "id_enc": "", "rule_id": r.rule_id, "severity": r.severity,
+                         "field": r.field, "message": f"CAMPO_NO_EXISTE: {missing}: {r.message}", "value": ""})
             continue
         s = df[r.field]
         scope = _scope_mask(df, r)
@@ -118,7 +125,18 @@ def evaluate_rulepack(df: pd.DataFrame, pack: RulePack) -> pd.DataFrame:
             fail = _blank_series(s)
         elif r.operator == "regex":
             if not r.pattern: raise ValueError(f"{r.rule_id}: regex exige pattern")
-            fail = ~s.astype(str).str.fullmatch(re.compile(r.pattern), na=False)
+            if len(r.pattern) > 1000:
+                raise ValueError(f'{r.rule_id}: expresión demasiado extensa (máximo 1000 caracteres).')
+            try:
+                pattern = regex.compile(r.pattern, regex.VERSION0)
+                def matches(value):
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0 or len(value) > 32767:
+                        raise TimeoutError()
+                    return bool(pattern.fullmatch(value, timeout=min(0.05, remaining)))
+                fail = ~s.astype(str).map(matches)
+            except (TimeoutError, regex.error, RecursionError) as exc:
+                raise ValueError(f'{r.rule_id}: no se pudo completar la expresión dentro de los límites de seguridad; simplifíquela.') from exc
         elif r.operator == "range":
             n = pd.to_numeric(s, errors="coerce")
             fail = n.isna()

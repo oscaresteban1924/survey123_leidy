@@ -1,0 +1,519 @@
+[
+  {
+    "type": "calculate",
+    "name": "id_enc",
+    "label": "Identificador de encuesta",
+    "calculation": "once(uuid())",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 36,
+    "bind::esri:fieldAlias": "Identificador de encuesta",
+    "readonly": "yes",
+    "appearance": "",
+    "hint": ""
+  },
+  {
+    "type": "geopoint",
+    "name": "gps",
+    "label": "Ubique el lugar de la encuesta en el mapa",
+    "appearance": "press-to-locate",
+    "readonly": "",
+    "calculation": "",
+    "required": "yes",
+    "hint": "Abra el mapa y coloque el pin sobre el lugar. También puede usar el botón de ubicación del dispositivo. Confirme el punto para actualizar los datos territoriales.",
+    "constraint": "${base_ok}=1",
+    "constraint_message": "${estado}"
+  },
+  {
+    "type": "text",
+    "name": "cod_com",
+    "label": "Código comuna o corregimiento",
+    "calculation": "if(${n_com}=1,pulldata('@json',${j_com},'attributes.codigo'),'')",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 20,
+    "bind::esri:fieldAlias": "Código comuna o corregimiento",
+    "readonly": "yes",
+    "appearance": "",
+    "hint": "Se completa automáticamente al confirmar la ubicación."
+  },
+  {
+    "type": "text",
+    "name": "cod_bar",
+    "label": "Código barrio o vereda",
+    "calculation": "if(${n_bar}=1,pulldata('@json',${j_bar},'attributes.codigo'),'')",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 20,
+    "bind::esri:fieldAlias": "Código barrio o vereda",
+    "readonly": "yes",
+    "appearance": "",
+    "hint": "Se completa automáticamente al confirmar la ubicación."
+  },
+  {
+    "type": "decimal",
+    "name": "latitud",
+    "label": "Latitud WGS84",
+    "calculation": "round(pulldata('@geopoint',${gps},'y'),6)",
+    "bind::esri:fieldType": "esriFieldTypeDouble",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "Latitud WGS84",
+    "readonly": "yes",
+    "appearance": "",
+    "hint": "Se completa automáticamente al confirmar la ubicación."
+  },
+  {
+    "type": "decimal",
+    "name": "longitud",
+    "label": "Longitud WGS84",
+    "calculation": "round(pulldata('@geopoint',${gps},'x'),6)",
+    "bind::esri:fieldType": "esriFieldTypeDouble",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "Longitud WGS84",
+    "readonly": "yes",
+    "appearance": "",
+    "hint": "Se completa automáticamente al confirmar la ubicación."
+  },
+  {
+    "type": "text",
+    "name": "observ",
+    "label": "Observaciones",
+    "calculation": "",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 500,
+    "bind::esri:fieldAlias": "Observaciones del referenciador",
+    "appearance": "multiline",
+    "hint": "Registre las aclaraciones necesarias. Si no hay observaciones, puede dejarlo vacío.",
+    "constraint": "string-length(.) <= 500",
+    "constraint_message": "Máximo 500 caracteres."
+  },
+  {
+    "type": "start",
+    "name": "inicio_dt",
+    "label": "Inicio de captura"
+  },
+  {
+    "type": "end",
+    "name": "fin_dt",
+    "label": "Fin de captura"
+  },
+  {
+    "type": "deviceid",
+    "name": "disposit",
+    "label": "Dispositivo utilizado",
+    "bind::esri:fieldLength": 255
+  },
+  {
+    "type": "calculate",
+    "name": "max_acc",
+    "label": "max_acc",
+    "calculation": "5",
+    "bind::esri:fieldType": "null",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "max_acc"
+  },
+  {
+    "type": "calculate",
+    "name": "metodo",
+    "label": "Origen de la ubicación",
+    "default": "",
+    "required": "",
+    "hint": "",
+    "calculation": "if(string-length(${gps})=0,'',if(pulldata('@geopoint',${gps},'positionSourceType')=1,'manual',if(pulldata('@geopoint',${gps},'positionSourceType')=2 or pulldata('@geopoint',${gps},'positionSourceType')=3 or pulldata('@geopoint',${gps},'positionSourceType')=4,'gps','manual')))",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 20
+  },
+  {
+    "type": "calculate",
+    "name": "gps_acc",
+    "label": "Precisión horizontal GPS en metros",
+    "calculation": "if(${metodo}='gps',pulldata('@geopoint',${gps},'horizontalAccuracy'),'')",
+    "bind::esri:fieldType": "esriFieldTypeDouble",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "Precisión horizontal GPS en metros"
+  },
+  {
+    "type": "calculate",
+    "name": "rev_estado",
+    "label": "Estado de revisión de ubicación",
+    "calculation": "if(${metodo}='manual','pendiente_revision','control_gps')",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 30,
+    "bind::esri:fieldAlias": "Estado de revisión de ubicación"
+  },
+  {
+    "type": "calculate",
+    "name": "tm_f",
+    "label": "tm_f",
+    "calculation": "1 div 298.257222101",
+    "bind::type": "decimal",
+    "bind::esri:fieldType": "null"
+  },
+  {
+    "type": "calculate",
+    "name": "tm_e2",
+    "label": "tm_e2",
+    "calculation": "${tm_f} * (2 - ${tm_f})",
+    "bind::type": "decimal",
+    "bind::esri:fieldType": "null"
+  },
+  {
+    "type": "calculate",
+    "name": "tm_ep2",
+    "label": "tm_ep2",
+    "calculation": "${tm_e2} div (1 - ${tm_e2})",
+    "bind::type": "decimal",
+    "bind::esri:fieldType": "null"
+  },
+  {
+    "type": "calculate",
+    "name": "tm_phi",
+    "label": "tm_phi",
+    "calculation": "${latitud} * pi() div 180",
+    "bind::type": "decimal",
+    "bind::esri:fieldType": "null"
+  },
+  {
+    "type": "calculate",
+    "name": "tm_a",
+    "label": "tm_a",
+    "calculation": "(${longitud} + 73) * pi() div 180 * cos(${tm_phi})",
+    "bind::type": "decimal",
+    "bind::esri:fieldType": "null"
+  },
+  {
+    "type": "calculate",
+    "name": "tm_n",
+    "label": "tm_n",
+    "calculation": "6378137 div sqrt(1 - ${tm_e2} * pow(sin(${tm_phi}),2))",
+    "bind::type": "decimal",
+    "bind::esri:fieldType": "null"
+  },
+  {
+    "type": "calculate",
+    "name": "tm_t",
+    "label": "tm_t",
+    "calculation": "pow(tan(${tm_phi}),2)",
+    "bind::type": "decimal",
+    "bind::esri:fieldType": "null"
+  },
+  {
+    "type": "calculate",
+    "name": "tm_c",
+    "label": "tm_c",
+    "calculation": "${tm_ep2} * pow(cos(${tm_phi}),2)",
+    "bind::type": "decimal",
+    "bind::esri:fieldType": "null"
+  },
+  {
+    "type": "calculate",
+    "name": "tm_m1",
+    "label": "tm_m1",
+    "calculation": "1 - ${tm_e2} div 4 - 3 * pow(${tm_e2},2) div 64 - 5 * pow(${tm_e2},3) div 256",
+    "bind::type": "decimal",
+    "bind::esri:fieldType": "null"
+  },
+  {
+    "type": "calculate",
+    "name": "tm_m2",
+    "label": "tm_m2",
+    "calculation": "3 * ${tm_e2} div 8 + 3 * pow(${tm_e2},2) div 32 + 45 * pow(${tm_e2},3) div 1024",
+    "bind::type": "decimal",
+    "bind::esri:fieldType": "null"
+  },
+  {
+    "type": "calculate",
+    "name": "tm_m3",
+    "label": "tm_m3",
+    "calculation": "15 * pow(${tm_e2},2) div 256 + 45 * pow(${tm_e2},3) div 1024",
+    "bind::type": "decimal",
+    "bind::esri:fieldType": "null"
+  },
+  {
+    "type": "calculate",
+    "name": "tm_m4",
+    "label": "tm_m4",
+    "calculation": "35 * pow(${tm_e2},3) div 3072",
+    "bind::type": "decimal",
+    "bind::esri:fieldType": "null"
+  },
+  {
+    "type": "calculate",
+    "name": "tm_m",
+    "label": "tm_m",
+    "calculation": "6378137 * (${tm_m1} * ${tm_phi} - ${tm_m2} * sin(2 * ${tm_phi}) + ${tm_m3} * sin(4 * ${tm_phi}) - ${tm_m4} * sin(6 * ${tm_phi}))",
+    "bind::type": "decimal",
+    "bind::esri:fieldType": "null"
+  },
+  {
+    "type": "calculate",
+    "name": "tm_m0",
+    "label": "tm_m0",
+    "calculation": "6378137 * (${tm_m1} * 4 * pi() div 180 - ${tm_m2} * sin(8 * pi() div 180) + ${tm_m3} * sin(16 * pi() div 180) - ${tm_m4} * sin(24 * pi() div 180))",
+    "bind::type": "decimal",
+    "bind::esri:fieldType": "null"
+  },
+  {
+    "type": "calculate",
+    "name": "coord_x",
+    "label": "Coordenada X Origen Nacional",
+    "calculation": "if(string-length(${gps})=0,'',round(5000000 + 0.9992 * ${tm_n} * (${tm_a} + (1 - ${tm_t} + ${tm_c}) * pow(${tm_a},3) div 6 + (5 - 18 * ${tm_t} + pow(${tm_t},2) + 72 * ${tm_c} - 58 * ${tm_ep2}) * pow(${tm_a},5) div 120),3))",
+    "bind::esri:fieldType": "esriFieldTypeDouble",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "Coordenada X Origen Nacional"
+  },
+  {
+    "type": "calculate",
+    "name": "coord_y",
+    "label": "Coordenada Y Origen Nacional",
+    "calculation": "if(string-length(${gps})=0,'',round(2000000 + 0.9992 * ((${tm_m} - ${tm_m0}) + ${tm_n} * tan(${tm_phi}) * (pow(${tm_a},2) div 2 + (5 - ${tm_t} + 9 * ${tm_c} + 4 * pow(${tm_c},2)) * pow(${tm_a},4) div 24 + (61 - 58 * ${tm_t} + pow(${tm_t},2) + 600 * ${tm_c} - 330 * ${tm_ep2}) * pow(${tm_a},6) div 720)),3))",
+    "bind::esri:fieldType": "esriFieldTypeDouble",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "Coordenada Y Origen Nacional"
+  },
+  {
+    "type": "calculate",
+    "name": "fecha",
+    "label": "Fecha",
+    "calculation": "format-date(${inicio_dt},'%Y/%m/%d')",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 10,
+    "bind::esri:fieldAlias": "Fecha"
+  },
+  {
+    "type": "calculate",
+    "name": "hr_inicio",
+    "label": "Hora inicio",
+    "calculation": "format-date(${inicio_dt},'%H:%M:%S')",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 8,
+    "bind::esri:fieldAlias": "Hora inicio"
+  },
+  {
+    "type": "end",
+    "name": "hr_fin",
+    "label": "Hora final de captura (fecha y hora)",
+    "calculation": "",
+    "bind::esri:fieldType": "esriFieldTypeDate",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "Hora final de captura",
+    "bind::esri:parameters": ""
+  },
+  {
+    "type": "calculate",
+    "name": "src_com",
+    "label": "Fuente territorial com",
+    "calculation": "'https://www.medellin.gov.co/servidormapas/rest/services/ServiciosCiudad/CartografiaBase/MapServer/11'",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 255,
+    "bind::esri:fieldAlias": "Fuente territorial com"
+  },
+  {
+    "type": "calculate",
+    "name": "j_com",
+    "label": "j_com",
+    "calculation": "if(string-length(${gps}) > 0,pulldata('@layer','getRecordAt',concat(${src_com},'?outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22objectid%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D&groupByFieldsForStatistics=codigo,nombre'),${gps}),'')",
+    "bind::esri:fieldType": "null",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "j_com"
+  },
+  {
+    "type": "calculate",
+    "name": "n_com",
+    "label": "n_com",
+    "calculation": "if(string-length(${gps}) > 0,pulldata('@layer','getValueAt','attributes.n',concat(${src_com},'?outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22objectid%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D'),${gps}),'')",
+    "bind::esri:fieldType": "null",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "n_com"
+  },
+  {
+    "type": "calculate",
+    "name": "src_bar",
+    "label": "Fuente territorial bar",
+    "calculation": "'https://www.medellin.gov.co/servidormapas/rest/services/ServiciosCiudad/CartografiaBase/MapServer/9'",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 255,
+    "bind::esri:fieldAlias": "Fuente territorial bar"
+  },
+  {
+    "type": "calculate",
+    "name": "j_bar",
+    "label": "j_bar",
+    "calculation": "if(string-length(${gps}) > 0,pulldata('@layer','getRecordAt',concat(${src_bar},'?outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22objectid%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D&groupByFieldsForStatistics=codigo,nombre,limitecomunacorregimientoid,subtipo_barriovereda'),${gps}),'')",
+    "bind::esri:fieldType": "null",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "j_bar"
+  },
+  {
+    "type": "calculate",
+    "name": "n_bar",
+    "label": "n_bar",
+    "calculation": "if(string-length(${gps}) > 0,pulldata('@layer','getValueAt','attributes.n',concat(${src_bar},'?outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22objectid%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D'),${gps}),'')",
+    "bind::esri:fieldType": "null",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "n_bar"
+  },
+  {
+    "type": "calculate",
+    "name": "src_man",
+    "label": "Fuente territorial man",
+    "calculation": "'https://www.medellin.gov.co/servidormapas/rest/services/ServiciosCiudad/CartografiaBase/MapServer/20'",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 255,
+    "bind::esri:fieldAlias": "Fuente territorial man"
+  },
+  {
+    "type": "calculate",
+    "name": "j_man",
+    "label": "j_man",
+    "calculation": "if(string-length(${gps}) > 0,pulldata('@layer','getRecordAt',concat(${src_man},'?outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22objectid%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D&groupByFieldsForStatistics=cobama,barrioveredaid'),${gps}),'')",
+    "bind::esri:fieldType": "null",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "j_man"
+  },
+  {
+    "type": "calculate",
+    "name": "n_man",
+    "label": "n_man",
+    "calculation": "if(string-length(${gps}) > 0,pulldata('@layer','getValueAt','attributes.n',concat(${src_man},'?outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22objectid%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D'),${gps}),'')",
+    "bind::esri:fieldType": "null",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "n_man"
+  },
+  {
+    "type": "calculate",
+    "name": "cod_manz",
+    "label": "Código manzana catastral",
+    "calculation": "if(${n_man}=1,pulldata('@json',${j_man},'attributes.cobama'),'')",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 30,
+    "bind::esri:fieldAlias": "Código manzana catastral"
+  },
+  {
+    "type": "calculate",
+    "name": "nom_com",
+    "label": "Comuna o corregimiento",
+    "calculation": "if(${n_com}=1,pulldata('@json',${j_com},'attributes.nombre'),'')",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 200,
+    "bind::esri:fieldAlias": "Comuna o corregimiento"
+  },
+  {
+    "type": "calculate",
+    "name": "nom_bar",
+    "label": "Barrio o vereda",
+    "calculation": "if(${n_bar}=1,pulldata('@json',${j_bar},'attributes.nombre'),'')",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 200,
+    "bind::esri:fieldAlias": "Barrio o vereda"
+  },
+  {
+    "type": "calculate",
+    "name": "bar_com",
+    "label": "bar_com",
+    "calculation": "pulldata('@json',${j_bar},'attributes.limitecomunacorregimientoid')",
+    "bind::esri:fieldType": "null",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "bar_com"
+  },
+  {
+    "type": "calculate",
+    "name": "man_bar",
+    "label": "man_bar",
+    "calculation": "pulldata('@json',${j_man},'attributes.barrioveredaid')",
+    "bind::esri:fieldType": "null",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "man_bar"
+  },
+  {
+    "type": "calculate",
+    "name": "dev_model",
+    "label": "Modelo dispositivo",
+    "calculation": "pulldata('@property','deviceModel')",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 255,
+    "bind::esri:fieldAlias": "Modelo dispositivo"
+  },
+  {
+    "type": "calculate",
+    "name": "dev_os",
+    "label": "Sistema operativo",
+    "calculation": "pulldata('@property','OS')",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 255,
+    "bind::esri:fieldAlias": "Sistema operativo"
+  },
+  {
+    "type": "calculate",
+    "name": "dev_app",
+    "label": "Versión Survey123",
+    "calculation": "pulldata('@property','appVersion')",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 255,
+    "bind::esri:fieldAlias": "Versión Survey123"
+  },
+  {
+    "type": "calculate",
+    "name": "base_ver",
+    "label": "Versión plantilla",
+    "calculation": "'1.6-rural-20261019'",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 30,
+    "bind::esri:fieldAlias": "Versión plantilla"
+  },
+  {
+    "type": "calculate",
+    "name": "norma",
+    "label": "Referencia normativa",
+    "calculation": "'DE-GINF-018 V4 2025-11-15'",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 80,
+    "bind::esri:fieldAlias": "Referencia normativa"
+  },
+  {
+    "type": "calculate",
+    "name": "tipo_terr",
+    "label": "Tipo territorial oficial",
+    "calculation": "if(${n_bar}=1,pulldata('@json',${j_bar},'attributes.subtipo_barriovereda'),'')",
+    "bind::esri:fieldType": "esriFieldTypeInteger"
+  },
+  {
+    "type": "calculate",
+    "name": "man_estado",
+    "label": "Aplicabilidad de manzana",
+    "calculation": "if(${n_com}=1 and ${n_bar}=1 and ${bar_com}=${cod_com},if(string-length(${n_man})>0 and number(${n_man})=0 and number(${tipo_terr})=2,'no_aplica_rural',if(${n_man}=1 and string-length(${cod_manz})>0 and ${man_bar}=${cod_bar},'asignada','pendiente')),'pendiente')",
+    "bind::esri:fieldType": "esriFieldTypeString",
+    "bind::esri:fieldLength": 20
+  },
+  {
+    "type": "calculate",
+    "name": "base_ok",
+    "label": "base_ok",
+    "calculation": "if(string-length(${gps}) > 0 and ((${metodo}='gps' and string-length(${gps_acc}) > 0 and number(${gps_acc}) > 0 and number(${gps_acc}) <= number(${max_acc})) or (${metodo}='manual' and number(${latitud})>=-90 and number(${latitud})<=90 and number(${longitud})>=-180 and number(${longitud})<=180)) and ${n_com}=1 and ${n_bar}=1 and string-length(${cod_com}) > 0 and string-length(${cod_bar}) > 0 and ${bar_com}=${cod_com} and (${man_estado}='asignada' or ${man_estado}='no_aplica_rural') and string-length(${disposit}) > 0 and ${disposit} != 'deviceid not found' and string-length(${coord_x}) > 0 and ${coord_x}=number(${coord_x}) and string-length(${coord_y}) > 0 and ${coord_y}=number(${coord_y}),1,0)",
+    "bind::esri:fieldType": "null",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "base_ok"
+  },
+  {
+    "type": "calculate",
+    "name": "estado",
+    "label": "estado",
+    "calculation": "if(string-length(${gps})=0,'Abra el mapa y confirme la ubicación con el pin.',if(${metodo}='gps' and not(number(${gps_acc})>0 and number(${gps_acc})<=number(${max_acc})),'Espere una precisión GPS de 5 metros o mejor.',if(not(${n_com}=1 and ${n_bar}=1 and ${bar_com}=${cod_com}),'No se pudo comprobar comuna y barrio o vereda. Revise conexión y ubicación.',if(${man_estado}='pendiente','No se pudo comprobar la manzana. Revise conexión y ubicación; en zona urbana seleccione un punto dentro de una manzana.',if(${base_ok}=1,if(${man_estado}='no_aplica_rural','Ubicación rural verificada sin manzana catastral aplicable.',if(${metodo}='manual','Punto del mapa verificado; pendiente de revisión de precisión.','Ubicación comprobada.')),'Falta validar dispositivo o coordenadas.')))))",
+    "bind::esri:fieldType": "null",
+    "bind::esri:fieldLength": "",
+    "bind::esri:fieldAlias": "estado"
+  },
+  {
+    "type": "begin group",
+    "name": "proyecto",
+    "label": "Preguntas del proyecto"
+  },
+  {
+    "type": "note",
+    "name": "instrucc",
+    "label": "Agregue aquí las preguntas de su proyecto desde el XLSForm.",
+    "bind::esri:fieldType": "null"
+  },
+  {
+    "type": "end group",
+    "name": "",
+    "label": ""
+  }
+]

@@ -1,0 +1,47 @@
+import {test,expect} from '@playwright/test'
+
+test('configurar formato sin activar herramientas técnicas y conservarlo al reabrir',async({page,request},info)=>{
+ const session=await(await request.post('/api/sessions')).json(),base=`/api/sessions/${session.id}/designer`
+ await request.put(base,{data:{title:'Control de activos',purpose:'Identificar activos',author:'Equipo',capture_target:'FIELD',accuracy:5,accuracy_reason:'Prueba',manzana_reason:'No aplica',questions:[{id:'q_codigo',label:'Código del activo',kind:'text'}]}})
+ await page.addInitScript(id=>localStorage.setItem('survey-ginf-session-id',id),session.id)
+ await page.goto('/')
+ await page.getByRole('button',{name:'Crear encuesta',exact:true}).click()
+ await page.getByRole('button',{name:'Continuar: crear preguntas',exact:true}).click()
+ await page.getByText('Formato de respuesta y controles adicionales',{exact:true}).click()
+ await page.getByLabel('Formato de entrada 1',{exact:true}).fill('0000')
+ await page.getByLabel('Nombre del campo en los resultados 1',{exact:true}).fill('Identificación del activo')
+ await page.getByText('Reglas condicionales y advertencias',{exact:true}).click()
+ await page.getByLabel('Exigir respuesta cuando 1',{exact:true}).fill('1 = 1')
+ await expect(page.getByLabel('Mensaje de advertencia 1',{exact:true})).toHaveCount(0)
+ await expect.poll(async()=> (await(await request.get(base)).json()).design.questions[0].required_expression).toBe('1 = 1')
+ await page.setViewportSize({width:390,height:844})
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
+ await page.screenshot({path:info.outputPath('controles-pregunta-movil.png'),fullPage:true})
+ await page.reload()
+ await page.getByRole('button',{name:'Menú',exact:true}).click()
+ await page.getByRole('button',{name:'Crear encuesta',exact:true}).click()
+ await page.getByRole('button',{name:'Continuar: crear preguntas',exact:true}).click()
+ await page.getByText('Formato de respuesta y controles adicionales',{exact:true}).click()
+ await expect(page.getByLabel('Formato de entrada 1',{exact:true})).toHaveValue('0000')
+ await page.getByRole('button',{name:'Vista previa del formulario',exact:true}).click()
+ await expect(page.getByText('Vista parcial:',{exact:false})).toBeVisible()
+})
+
+
+test('advertencia incompatible heredada se conserva hasta retirarla expresamente',async({page,request})=>{
+ const session=await(await request.post('/api/sessions')).json(),base=`/api/sessions/${session.id}/designer`
+ await request.put(base,{data:{title:'Aviso heredado',purpose:'Verificar recuperación',author:'Equipo',capture_target:'FIELD',accuracy:5,accuracy_reason:'Prueba',manzana_reason:'No aplica',questions:[{id:'q_numero',label:'Cantidad',kind:'integer',warning_expression:'. >= 0',warning_message:'Revise el valor negativo.'}]}})
+ await page.addInitScript(id=>localStorage.setItem('survey-ginf-session-id',id),session.id)
+ await page.goto('/')
+ await page.getByRole('button',{name:'Crear encuesta',exact:true}).click()
+ await page.getByRole('button',{name:'Continuar: crear preguntas',exact:true}).click()
+ await page.getByText('Formato de respuesta y controles adicionales',{exact:true}).click()
+ await page.getByText('Reglas condicionales y advertencias',{exact:true}).click()
+ await expect(page.getByRole('alert').filter({hasText:'versión anterior'})).toContainText('Revise el valor negativo.')
+ await expect(page.getByLabel('Mensaje de advertencia 1',{exact:true})).toHaveCount(0)
+ expect((await(await request.get(base)).json()).design.questions[0].warning_expression).toBe('. >= 0')
+ await page.getByRole('button',{name:'Retirar advertencia incompatible',exact:true}).click()
+ await expect.poll(async()=> (await(await request.get(base)).json()).design.questions[0].warning_expression).toBe('')
+ expect((await(await request.get(base)).json()).design.questions[0].warning_message).toBe('')
+ await expect(page.getByRole('button',{name:'Retirar advertencia incompatible',exact:true})).toHaveCount(0)
+})

@@ -2,7 +2,7 @@
   margin-top: 12px;
   border: 1px solid #d9dee8;
   border-radius: 12px;
-  background: #f8f9fc;
+  background: #eef8fc;
   color: #475467;
 }
 
@@ -11,7 +11,7 @@
   padding: 12px 14px;
   font-size: 14px;
   font-weight: 800;
-  color: #4058d6;
+  color: #003a57;
 }
 
 .shp-help > div {
@@ -60,10 +60,10 @@
   gap: 10px;
   margin: 0 0 10px;
   padding: 11px 12px;
-  border: 1px solid #cdd6ff;
+  border: 1px solid #bde7f5;
   border-radius: 10px;
-  background: #f2f4ff;
-  color: #354cc2;
+  background: #eef8fc;
+  color: #003a57;
 }
 
 .geometry-source strong,

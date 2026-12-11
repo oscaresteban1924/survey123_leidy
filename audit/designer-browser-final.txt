@@ -1,0 +1,4 @@
+Playwright: 6 passed (18.2s).
+Real local API: creation, validation, ZIP download, persistent recovery, file processing, review application.
+ArcGIS account/publishing: simulated. No live ArcGIS run.
+Desktop and 390px mobile screenshots inspected.

@@ -1,0 +1,100 @@
+Hallazgos con configuración inválida: []
+FHallazgos con configuración inválida: []
+FIdentificador leído: nan
+FIdentificador leído: nan
+FHora original/normalizada: 09:30:15 No disponible
+FVerificación con archivo extra en media: True []
+FHash aprobado/publicado: 46f8497ae9426b898938cb48c121a78e461a5e9ab752a850f3f5b72826d9c622 ['40d2659496dedddf00bcb6bd0ab9327529019f05ef3d61b248cdd7fa435d4304']
+FSalidas de paquetes distintos: C:\Users\ingos\AppData\Local\Temp\pytest-of-ingos\pytest-5\test_second_packet_preserves_f0\base_REVISADO.xlsx C:\Users\ingos\AppData\Local\Temp\pytest-of-ingos\pytest-5\test_second_packet_preserves_f0\base_REVISADO.xlsx
+FTablas indexadas/presentes; sello: {'TABLAS_XLSX/a__37df58dad31315bf720ce63e_GINF.xlsx'} {'TABLAS_XLSX/a__37df58dad31315bf720ce63e_GINF.xlsx', 'TABLAS_XLSX/b__78b57ef1c5ba6e3dcfaf7deb_GINF.xlsx'} True
+FResultado con hojas diferentes: 200 [('Hoja_A__fe76824265ac4e889716fb6f71ec336f.xlsx', 'PROCESADO', ''), ('Hoja_B__1ba3081f04374fb798b3197535dae7a9.xlsx', 'BLOQUEADO/ERROR', "Worksheet named 'Hoja_A' not found")]
+FSalidas después de abortar; recibo: [WindowsPath('C:/Users/ingos/AppData/Local/Temp/pytest-of-ingos/pytest-5/test_review_failure_leaves_no_0/a/base_REVISADO.xlsx')] False
+F..
+================================== FAILURES ===================================
+____________ test_error_rule_reports_missing_configuration[field] _____________
+audit\deep_audit_cases.py:36: in test_error_rule_reports_missing_configuration
+    assert not hits.empty, 'La regla ERROR desaparece silenciosamente'
+E   AssertionError: La regla ERROR desaparece silenciosamente
+E   assert not True
+E    +  where True = Empty DataFrame\nColumns: [row_index, id_enc, rule_id, severity, field, message, value]\nIndex: [].empty
+__________ test_error_rule_reports_missing_configuration[when_field] __________
+audit\deep_audit_cases.py:36: in test_error_rule_reports_missing_configuration
+    assert not hits.empty, 'La regla ERROR desaparece silenciosamente'
+E   AssertionError: La regla ERROR desaparece silenciosamente
+E   assert not True
+E    +  where True = Empty DataFrame\nColumns: [row_index, id_enc, rule_id, severity, field, message, value]\nIndex: [].empty
+____________________ test_literal_na_survives_input[xlsx] _____________________
+audit\deep_audit_cases.py:47: in test_literal_na_survives_input
+    assert actual == 'NA'
+E   AssertionError: assert nan == 'NA'
+_____________________ test_literal_na_survives_input[csv] _____________________
+audit\deep_audit_cases.py:47: in test_literal_na_survives_input
+    assert actual == 'NA'
+E   AssertionError: assert nan == 'NA'
+________________ test_excel_native_time_survives_normalization ________________
+audit\deep_audit_cases.py:64: in test_excel_native_time_survives_normalization
+    assert result.data.loc[0, 'hr_inicio'] == '09:30:15'
+E   AssertionError: assert 'No disponible' == '09:30:15'
+E     
+E     - 09:30:15
+E     + No disponible
+________________ test_reserved_filename_in_media_is_not_exempt ________________
+audit\deep_audit_cases.py:84: in test_reserved_filename_in_media_is_not_exempt
+    assert not result['ok']
+E   assert not True
+____________________ test_publish_uses_only_verified_bytes ____________________
+audit\deep_audit_cases.py:113: in test_publish_uses_only_verified_bytes
+    assert observed == [approved_hash]
+E   AssertionError: assert ['40d2659496d...d7fa435d4304'] == ['46f8497ae94...b72826d9c622']
+E     
+E     At index 0 diff: '40d2659496dedddf00bcb6bd0ab9327529019f05ef3d61b248cdd7fa435d4304' != '46f8497ae9426b898938cb48c121a78e461a5e9ab752a850f3f5b72826d9c622'
+E     Use -v to get more diff
+______________ test_second_packet_preserves_first_review_output _______________
+audit\deep_audit_cases.py:130: in test_second_packet_preserves_first_review_output
+    assert file_sha256(first_output) == first_hash, 'La segunda revisión sobrescribió la primera'
+E   AssertionError: La segunda revisión sobrescribió la primera
+E   assert '0eebb26a7a7d...454de136b3ac5' == 'dc4e5dbd167d...480d5ea967bf3'
+E     
+E     - dc4e5dbd167d6e66aca92eeac4c8906a3ddae213cb1041c0266480d5ea967bf3
+E     + 0eebb26a7a7dcaa685779154381d0a87631b39f27cb23c0ec1b454de136b3ac5
+______________ test_reused_delivery_contains_only_current_batch _______________
+audit\deep_audit_cases.py:150: in test_reused_delivery_contains_only_current_batch
+    assert present == listed, 'La entrega conserva tablas de entradas excluidas del lote actual'
+E   AssertionError: La entrega conserva tablas de entradas excluidas del lote actual
+E   assert {'TABLAS_XLSX...eb_GINF.xlsx'} == {'TABLAS_XLSX...3e_GINF.xlsx'}
+E     
+E     Extra items in the left set:
+E     'TABLAS_XLSX/b__78b57ef1c5ba6e3dcfaf7deb_GINF.xlsx'
+E     Use -v to get more diff
+_______ test_web_mapping_supports_equal_structure_different_sheet_names _______
+audit\deep_audit_cases.py:172: in test_web_mapping_supports_equal_structure_different_sheet_names
+    assert response.json()['ok']
+E   assert False
+________________ test_review_failure_leaves_no_partial_outputs ________________
+audit\deep_audit_cases.py:195: in test_review_failure_leaves_no_partial_outputs
+    assert not leftovers, 'Se aplicó parcialmente una operación que informó fallo'
+E   AssertionError: Se aplicó parcialmente una operación que informó fallo
+E   assert not [WindowsPath('C:/Users/ingos/AppData/Local/Temp/pytest-of-ingos/pytest-5/test_review_failure_leaves_no_0/a/base_REVISADO.xlsx')]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+.venv\Lib\site-packages\starlette\testclient.py:53
+  D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\.venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED audit/deep_audit_cases.py::test_error_rule_reports_missing_configuration[field]
+FAILED audit/deep_audit_cases.py::test_error_rule_reports_missing_configuration[when_field]
+FAILED audit/deep_audit_cases.py::test_literal_na_survives_input[xlsx] - Asse...
+FAILED audit/deep_audit_cases.py::test_literal_na_survives_input[csv] - Asser...
+FAILED audit/deep_audit_cases.py::test_excel_native_time_survives_normalization
+FAILED audit/deep_audit_cases.py::test_reserved_filename_in_media_is_not_exempt
+FAILED audit/deep_audit_cases.py::test_publish_uses_only_verified_bytes - Ass...
+FAILED audit/deep_audit_cases.py::test_second_packet_preserves_first_review_output
+FAILED audit/deep_audit_cases.py::test_reused_delivery_contains_only_current_batch
+FAILED audit/deep_audit_cases.py::test_web_mapping_supports_equal_structure_different_sheet_names
+FAILED audit/deep_audit_cases.py::test_review_failure_leaves_no_partial_outputs
+11 failed, 2 passed, 2 warnings in 9.58s

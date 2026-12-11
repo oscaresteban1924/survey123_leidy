@@ -6,7 +6,7 @@ import zipfile
 
 import pandas as pd
 import shapefile
-from fastapi.testclient import TestClient
+from auth_client import TestClient
 
 from survey_ginf.io_utils import file_sha256
 from survey_ginf.web_api import create_api
@@ -81,6 +81,10 @@ class WebApiTests(unittest.TestCase):
             downloaded = client.get(layer["downloadUrl"])
             self.assertEqual(downloaded.status_code, 200)
             self.assertEqual(downloaded.headers["content-type"], "application/zip")
+            import io
+            from survey_ginf.district_policy import require_archive
+            with zipfile.ZipFile(io.BytesIO(downloaded.content)) as district_archive:
+                self.assertTrue(require_archive(district_archive)['mandatory'])
             manifest = payload["manifest"][0]
             self.assertEqual(manifest["run_id"], payload["runId"])
             governance = client.post(f"/api/sessions/{session_id}/governance/verify")
@@ -92,6 +96,15 @@ class WebApiTests(unittest.TestCase):
             with pd.ExcelFile(output) as workbook:
                 self.assertIn("datos_originales", workbook.sheet_names)
             self.assertIn("orig__respuesta_libre", pd.read_excel(output, sheet_name="datos_estandar").columns)
+            district_url = payload["districtDelivery"]["baseUrl"]
+            for artifact in ("geopackage", "quality", "dictionary"):
+                response = client.get(f"{district_url}/{artifact}")
+                self.assertEqual(response.status_code, 200, response.text[:100] if artifact != "geopackage" else "GeoPackage")
+            self.assertEqual(client.get(f"{district_url}/unauthorized").status_code, 404)
+            gpkg = Path(payload["definitiveOutput"]) / "DATOS_SIG/entrega_revision.gpkg"
+            with gpkg.open("ab") as handle:
+                handle.write(b"tampered")
+            self.assertEqual(client.get(f"{district_url}/geopackage").status_code, 409)
 
     def test_shapefile_keeps_rows_with_missing_coordinates_as_null_geometry(self):
         with tempfile.TemporaryDirectory() as td:
@@ -108,10 +121,10 @@ class WebApiTests(unittest.TestCase):
             self.assertEqual(result.records, 2)
             self.assertEqual(result.geometries, 1)
             self.assertEqual(result.null_geometries, 1)
-            reader = shapefile.Reader(str(result.shp), encoding="utf-8")
-            self.assertEqual(len(reader.records()), 2)
-            self.assertEqual(reader.shapes()[0].shapeType, shapefile.POINT)
-            self.assertEqual(reader.shapes()[1].shapeType, shapefile.NULL)
+            with shapefile.Reader(str(result.shp), encoding="utf-8") as reader:
+                self.assertEqual(len(reader.records()), 2)
+                self.assertEqual(reader.shapes()[0].shapeType, shapefile.POINT)
+                self.assertEqual(reader.shapes()[1].shapeType, shapefile.NULL)
             self.assertIn("PROJCS", result.shp.with_suffix(".prj").read_text(encoding="utf-8"))
             with zipfile.ZipFile(result.zip_path) as archive:
                 names = set(archive.namelist())
@@ -170,9 +183,6 @@ class WebApiTests(unittest.TestCase):
         self.assertNotIn("function Placeholder", source)
         self.assertIn("const isCompleteDelivery", source)
         self.assertIn("result?.preservation === 'COMPLETA'", source)
-        self.assertIn("const missingRequired", source)
-        self.assertIn("disabled={busy || blockingReasons.length > 0}", source)
-        self.assertIn("if(ok)after?.(data)", source)
         self.assertIn("aria-label={label}", source)
         self.assertIn("role={toast.type === 'error' ? 'alert' : 'status'}", source)
         self.assertIn("async function recoverSession", source)

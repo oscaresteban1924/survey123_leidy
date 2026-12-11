@@ -1,0 +1,70 @@
+[WebServer] INFO:     Started server process [61588]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8766 (Press CTRL+C to quit)
+
+Running 22 tests using 1 worker
+
+(node:64328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 e2e\builder-limits.spec.js:2:1 › límites, vista previa y protección de dependencias del constructor (1.4s)
+  ok  2 e2e\designer.spec.js:3:1 › crear encuesta: guía, bloqueos, vista previa, exportación real y recuperación (3.6s)
+  ok  3 e2e\experience.spec.js:3:1 › preparar archivos en tres pasos y conservar el avance al cambiar de sección (4.5s)
+  ok  4 e2e\interface.spec.js:4:1 › inicio permite buscar trabajo, retomar adaptación y navegar con teclado en móvil (1.1s)
+  ok  5 e2e\interface.spec.js:35:1 › una consulta fallida ofrece recuperación sin presentar una lista vacía como resultado (419ms)
+  ok  6 e2e\interface.spec.js:50:1 › los errores no desaparecen antes de poder leerlos y se pueden cerrar (7.4s)
+  ok  7 e2e\interface.spec.js:63:1 › importar desde inicio abre el editor sin recorrer pantallas intermedias (749ms)
+  ok  8 e2e\live-preview.spec.js:2:1 › vista previa visible desde el proyecto y accesible durante los cuatro pasos (2.4s)
+  ok  9 e2e\local-adaptation.spec.js:3:1 › adaptar XLSForm complejo conserva reglas y muestra comparación antes de descargar (1.0s)
+  x  10 e2e\modules.spec.js:2:1 › crear módulos, insertar elementos y verificar la correspondencia del XLSForm (45.5s)
+(node:64688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 11 e2e\project-workflow.spec.js:3:1 › proyecto completo, regla guiada, respuestas corregidas y revisión vinculada (3.1s)
+  ok 12 e2e\review.spec.js:3:1 › editar invalida aprobación y aplicar crea una entrega recuperable (5.4s)
+  ok 13 e2e\security.spec.js:3:1 › launcher fragment authenticates requests and downloads without injected headers (523ms)
+  ok 14 e2e\studio.spec.js:2:1 › guía contextual, comparación y restablecimiento conservan el trabajo (1.8s)
+  ok 15 e2e\survey-wizard.spec.js:41:1 › Survey123 guiado exige verificación y otra persona antes de publicar (portal simulado) (1.5s)
+  ok 16 e2e\survey-wizard.spec.js:75:1 › la verificación fallida conserva el formulario y bloquea la aprobación (727ms)
+  ok 17 e2e\survey-wizard.spec.js:85:1 › fallo de conexión visible y contraseña retirada de la pantalla (526ms)
+  ok 18 e2e\z-design-recovery.spec.js:3:1 › condiciones encadenadas y guardado automático (9.5s)
+  ok 19 e2e\zz-project-tools.spec.js:4:1 › reanudar adaptación, corregir sin perder original y recuperar respaldo (3.6s)
+  ok 20 e2e\zz-project-tools.spec.js:60:1 › tablas anidadas orientan la corrección de vínculos (2.1s)
+  ok 21 e2e\zzz-workspace-guidance.spec.js:4:1 › siguiente paso, error en otra página y requisitos con evidencia (3.4s)
+  ok 22 e2e\zzz-workspace-guidance.spec.js:56:1 › adaptar por objetivos conserva textos y recupera la tarea desde el inicio (1.5s)
+
+
+  1) e2e\modules.spec.js:2:1 › crear módulos, insertar elementos y verificar la correspondencia del XLSForm 
+
+    Test timeout of 45000ms exceeded.
+
+    Error: locator.click: Test timeout of 45000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Agregar nota informativa', exact: true })
+
+
+      14 |  await page.getByRole('button',{name:'+ Agregar módulo',exact:true}).click()
+      15 |  await page.getByLabel('Nombre del módulo 1',{exact:true}).fill('Orientaciones')
+    > 16 |  await page.getByRole('button',{name:'Agregar nota informativa',exact:true}).click()
+         |                                                                              ^
+      17 |  await page.getByLabel('Texto de la pregunta 1',{exact:true}).fill('Observe el lugar antes de responder.')
+      18 |  await expect(page.getByRole('article',{name:'Editar pregunta 1',exact:true}).getByRole('checkbox',{name:'Respuesta obligatoria'})).toBeDisabled()
+      19 |  await openLibrary()
+        at D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\web\e2e\modules.spec.js:16:78
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\modules-crear-módulos-inse-ac051-correspondencia-del-XLSForm\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\modules-crear-módulos-inse-ac051-correspondencia-del-XLSForm\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\modules-crear-módulos-inse-ac051-correspondencia-del-XLSForm\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\modules-crear-módulos-inse-ac051-correspondencia-del-XLSForm\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    e2e\modules.spec.js:2:1 › crear módulos, insertar elementos y verificar la correspondencia del XLSForm 
+  21 passed (1.8m)

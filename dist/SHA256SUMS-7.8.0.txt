@@ -1,0 +1,2 @@
+c922d873ad0efb3c838a27340d3c07907e1dddcc190d85b75517a6952dee8ea0  survey_ginf-7.8.0-py3-none-any.whl
+f922acfc5661a1677ed1ed125663ace9e52f66eb6fbe3f2cdc16348365400912  survey-ginf-7.8.0-windows.zip

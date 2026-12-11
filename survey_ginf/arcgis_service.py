@@ -69,6 +69,17 @@ class Survey123Service:
         profile: str | None = None,
         save_profile: bool = False,
     ) -> str:
+        from urllib.parse import urlsplit
+        parsed = urlsplit(portal_url)
+        if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+            raise ValueError('El portal debe ser una dirección HTTPS sin credenciales ni parámetros.')
+        import os
+        approved = {host.strip().casefold() for host in os.environ.get('SURVEY_GINF_PORTAL_HOSTS', '').split(',') if host.strip()}
+        host = parsed.hostname.casefold()
+        if host != 'www.arcgis.com' and not host.endswith('.maps.arcgis.com') and host not in approved:
+            raise ValueError('Portal no autorizado. El administrador debe incluir su dominio en SURVEY_GINF_PORTAL_HOSTS.')
+        self.gis = None
+        self.manager = None
         GIS, SurveyManager = self._imports()
         if profile and not username and not password:
             self.gis = GIS(profile=profile)
@@ -78,7 +89,11 @@ class Survey123Service:
             self.gis = GIS(url=portal_url, username=username, password=password)
         self.manager = SurveyManager(self.gis)
         me = self.gis.users.me
-        return getattr(me, "username", str(me))
+        if me is None or not getattr(me, "username", None):
+            self.gis = None
+            self.manager = None
+            raise RuntimeError("ArcGIS did not establish an authenticated session")
+        return me.username
 
     def _require(self):
         if self.gis is None or self.manager is None:
@@ -87,8 +102,10 @@ class Survey123Service:
     def list_surveys(self) -> list[SurveyInfo]:
         self._require()
         result: list[SurveyInfo] = []
-        for survey in self.manager.surveys:
-            p = survey.properties
+        # Listing metadata must not open every form's related feature services.
+        owner = self.gis.users.me.username.replace('\\', '\\\\').replace('"', '\\"')
+        query = f'type:"Form" AND NOT tags:"noxlsform" AND NOT tags:"draft" AND NOT typekeywords:"draft" AND owner:"{owner}"'
+        for p in self.gis.content.search(query=query, max_items=10000, outside_org=False):
             result.append(SurveyInfo(
                 item_id=str(p.get("id")),
                 title=str(p.get("title")),
@@ -135,6 +152,21 @@ class Survey123Service:
             raise ValueError(f"El item {source_item_id} no es de tipo Form: {source.type}")
         return source
 
+    def download_editable_project(self, source_item_id: str) -> bytes:
+        """Download a read-only working copy; never creates or updates portal items."""
+        source = self._source_item(source_item_id)
+        with tempfile.TemporaryDirectory(prefix="survey_ginf_edit_") as directory:
+            destination = Path(directory).resolve()
+            downloaded = source.download(save_path=str(destination), file_name="project.zip")
+            if not downloaded:
+                raise ValueError('ArcGIS no devolvió el proyecto del formulario.')
+            package = Path(downloaded).resolve()
+            if destination not in package.parents or not package.is_file():
+                raise ValueError('ArcGIS devolvió una ruta de descarga no válida.')
+            if not 0 < package.stat().st_size <= 25 * 1024 * 1024:
+                raise ValueError('El proyecto supera 25 MB. Descárguelo desde Connect para revisar sus archivos de apoyo.')
+            return package.read_bytes()
+
     def _extract_source(self, source, tmp: Path) -> tuple[Path, dict | None, Path, Path]:
         downloaded = source.download(save_path=str(tmp), file_name=f"{source.id}.zip")
         if not downloaded:
@@ -143,13 +175,18 @@ class Survey123Service:
         extract = tmp / "source"
         extract.mkdir(parents=True, exist_ok=True)
         try:
-            with zipfile.ZipFile(package) as zf:
+            from .survey_project import safe_archive
+            if package.stat().st_size > 60 * 1024 * 1024:
+                raise ValueError('El paquete ArcGIS supera 60 MB.')
+            with safe_archive(package.read_bytes()) as zf:
                 root = extract.resolve()
                 for member in zf.infolist():
                     target = (extract / member.filename).resolve()
                     if target != root and root not in target.parents:
                         raise RuntimeError(f"ZIP Survey123 contiene ruta insegura: {member.filename}")
                 zf.extractall(extract)
+        except ValueError as exc:
+            raise RuntimeError("ZIP Survey123 contiene ruta insegura o supera los límites de seguridad.") from exc
         except zipfile.BadZipFile as exc:
             raise RuntimeError("El item Form descargado no es un ZIP Survey123 valido.") from exc
 
@@ -201,8 +238,7 @@ class Survey123Service:
             warnings.extend(report.compatibility_notes)
             if source_info is None:
                 warnings.append("No se encontro archivo .info; Inbox, Sent, mapas y ajustes avanzados deberan revisarse en la copia.")
-            if not use_js_projection:
-                warnings.append("La copia esta configurada para postprocesar coord_x/coord_y en EPSG:9377 fuera del formulario.")
+            warnings.append("X/Y se calculan con fórmulas nativas, sin scripts externos.")
             return OnlinePreflight(str(source.id), str(source.title), report, list(dict.fromkeys(warnings)))
 
     def prepare_release_candidate(self, source_item_id: str, territory: TerritoryResolver, output_dir: str | Path, **kwargs):
@@ -233,6 +269,8 @@ class Survey123Service:
         Use ``prepare_release_candidate`` y ``publish_release_candidate``. Solo existe para
         recuperación técnica explícita y nunca se expone en el flujo normal.
         """
+        if unsafe_bypass_governance:
+            raise RuntimeError("CONTROL_DISTRITAL_OBLIGATORIO: la ruta directa no puede omitir el expediente; prepare un Release Candidate.")
         if not unsafe_bypass_governance:
             raise RuntimeError(
                 "RUTA_DIRECTA_DESHABILITADA_V7_1: use Release Candidate -> aprobación -> publicación"
@@ -318,7 +356,6 @@ class Survey123Service:
                 warnings.append("No se encontro un archivo .info reutilizable; revise Inbox, Sent, mapas y otros ajustes de Survey123.")
             warnings.append("La comparticion no se copia automaticamente: revise grupos/publico antes de uso productivo.")
             warnings.append("La copia queda administrada por el XLSForm publicado para los componentes gestionados por Connect/Studio.")
-            if use_js_projection:
-                warnings.append("coord_x/coord_y usan JavaScript local: utilice este modo solo dentro de la misma organizacion, no en surveys publicos.")
+            warnings.append("X/Y se calculan con fórmulas nativas; compruebe el destino elegido en Survey123.")
 
             return CopyResult(str(source.id), new_id, title, report, list(dict.fromkeys(warnings)))

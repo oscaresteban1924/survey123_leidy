@@ -1,7 +1,7 @@
 {
   "name": "survey-ginf-web",
   "private": true,
-  "version": "7.2.3",
+  "version": "7.43.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,10 +10,12 @@
   },
   "dependencies": {
     "@vitejs/plugin-react": "6.1.0",
-    "vite": "8.2.2",
-    "typescript": "7.0.2",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "typescript": "7.0.2",
+    "vite": "8.2.4"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
 }

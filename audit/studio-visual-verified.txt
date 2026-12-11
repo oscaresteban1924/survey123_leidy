@@ -1,0 +1,16 @@
+[WebServer] INFO:     Started server process [55380]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8766 (Press CTRL+C to quit)
+
+Running 5 tests using 1 worker
+
+(node:54412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 e2e\interface.spec.js:4:1 › inicio permite buscar trabajo, retomar adaptación y navegar con teclado en móvil (965ms)
+  ok 2 e2e\interface.spec.js:35:1 › una consulta fallida ofrece recuperación sin presentar una lista vacía como resultado (501ms)
+  ok 3 e2e\interface.spec.js:50:1 › los errores no desaparecen antes de poder leerlos y se pueden cerrar (7.3s)
+  ok 4 e2e\interface.spec.js:63:1 › importar desde inicio abre el editor sin recorrer pantallas intermedias (702ms)
+  ok 5 e2e\studio.spec.js:2:1 › guía contextual, comparación y restablecimiento conservan el trabajo (1.5s)
+
+  5 passed (14.4s)

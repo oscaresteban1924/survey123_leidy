@@ -154,6 +154,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     rp = sub.add_parser("release-prepare", help="Crear Release Candidate Survey123 sin mutar ArcGIS")
     _add_catalog_args(rp); _add_arcgis_auth(rp); rp.add_argument("--source-item-id", required=True); rp.add_argument("--out", required=True)
+    rp.add_argument("--capture-profile", choices=["new", "historical"], default="new", help="new exige controles prospectivos; historical conserva el perfil de compatibilidad")
     rp.add_argument("--prepared-by", default=getpass.getuser()); rp.add_argument("--capture-target", choices=["HYBRID", "MOBILE", "WEB"], default="HYBRID")
     rp.add_argument("--public", action="store_true"); rp.add_argument("--gps-threshold", type=float); rp.add_argument("--gps-block", action="store_true"); rp.add_argument("--manzana-aplica", action="store_true")
     rv = sub.add_parser("release-verify", help="Verificar hashes y bloqueadores de Release Candidate")
@@ -255,7 +256,7 @@ def main(argv: list[str] | None = None) -> int:
         svc = _connect_service(args)
         rc = svc.prepare_release_candidate(args.source_item_id, territory, args.out, manzana_aplica=args.manzana_aplica, use_js_projection=not args.public,
                                            gps_accuracy_threshold=args.gps_threshold, gps_accuracy_block=args.gps_block,
-                                           capture_target=args.capture_target, prepared_by=args.prepared_by)
+                                           capture_target=args.capture_target, prepared_by=args.prepared_by, strict_prospective=args.capture_profile == "new")
         print(rc.zip_path); return 0 if rc.status == "READY" else 2
     return 2
 

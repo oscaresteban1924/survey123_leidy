@@ -1,0 +1,53 @@
+[WebServer] INFO:     Started server process [12456]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8766 (Press CTRL+C to quit)
+
+Running 5 tests using 1 worker
+
+(node:26776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 e2e\interface.spec.js:4:1 › inicio permite buscar trabajo, retomar adaptación y navegar con teclado en móvil (45.3s)
+(node:33352) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 e2e\interface.spec.js:35:1 › una consulta fallida ofrece recuperación sin presentar una lista vacía como resultado (474ms)
+  ok 3 e2e\interface.spec.js:50:1 › los errores no desaparecen antes de poder leerlos y se pueden cerrar (7.4s)
+  ok 4 e2e\interface.spec.js:63:1 › importar desde inicio abre el editor sin recorrer pantallas intermedias (652ms)
+  ok 5 e2e\studio.spec.js:2:1 › guía contextual, comparación y restablecimiento conservan el trabajo (1.5s)
+
+
+  1) e2e\interface.spec.js:4:1 › inicio permite buscar trabajo, retomar adaptación y navegar con teclado en móvil 
+
+    Test timeout of 45000ms exceeded.
+
+    Error: locator.focus: Test timeout of 45000ms exceeded.
+    Call log:
+      - waiting for getByRole('link', { name: 'Saltar al contenido principal' })
+
+
+      14 |   await page.getByRole('button', { name: 'Limpiar búsqueda' }).click()
+      15 |   await expect(projects.getByRole('button', { name: /Retomar adaptación/ })).toBeVisible()
+    > 16 |   await page.getByRole('link', { name: 'Saltar al contenido principal' }).focus()
+         |                                                                           ^
+      17 |   await page.keyboard.press('Enter')
+      18 |   await expect(page.locator('#main-content')).toBeFocused()
+      19 |   await page.screenshot({ path: info.outputPath('inicio-7110-escritorio.png'), fullPage: true })
+        at D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\web\e2e\interface.spec.js:16:75
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\interface-inicio-permite-b-f4f61-avegar-con-teclado-en-móvil\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\interface-inicio-permite-b-f4f61-avegar-con-teclado-en-móvil\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\interface-inicio-permite-b-f4f61-avegar-con-teclado-en-móvil\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\interface-inicio-permite-b-f4f61-avegar-con-teclado-en-móvil\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    e2e\interface.spec.js:4:1 › inicio permite buscar trabajo, retomar adaptación y navegar con teclado en móvil 
+  4 passed (59.7s)

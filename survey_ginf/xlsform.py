@@ -3,10 +3,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 import csv
+import math
 import os
 import re
 import tempfile
 import zipfile
+from xml.etree import ElementTree
 
 from openpyxl import load_workbook
 
@@ -30,7 +32,17 @@ def _normalize_xlsx_archive(path: Path) -> None:
                 info.compress_type = zipfile.ZIP_DEFLATED
                 info.create_system = 3
                 info.external_attr = (0o100644 & 0xFFFF) << 16
-                target.writestr(info, source.read(member.filename), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+                data = source.read(member.filename)
+                if member.filename == "docProps/core.xml":
+                    # openpyxl también cambia la hora dentro del XML al guardar.
+                    # La fecha de preparación real queda en RELEASE_MANIFEST.json.
+                    # xsi:type contiene el QName dcterms:W3CDTF: conservar su prefijo.
+                    ElementTree.register_namespace("dcterms", "http://purl.org/dc/terms/")
+                    core = ElementTree.fromstring(data)
+                    for modified in core.findall("{http://purl.org/dc/terms/}modified"):
+                        modified.text = "1980-01-01T00:00:00Z"
+                    data = ElementTree.tostring(core, encoding="utf-8")
+                target.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
         os.replace(tmp, path)
     finally:
         if tmp.exists(): tmp.unlink()
@@ -337,12 +349,12 @@ def patch_xlsform(
     names = set(by_name)
 
     capture_target = str(capture_target or "HYBRID").upper()
-    if capture_target not in {"HYBRID", "MOBILE", "WEB"}:
+    if capture_target not in {"HYBRID", "MOBILE", "WEB", "FIELD"}:
         raise ValueError(f"capture_target invalido: {capture_target}")
-    report = PatchReport(output_xlsx, media_dir, scripts_dir, js_projection=use_js_projection, capture_target=capture_target)
+    report = PatchReport(output_xlsx, media_dir, scripts_dir, js_projection=False, capture_target=capture_target)
     if capture_target == "HYBRID":
         report.compatibility_notes.append("Modelo comun para Survey123 Mobile/field y web: dispositivo se registra mediante userAgent; deviceid no se exige porque no esta soportado en web.")
-    elif capture_target == "MOBILE":
+    elif capture_target in {"MOBILE", "FIELD"}:
         report.compatibility_notes.append("Perfil Mobile/field: se captura deviceid y propiedades tecnicas del dispositivo.")
     else:
         report.compatibility_notes.append("Perfil Web: deviceid no se inserta; dispositivo se registra mediante userAgent y version de app web.")
@@ -418,19 +430,6 @@ def patch_xlsform(
         survey.cell(row=row, column=sh["readonly"], value="yes")
         # position mejora la captura al abrir desde Inbox/Drafts/relevancia; sigue siendo solo lectura.
         survey.cell(row=row, column=sh["default"], value="position")
-        if gps_accuracy_threshold is not None:
-            threshold = float(gps_accuracy_threshold)
-            if threshold <= 0:
-                report.blockers.append("UMBRAL_GPS_INVALIDO")
-            else:
-                survey.cell(row=row, column=sh["body::accuracyThreshold"], value=threshold)
-                expr = f"pulldata('@geopoint',.,'horizontalAccuracy') <= {threshold}"
-                if gps_accuracy_block:
-                    survey.cell(row=row, column=sh["constraint"], value=expr)
-                    survey.cell(row=row, column=sh["constraint_message"], value=f"La precision horizontal debe ser <= {threshold:g} m.")
-                else:
-                    survey.cell(row=row, column=sh["bind::esri:warning"], value=expr)
-                    survey.cell(row=row, column=sh["bind::esri:warning_message"], value=f"Precision GPS superior a {threshold:g} m; espere una mejor posicion si el proyecto lo exige.")
         if geopoint["name"] not in report.updated_fields:
             report.updated_fields.append(geopoint["name"])
     elif geopoint is None:
@@ -442,6 +441,22 @@ def patch_xlsform(
         report.warnings.append(
             "El formulario no tenia pregunta espacial; se agrego 'ubicacion_gps' obligatorio y de solo lectura para captura del dispositivo."
         )
+    if geopoint and geopoint["type"].lower().startswith("geopoint") and gps_accuracy_threshold is not None:
+        row = int(geopoint["row"])
+        threshold = float(gps_accuracy_threshold)
+        if not math.isfinite(threshold) or threshold <= 0:
+            report.blockers.append("UMBRAL_GPS_INVALIDO")
+        else:
+            survey.cell(row=row, column=sh["body::accuracyThreshold"], value=threshold)
+            expr = f"pulldata('@geopoint',.,'horizontalAccuracy') <= {threshold}"
+            if gps_accuracy_block:
+                original = str(survey.cell(row=row, column=sh["constraint"]).value or "").strip()
+                combined = expr if not original or original == expr else f"({original}) and ({expr})"
+                survey.cell(row=row, column=sh["constraint"], value=combined)
+                survey.cell(row=row, column=sh["constraint_message"], value=(str(survey.cell(row=row, column=sh["constraint_message"]).value or "").strip() + f" La precision horizontal debe ser <= {threshold} m.").strip())
+            else:
+                survey.cell(row=row, column=sh["bind::esri:warning"], value=expr)
+                survey.cell(row=row, column=sh["bind::esri:warning_message"], value=f"Precision GPS superior a {threshold:g} m; espere una mejor posicion si el proyecto lo exige.")
     report.geopoint = geopoint["name"] if geopoint else None
 
     # Detectar preguntas territoriales originales (no las calculadas GINF).
@@ -507,9 +522,6 @@ def patch_xlsform(
         writer.writeheader()
         writer.writerows(territory_rows)
 
-    if use_js_projection:
-        (scripts_dir / "origen_nacional.js").write_text(JS_ORIGEN_NACIONAL, encoding="utf-8")
-
     # --- Metadatos automaticos ---
     start_existing = next((r for r in records if r["type"].lower() == "start"), None)
     end_existing = next((r for r in records if r["type"].lower() == "end"), None)
@@ -525,7 +537,7 @@ def patch_xlsform(
     # V7 distingue apps. Survey123 documenta deviceid para Mobile/field, pero no
     # para la web app. userAgent y appVersion permiten una evidencia automatica
     # compatible con web y Mobile sin exponer un campo editable.
-    if capture_target == "MOBILE":
+    if capture_target in {"MOBILE", "FIELD"}:
         if dev_existing and dev_existing["name"] != "disposit":
             upsert({
                 "type": "calculate", "name": "disposit", "label": "Dispositivo Utilizado",
@@ -577,10 +589,12 @@ def patch_xlsform(
         "bind::esri:fieldType": "esriFieldTypeString", "bind::esri:fieldLength": 8,
     }, enforce=True)
     upsert({
-        "type": "calculate", "name": "hr_fin", "label": "Hora Fin",
-        "calculation": f"format-date(${{{end_name}}},'%H:%M:%S')",
-        "bind::esri:fieldType": "esriFieldTypeString", "bind::esri:fieldLength": 8,
+        "type": "end", "name": "hr_fin", "label": "Hora final de captura",
+        "calculation": "", "bind::esri:fieldType": "esriFieldTypeDate", "bind::esri:fieldLength": "",
+        "readonly": "", "relevant": "", "default": "", "required": "", "constraint": "",
     }, enforce=True)
+    report.warnings.append('hr_fin es fecha/hora nativa end. Si el servicio anterior lo almacena como texto, planifique la migración; no elimine registros al republicar.')
+
 
     # Territorio normalizado sin pulldata() de CSV. En la generacion Survey123
     # Studio/Mobile 2026 esa funcion aun no esta soportada. Generamos expresiones
@@ -648,29 +662,9 @@ def patch_xlsform(
         "type": "calculate", "name": "latitud", "label": "Latitud",
         "calculation": f"round(pulldata('@geopoint',${{{g}}},'y'),6)", "bind::esri:fieldType": "esriFieldTypeDouble",
     }, enforce=True)
-    if use_js_projection:
-        upsert({
-            "type": "calculate", "name": "coord_x", "label": "Coordenada X",
-            "calculation": "pulldata('@javascript','origen_nacional.js','x9377',${longitud},${latitud})",
-            "bind::esri:fieldType": "esriFieldTypeDouble",
-        }, enforce=True)
-        upsert({
-            "type": "calculate", "name": "coord_y", "label": "Coordenada Y",
-            "calculation": "pulldata('@javascript','origen_nacional.js','y9377',${longitud},${latitud})",
-            "bind::esri:fieldType": "esriFieldTypeDouble",
-        }, enforce=True)
-    else:
-        upsert({
-            "type": "calculate", "name": "coord_x", "label": "Coordenada X", "calculation": "''",
-            "bind::esri:fieldType": "esriFieldTypeDouble",
-        }, enforce=True)
-        upsert({
-            "type": "calculate", "name": "coord_y", "label": "Coordenada Y", "calculation": "''",
-            "bind::esri:fieldType": "esriFieldTypeDouble",
-        }, enforce=True)
-        report.warnings.append(
-            "Proyeccion JS deshabilitada: coord_x/coord_y quedan para postproceso Python. Esto evita una funcion no soportada en encuestas publicas."
-        )
+    from .district_template import projection_rows
+    for definition in projection_rows(g):
+        upsert(definition, enforce=True)
 
     # Manzana y observaciones: se reutiliza equivalencia clara; si no, se crea campo controlado.
     manz = _candidate(records, ("manzana",), require_select=False)
@@ -722,27 +716,22 @@ def patch_xlsform(
         "type": "calculate", "name": "ginf_cat", "label": "Huella catalogo territorial",
         "calculation": f"'{territory.catalog_fingerprint}'", "bind::esri:fieldType": "esriFieldTypeString", "bind::esri:fieldLength": 40,
     }, enforce=True)
-    control_device = "DEVICEID" if capture_target == "MOBILE" else "USERAGENT"
+    control_device = "DEVICEID" if capture_target in {"MOBILE", "FIELD"} else "USERAGENT"
     upsert({
         "type": "calculate", "name": "ginf_ctrl", "label": "Control captura GINF",
         "calculation": f"'GPS_READONLY|START_END_METADATA|{control_device}|TARGET_{capture_target}'",
         "bind::esri:fieldType": "esriFieldTypeString", "bind::esri:fieldLength": 120,
     }, enforce=True)
 
-    if use_js_projection:
-        report.prospective_status = "MODELO_CONTROLADO_ORGANIZACIONAL"
-    else:
-        report.prospective_status = "POSTPROCESO_EPSG9377_REQUERIDO"
-        report.warnings.append(
-            "La encuesta no usa JavaScript para EPSG:9377; coord_x/coord_y se completan en postproceso y la captura no es autocontenida respecto a esos dos atributos."
-        )
+    report.prospective_status = "MODELO_NATIVO_EPSG9377"
+    report.compatibility_notes.append('X/Y calculados en XLSForm sin JavaScript ni postproceso. El parámetro antiguo use_js_projection ya no cambia el cálculo.')
 
     output_xlsx.parent.mkdir(parents=True, exist_ok=True)
     wb.save(output_xlsx)
     wb.close()
     _normalize_xlsx_archive(output_xlsx)
 
-    compatibility = scan_xlsform(output_xlsx, target=capture_target, public=not use_js_projection)
+    compatibility = scan_xlsform(output_xlsx, target=capture_target, public=False)
     report.compatibility_issues = [x.__dict__ for x in compatibility.issues]
     for issue in compatibility.blockers:
         code = issue.code

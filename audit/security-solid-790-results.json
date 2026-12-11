@@ -1,0 +1,129 @@
+{
+  "unauthenticated_access": {
+    "latest_status": 200,
+    "discovers_session": true,
+    "response_read_status": 200,
+    "reads_synthetic_data": true,
+    "mutation_status": 200
+  },
+  "existing_controls": {
+    "untrusted_origin": 403,
+    "untrusted_host": 400,
+    "csp_present": true
+  },
+  "backup_record_path_escape": {
+    "restore_status": 200,
+    "download_status": 200,
+    "escaped_session_root": true,
+    "platform": "win32"
+  },
+  "non_atomic_restore": {
+    "status": 500,
+    "sessions_added": 1,
+    "original_session_intact": true,
+    "partial_session_becomes_latest": true
+  },
+  "unbounded_sessions_small_probe": {
+    "requests": 20,
+    "successful": 20,
+    "sessions_added": 20
+  },
+  "regex_resource_exhaustion": [
+    {
+      "pattern": "a+",
+      "timed_out": false,
+      "seconds": 0.003661600057967007
+    },
+    {
+      "pattern": "(a+)+$",
+      "timed_out": true,
+      "limit_seconds": 2
+    }
+  ],
+  "solid_metrics": [
+    {
+      "file": "web_api.py",
+      "lines": 1587,
+      "largest_functions": [
+        [
+          1120,
+          "create_api",
+          465
+        ],
+        [
+          62,
+          "run_pipeline",
+          1057
+        ],
+        [
+          59,
+          "analyze",
+          930
+        ]
+      ]
+    },
+    {
+      "file": "project_extensions.py",
+      "lines": 282,
+      "largest_functions": [
+        [
+          159,
+          "register_extension_routes",
+          124
+        ],
+        [
+          36,
+          "correct_responses",
+          160
+        ],
+        [
+          26,
+          "check_relations",
+          198
+        ]
+      ]
+    },
+    {
+      "file": "project_workflow.py",
+      "lines": 246,
+      "largest_functions": [
+        [
+          100,
+          "register_project_routes",
+          147
+        ],
+        [
+          39,
+          "summary",
+          106
+        ],
+        [
+          28,
+          "resolve",
+          38
+        ]
+      ]
+    },
+    {
+      "file": "workspace_guidance.py",
+      "lines": 101,
+      "largest_functions": [
+        [
+          46,
+          "register_guidance_routes",
+          56
+        ],
+        [
+          19,
+          "test_plan",
+          11
+        ],
+        [
+          12,
+          "guidance",
+          68
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+import {test,expect} from '@playwright/test'
+
+test('metadatos: plantilla, carga, revisión y navegación móvil',async({page,request},info)=>{
+ const session=await(await request.post('/api/sessions')).json()
+ await page.addInitScript(id=>localStorage.setItem('survey-ginf-session-id',id),session.id)
+ await page.goto('/')
+ await page.locator('.sidebar').getByRole('button',{name:'Gestión de metadatos',exact:true}).click()
+ await expect(page.getByRole('heading',{name:'Gestión de metadatos',exact:true})).toBeVisible()
+ await page.getByRole('button',{name:'Trabajar con Excel',exact:true}).click()
+ await expect(page.getByRole('link',{name:'Descargar plantilla Excel'})).toBeVisible()
+ const example=await request.get('/api/metadata/resources/example')
+ await page.getByLabel('Excel y archivos de apoyo').setInputFiles({name:'ejemplo.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:await example.body()})
+ await page.getByRole('button',{name:'Cargar y revisar Excel'}).click()
+ // The supplied workbook is 13 MB; parsing can exceed Playwright's default 5 seconds on CI.
+ await expect(page.getByText('1 capas · 4 contactos · 6 campos documentados · 5 valores de dominio')).toBeVisible({timeout:30000})
+ await page.getByRole('button',{name:'Continuar a la simulación'}).click()
+ await expect(page.getByRole('button',{name:'Simular cambios sin guardar'})).toBeDisabled()
+ await page.evaluate(()=>window.scrollTo(0,0))
+ await page.screenshot({path:info.outputPath('metadatos-escritorio.png'),fullPage:true})
+ await page.setViewportSize({width:390,height:900})
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
+ await page.getByText('Guía de revisión y 44 criterios del paquete',{exact:true}).click()
+ await page.getByLabel('Buscar un criterio').fill('linaje')
+ await expect(page.locator('.metadata-reference tbody tr')).toHaveCount(1)
+ await page.evaluate(()=>window.scrollTo(0,0))
+ await page.screenshot({path:info.outputPath('metadatos-movil.png'),fullPage:true})
+})

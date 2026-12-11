@@ -1,0 +1,45 @@
+[WebServer] INFO:     Started server process [63756]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8766 (Press CTRL+C to quit)
+
+Running 24 tests using 1 worker
+
+(node:38864) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 e2e\builder-limits.spec.js:2:1 › límites, vista previa y protección de dependencias del constructor (2.6s)
+  ok  2 e2e\connect-controls.spec.js:3:1 › catálogo Connect, registros independientes y exportación de fórmulas (3.8s)
+  ok  3 e2e\design-extensions.spec.js:3:1 › anidar, traducir, filtrar opciones y mantener separados los registros (4.6s)
+  ok  4 e2e\designer.spec.js:3:1 › crear encuesta: guía, bloqueos, vista previa, exportación real y recuperación (6.9s)
+  ok  5 e2e\experience.spec.js:3:1 › preparar archivos en tres pasos y conservar el avance al cambiar de sección (6.6s)
+  ok  6 e2e\interface.spec.js:4:1 › inicio permite buscar trabajo, retomar adaptación y navegar con teclado en móvil (1.6s)
+  ok  7 e2e\interface.spec.js:35:1 › una consulta fallida ofrece recuperación sin presentar una lista vacía como resultado (748ms)
+  ok  8 e2e\interface.spec.js:50:1 › los errores no desaparecen antes de poder leerlos y se pueden cerrar (7.5s)
+  ok  9 e2e\interface.spec.js:63:1 › importar desde inicio abre el editor sin recorrer pantallas intermedias (1.2s)
+  ok 10 e2e\live-preview.spec.js:2:1 › vista previa visible desde el proyecto y accesible durante los cuatro pasos (4.5s)
+  ok 11 e2e\local-adaptation.spec.js:3:1 › adaptar XLSForm complejo conserva reglas y muestra comparación antes de descargar (1.5s)
+  ok 12 e2e\modules.spec.js:2:1 › crear módulos, insertar elementos y verificar la correspondencia del XLSForm (6.7s)
+  ok 13 e2e\project-workflow.spec.js:3:1 › proyecto completo, regla guiada, respuestas corregidas y revisión vinculada (4.9s)
+  ok 14 e2e\review.spec.js:3:1 › editar invalida aprobación y aplicar crea una entrega recuperable (9.7s)
+  ok 15 e2e\security.spec.js:3:1 › launcher fragment authenticates requests and downloads without injected headers (778ms)
+  ok 16 e2e\studio.spec.js:2:1 › guía contextual, comparación y restablecimiento conservan el trabajo (3.2s)
+  ok 17 e2e\survey-wizard.spec.js:41:1 › Survey123 guiado exige verificación y otra persona antes de publicar (portal simulado) (2.3s)
+  ok 18 e2e\survey-wizard.spec.js:75:1 › la verificación fallida conserva el formulario y bloquea la aprobación (1.2s)
+  ok 19 e2e\survey-wizard.spec.js:85:1 › fallo de conexión visible y contraseña retirada de la pantalla (989ms)
+  ok 20 e2e\z-design-recovery.spec.js:3:1 › condiciones encadenadas y guardado automático (15.7s)
+[WebServer] Exception in callback _ProactorBasePipeTransport._call_connection_lost()
+[WebServer] handle: <Handle _ProactorBasePipeTransport._call_connection_lost()>
+[WebServer] Traceback (most recent call last):
+[WebServer]   File "C:\Python314\Lib\asyncio\events.py", line 94, in _run
+[WebServer]     self._context.run(self._callback, *self._args)
+[WebServer]     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[WebServer]   File "C:\Python314\Lib\asyncio\proactor_events.py", line 165, in _call_connection_lost
+[WebServer]     self._sock.shutdown(socket.SHUT_RDWR)
+[WebServer]     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+[WebServer] ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+  ok 21 e2e\zz-project-tools.spec.js:4:1 › reanudar adaptación, corregir sin perder original y recuperar respaldo (8.3s)
+  ok 22 e2e\zz-project-tools.spec.js:60:1 › tablas anidadas orientan la corrección de vínculos (5.2s)
+  ok 23 e2e\zzz-workspace-guidance.spec.js:4:1 › siguiente paso, error en otra página y requisitos con evidencia (8.3s)
+  ok 24 e2e\zzz-workspace-guidance.spec.js:56:1 › adaptar por objetivos conserva textos y recupera la tarea desde el inicio (3.4s)
+
+  24 passed (2.0m)

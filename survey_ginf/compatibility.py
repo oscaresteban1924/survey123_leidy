@@ -77,7 +77,7 @@ def scan_xlsform(path: str | Path, target: str = "HYBRID", public: bool = False)
     feature; it is an explicit release gate for known high-risk incompatibilities.
     """
     target = str(target or "HYBRID").upper()
-    if target not in {"HYBRID", "MOBILE", "WEB"}:
+    if target not in {"HYBRID", "MOBILE", "WEB", "FIELD"}:
         raise ValueError(f"capture target invalido: {target}")
 
     wb = load_workbook(Path(path), data_only=False, read_only=False)
@@ -94,7 +94,7 @@ def scan_xlsform(path: str | Path, target: str = "HYBRID", public: bool = False)
         x for x in h
         if x.lower() in {
             "calculation", "default", "relevant", "constraint", "bind::esri:warning",
-            "choice_filter", "required", "readonly"
+            "choice_filter", "required", "readonly", "body::esri:visible"
         }
     ]
 

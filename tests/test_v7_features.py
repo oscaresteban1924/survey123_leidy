@@ -96,8 +96,9 @@ class TestV7(unittest.TestCase):
             self.assertTrue(archived.exists()); self.assertEqual(file_sha256(archived),source_hash)
             output=Path(manifest.iloc[0]["salida"])
             standardized=pd.read_excel(output,sheet_name="datos_estandar")
-            original_sheet=pd.read_excel(output,sheet_name="datos_originales")
+            original_sheet=pd.read_excel(output,sheet_name="datos_originales",dtype=object)
             pd.testing.assert_frame_equal(original_sheet,loaded,check_dtype=False)
+            self.assertEqual(original_sheet["codigo_con_ceros"].tolist(), ["00123", "00456"])
             for column in loaded.columns:
                 self.assertIn(f"orig__{column}",standardized.columns)
 

@@ -1,0 +1,106 @@
+[WebServer] INFO:     Started server process [62360]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8766 (Press CTRL+C to quit)
+
+Running 25 tests using 1 worker
+
+(node:47500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 e2e\builder-limits.spec.js:2:1 › límites, vista previa y protección de dependencias del constructor (1.6s)
+  ok  2 e2e\connect-controls.spec.js:3:1 › catálogo Connect, registros independientes y exportación de fórmulas (2.8s)
+  x   3 e2e\connect-video-recovery.spec.js:3:1 › recuperar un diseño anterior con video sin perder su archivo (1.1s)
+(node:41080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   4 e2e\design-extensions.spec.js:3:1 › anidar, traducir, filtrar opciones y mantener separados los registros (2.0m)
+(node:54212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  5 e2e\designer.spec.js:3:1 › crear encuesta: guía, bloqueos, vista previa, exportación real y recuperación (4.1s)
+  ok  6 e2e\experience.spec.js:3:1 › preparar archivos en tres pasos y conservar el avance al cambiar de sección (4.7s)
+  ok  7 e2e\interface.spec.js:4:1 › inicio permite buscar trabajo, retomar adaptación y navegar con teclado en móvil (1.0s)
+  ok  8 e2e\interface.spec.js:35:1 › una consulta fallida ofrece recuperación sin presentar una lista vacía como resultado (507ms)
+  ok  9 e2e\interface.spec.js:50:1 › los errores no desaparecen antes de poder leerlos y se pueden cerrar (7.4s)
+  ok 10 e2e\interface.spec.js:63:1 › importar desde inicio abre el editor sin recorrer pantallas intermedias (780ms)
+  ok 11 e2e\live-preview.spec.js:2:1 › vista previa visible desde el proyecto y accesible durante los cuatro pasos (2.8s)
+  ok 12 e2e\local-adaptation.spec.js:3:1 › adaptar XLSForm complejo conserva reglas y muestra comparación antes de descargar (1.1s)
+  ok 13 e2e\modules.spec.js:2:1 › crear módulos, insertar elementos y verificar la correspondencia del XLSForm (3.8s)
+  ok 14 e2e\project-workflow.spec.js:3:1 › proyecto completo, regla guiada, respuestas corregidas y revisión vinculada (3.3s)
+  ok 15 e2e\review.spec.js:3:1 › editar invalida aprobación y aplicar crea una entrega recuperable (5.2s)
+  ok 16 e2e\security.spec.js:3:1 › launcher fragment authenticates requests and downloads without injected headers (546ms)
+  ok 17 e2e\studio.spec.js:2:1 › guía contextual, comparación y restablecimiento conservan el trabajo (1.8s)
+  ok 18 e2e\survey-wizard.spec.js:41:1 › Survey123 guiado exige verificación y otra persona antes de publicar (portal simulado) (1.5s)
+  ok 19 e2e\survey-wizard.spec.js:75:1 › la verificación fallida conserva el formulario y bloquea la aprobación (737ms)
+  ok 20 e2e\survey-wizard.spec.js:85:1 › fallo de conexión visible y contraseña retirada de la pantalla (623ms)
+  ok 21 e2e\z-design-recovery.spec.js:3:1 › condiciones encadenadas y guardado automático (10.7s)
+  ok 22 e2e\zz-project-tools.spec.js:4:1 › reanudar adaptación, corregir sin perder original y recuperar respaldo (4.0s)
+  ok 23 e2e\zz-project-tools.spec.js:60:1 › tablas anidadas orientan la corrección de vínculos (2.6s)
+  ok 24 e2e\zzz-workspace-guidance.spec.js:4:1 › siguiente paso, error en otra página y requisitos con evidencia (3.6s)
+  ok 25 e2e\zzz-workspace-guidance.spec.js:56:1 › adaptar por objetivos conserva textos y recupera la tarea desde el inicio (1.5s)
+
+
+  1) e2e\connect-video-recovery.spec.js:3:1 › recuperar un diseño anterior con video sin perder su archivo
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "user_test.mp4"
+
+      16 |  await page.getByRole('button',{name:'Guardar y revisar requisitos'}).click()
+      17 |  const saved=await(await request.get(base)).json()
+    > 18 |  expect(saved.design.questions[0].media_video).toBe('')
+         |                                                ^
+      19 |  expect(saved.design.resources[0].name).toBe('user_test.mp4')
+      20 | })
+      21 |
+        at D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\web\e2e\connect-video-recovery.spec.js:18:48
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\connect-video-recovery-rec-c547b-video-sin-perder-su-archivo\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\connect-video-recovery-rec-c547b-video-sin-perder-su-archivo\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\connect-video-recovery-rec-c547b-video-sin-perder-su-archivo\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\connect-video-recovery-rec-c547b-video-sin-perder-su-archivo\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e\design-extensions.spec.js:3:1 › anidar, traducir, filtrar opciones y mantener separados los registros
+
+    Test timeout of 120000ms exceeded.
+
+    Error: locator.check: Test timeout of 120000ms exceeded.
+    Call log:
+      - waiting for locator('.module-editor').first().getByRole('checkbox', { name: 'Mostrar este módulo en una página', exact: true })
+
+
+      20 |  await page.locator('.module-editor > summary').nth(0).click()
+      21 |  await page.getByLabel('Cantidad de registros por expresión 1',{exact:true}).fill('${q_count}')
+    > 22 |  await page.locator('.module-editor').nth(0).getByRole('checkbox',{name:'Mostrar este módulo en una página',exact:true}).check()
+         |                                                                                                                          ^
+      23 |  const district=page.getByRole('article',{name:'Editar pregunta 3',exact:true})
+      24 |  await district.getByText('Opciones que dependen de otra respuesta',{exact:true}).click()
+      25 |  await page.getByLabel('Lista principal 3',{exact:true}).selectOption('q_city')
+        at D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\web\e2e\design-extensions.spec.js:22:122
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\design-extensions-anidar-t-8682d-ner-separados-los-registros\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\design-extensions-anidar-t-8682d-ner-separados-los-registros\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\design-extensions-anidar-t-8682d-ner-separados-los-registros\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\design-extensions-anidar-t-8682d-ner-separados-los-registros\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    e2e\connect-video-recovery.spec.js:3:1 › recuperar un diseño anterior con video sin perder su archivo
+    e2e\design-extensions.spec.js:3:1 › anidar, traducir, filtrar opciones y mantener separados los registros
+  23 passed (3.3m)

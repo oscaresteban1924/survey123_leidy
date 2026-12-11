@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .branding import add_report_cover
 from pathlib import Path
 from datetime import datetime, timezone
 import html
@@ -52,5 +53,7 @@ def generate_html_report(output_dir: str | Path, report_path: str | Path | None 
 <h2>Interpretación</h2><p class="muted">El quality score sirve para priorizar revisión; no sustituye la evaluación de conformidad. En históricos, la existencia de un valor no demuestra por sí sola que los campos automáticos hayan sido capturados sin manipulación. El control dual V7 y la atestación SHA-256 aportan trazabilidad técnica, pero los nombres de actor locales no equivalen a identidad corporativa ni firma digital certificada.</p>
 </main></body></html>'''
     report = Path(report_path) if report_path else out / "REPORTE_EJECUTIVO_GINF.html"
-    report.write_text(body, encoding="utf-8")
+    report.write_text(add_report_cover(body, "Reporte ejecutivo", "Resultados del procesamiento y revisión de datos"), encoding="utf-8")
+    from .district_policy import prepare_report_dossier
+    prepare_report_dossier(report.parent, "Reporte ejecutivo", str(manifest.get('run_id') or 'reporte'))
     return report

@@ -56,6 +56,8 @@ def attest_run(output_dir: str | Path, *, actor: str = "local") -> Path:
     if not manifest_path.exists():
         raise FileNotFoundError(manifest_path)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    from .district_policy import prepare_report_dossier
+    prepare_report_dossier(root, "Resultados y evidencia de ejecución", str(manifest.get('run_id') or 'ejecucion'))
     return _write_attestation(root, {
         "format": RUN_FORMAT,
         "scope": ".",
@@ -74,6 +76,8 @@ def attest_delivery(delivery_dir: str | Path, manifest: dict[str, Any], *, actor
     index = root / "INDICE_ENTREGA_GINF.json"
     if not index.is_file():
         raise FileNotFoundError(index)
+    from .district_policy import require_product
+    require_product(root)
     return _write_attestation(root, {
         "format": DELIVERY_FORMAT,
         "scope": ".",

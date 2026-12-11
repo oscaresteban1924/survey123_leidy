@@ -1,0 +1,36 @@
+import {test,expect} from '@playwright/test'
+
+test('crear base vacía y organizar preguntas desde sus bloques',async({page,request},info)=>{
+ const session=await(await request.post('/api/sessions')).json(),base=`/api/sessions/${session.id}/designer`
+ await page.addInitScript(id=>localStorage.setItem('survey-ginf-session-id',id),session.id)
+ await page.goto('/')
+ await page.getByRole('button',{name:'Crear encuesta',exact:true}).click()
+ await page.getByRole('button',{name:'Ir a: Crear preguntas',exact:true}).click()
+ await page.getByRole('button',{name:'+ Crear bloque',exact:true}).click()
+ await expect(page.getByLabel('Nombre del bloque 1',{exact:true})).toHaveValue('Sección 1')
+ await page.getByLabel('Nombre del bloque 1',{exact:true}).fill('Datos de la visita')
+ await page.getByRole('button',{name:'Agregar pregunta a este bloque',exact:true}).click()
+ await page.getByPlaceholder('Ejemplo: ¿En qué estado se encuentra el lugar?').fill('¿Qué observó?')
+ await page.getByRole('button',{name:'Agregar a la encuesta',exact:true}).click()
+ await expect.poll(async()=> (await(await request.get(base)).json()).design.questions.length).toBe(1)
+ let saved=(await(await request.get(base)).json()).design
+ expect(saved.questions[0].module).toBe(saved.modules[0].id)
+ expect(saved.modules[0].label).toBe('Datos de la visita')
+ await page.getByRole('button',{name:'Editar: ¿Qué observó?',exact:true}).click()
+ await page.getByLabel('Texto de la pregunta 1',{exact:true}).fill('Describa la visita')
+ await page.getByRole('button',{name:'+ Crear bloque',exact:true}).click()
+ await page.getByLabel('Nombre del bloque 2',{exact:true}).fill('Seguimiento')
+ await expect(page.getByRole('status').filter({hasText:'Las nuevas preguntas'})).toContainText('Seguimiento')
+ await expect.poll(async()=> (await(await request.get(base)).json()).design.modules.length).toBe(2)
+ await page.setViewportSize({width:390,height:844})
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
+ await page.screenshot({path:info.outputPath('bloques-movil.png'),fullPage:true})
+ await page.reload()
+ await page.getByRole('button',{name:'Menú',exact:true}).click()
+ await page.getByRole('button',{name:'Crear encuesta',exact:true}).click()
+ await page.getByRole('button',{name:'Ir a: Crear preguntas',exact:true}).click()
+ await expect(page.getByText('Datos de la visita · 1 elementos',{exact:true})).toBeVisible()
+ saved=(await(await request.get(base)).json()).design
+ expect(saved.questions[0].label).toBe('Describa la visita')
+ expect(saved.modules[1].label).toBe('Seguimiento')
+})

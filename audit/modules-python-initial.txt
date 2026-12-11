@@ -1,0 +1,31 @@
+......................F                                                  [100%]
+================================== FAILURES ===================================
+________ test_legacy_fingerprint_only_matches_without_new_constraints _________
+
+    def test_legacy_fingerprint_only_matches_without_new_constraints():
+        import hashlib
+        import json
+        from survey_ginf.survey_builder import compatible_design_hashes
+        original=design(Question(id='q_a',label='Dato'))
+        legacy=original.model_dump()
+        for field in ('min_length','max_length','min_selections','max_selections','constraint_message'):
+            legacy['questions'][0].pop(field)
+        old_hash=hashlib.sha256(json.dumps(legacy,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+>       assert old_hash in compatible_design_hashes(original)
+E       AssertionError: assert '040f7697fd4f242094dfc742d8e42602c11e8bdcf54ac18323d00138d9f17882' in {'22edd08eb6fa3f3b3c9573eab874dfb4a277f2ea76247938d7aca6f5d89ad7cb', '321ba7927c7c63fb5c37065d2c64162733e8aece933031f4b8aeb0b247243353', '92e66d42463cb0e492b48b4372a6d00b8eaaf2c91ae79334cbecf96258e3e0c0'}
+E        +  where {'22edd08eb6fa3f3b3c9573eab874dfb4a277f2ea76247938d7aca6f5d89ad7cb', '321ba7927c7c63fb5c37065d2c64162733e8aece933031f4b8aeb0b247243353', '92e66d42463cb0e492b48b4372a6d00b8eaaf2c91ae79334cbecf96258e3e0c0'} = <function compatible_design_hashes at 0x0000021C49772DA0>(SurveyDesign(title='Controles', purpose='Prueba', author='Ana', capture_target='MOBILE', audience='organization', accu...=None, max_selections=None, constraint_message='', show_if='', show_value=None, module='', appearance='')], modules=[]))
+
+tests\test_builder_limits.py:57: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+.venv\Lib\site-packages\starlette\testclient.py:53
+  D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\.venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_builder_limits.py::test_legacy_fingerprint_only_matches_without_new_constraints
+1 failed, 22 passed, 2 warnings in 4.83s

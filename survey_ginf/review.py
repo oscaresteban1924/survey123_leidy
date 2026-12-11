@@ -4,13 +4,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from datetime import datetime, timezone
 import getpass
+import hashlib
+from io import BytesIO
 import json
+import tempfile
 
 import numpy as np
 import pandas as pd
 from pyproj import Transformer
 
 from .governance import GovernanceLedger
+from .custom_rules import CustomRule, RulePack, apply_rulepack
 from .io_utils import file_sha256, write_normalized_xlsx, write_safe_csv, write_safe_excel_sheet
 from .policy import QualityPolicy
 from .quality import evaluate_quality
@@ -51,7 +55,7 @@ def write_review_queue(items: list[tuple], output_dir: str | Path) -> Path:
         # El batch V7.2.1 entrega rutas para limitar el pico de RAM. Mantiene
         # compatibilidad con callers antiguos que todavía entregan DataFrames.
         if data is None:
-            data = pd.read_excel(output_path, sheet_name="datos_estandar")
+            data = pd.read_excel(output_path, sheet_name="datos_estandar", dtype=object, keep_default_na=False, na_values=[""])
         if audit is None:
             audit_path = Path(item[7]) if len(item) > 7 and item[7] else output_path.with_name(f"{output_path.stem}_auditoria.csv")
             audit = pd.read_csv(audit_path, encoding="utf-8-sig")
@@ -155,19 +159,23 @@ def _apply_coordinate_pair(row: pd.Series, data: pd.DataFrame, idx: int, changed
             changed.update({"longitud", "latitud"})
 
 
-def apply_review_queue(
+def _stage_review_queue(
     queue_path: str | Path,
     territory: TerritoryResolver,
     *,
     policy: QualityPolicy | None = None,
     ledger: GovernanceLedger | None = None,
     actor: str | None = None,
+    _queue_bytes: bytes | None = None,
+    staging: Path,
+    destination: Path,
 ) -> ReviewApplyResult:
     """Aplica decisiones a COPIAS revisadas; nunca reescribe los artefactos normalizados base."""
     queue_path = Path(queue_path)
-    policy = policy or QualityPolicy()
     actor = actor or getpass.getuser()
-    q = pd.read_excel(queue_path, sheet_name="revision")
+    queue_bytes = queue_path.read_bytes() if _queue_bytes is None else _queue_bytes
+    queue_sha = hashlib.sha256(queue_bytes).hexdigest()
+    q = pd.read_excel(BytesIO(queue_bytes), sheet_name="revision", dtype=object, keep_default_na=False, na_values=[""])
     if q.empty:
         raise ValueError("La cola de revision esta vacia")
     q["decision"] = q["decision"].fillna("PENDIENTE").astype(str).str.strip().str.upper()
@@ -178,22 +186,50 @@ def apply_review_queue(
     receipts: list[dict[str, object]] = []
     outputs: list[Path] = []
     applied = approved = discarded = pending = 0
+    contexts: dict[str, dict] = {}
     for output_file, group in q.groupby("output_file", dropna=False):
         output = Path(str(output_file))
         if not output.exists():
             raise FileNotFoundError(f"No existe artefacto base: {output}")
         expected_hashes = {str(x) for x in group["output_sha256"].dropna().astype(str) if str(x)}
-        actual_hash = file_sha256(output)
-        if expected_hashes and actual_hash not in expected_hashes:
+        base_bytes = output.read_bytes()
+        actual_hash = hashlib.sha256(base_bytes).hexdigest()
+        if expected_hashes != {actual_hash}:
             raise RuntimeError(f"El artefacto {output.name} cambio desde que se genero la cola; no se aplican decisiones")
 
-        data = pd.read_excel(output, sheet_name="datos_estandar")
-        old_audit = pd.read_excel(output, sheet_name="auditoria")
+        data = pd.read_excel(BytesIO(base_bytes), sheet_name="datos_estandar", dtype=object, keep_default_na=False, na_values=[""])
+        old_audit = pd.read_excel(BytesIO(base_bytes), sheet_name="auditoria")
         try:
-            meta = pd.read_excel(output, sheet_name="metadatos")
+            meta = pd.read_excel(BytesIO(base_bytes), sheet_name="metadatos")
             metadata = {str(k): str(v) for k, v in zip(meta.iloc[:,0], meta.iloc[:,1])}
         except Exception:
             metadata = {}
+        context_text = metadata.get("review_context_json")
+        effective_policy = policy or QualityPolicy()
+        rulepack = RulePack()
+        manzana_aplica = False
+        if context_text:
+            context = json.loads(context_text)
+            effective_policy = QualityPolicy(**context["policy"])
+            raw_pack = dict(context["rulepack"])
+            raw_pack["rules"] = tuple(CustomRule(**rule) for rule in raw_pack["rules"])
+            rulepack = RulePack(**raw_pack)
+            manzana_aplica = bool(context["manzana_aplica"])
+            if context["catalog_fingerprint"] != territory.catalog_fingerprint:
+                raise RuntimeError("El catálogo cambió desde el procesamiento original")
+            if policy is not None and policy.fingerprint != effective_policy.fingerprint:
+                raise RuntimeError("La política de revisión no coincide con la original")
+        else:
+            # Artefactos antiguos: nunca borrar reglas que no podemos reconstruir.
+            custom = old_audit.get("custom_rules", pd.Series(dtype=str)).fillna("").astype(str)
+            if (~custom.isin(["", "-", "'-"])).any():
+                raise RuntimeError("Falta el contexto de reglas original; regenere el artefacto antes de revisar")
+        for key, expected in (("policy_fingerprint", effective_policy.fingerprint),
+                              ("rulepack_fingerprint", rulepack.fingerprint)):
+            if metadata.get(key) and metadata[key] != expected:
+                raise RuntimeError(f"El contexto de revisión no coincide: {key}")
+        contexts[str(output)] = {"policy": effective_policy.as_dict(), "rulepack": rulepack.as_dict(),
+                                 "manzana_aplica": manzana_aplica}
         if data["id_enc"].astype(str).duplicated().any():
             raise RuntimeError(f"{output.name}: id_enc duplicado; no es seguro aplicar cola por ID")
         id_to_idx = {str(v): i for i, v in data["id_enc"].items()}
@@ -209,8 +245,8 @@ def apply_review_queue(
             if rid not in id_to_idx:
                 raise KeyError(f"record_id {rid} no existe en {output.name}")
             idx = id_to_idx[rid]
-            justification = str(row.get("justificacion_revision") or "").strip()
-            reviewer = str(row.get("revisor") or actor).strip() or actor
+            justification = "" if _blank(row.get("justificacion_revision")) else str(row["justificacion_revision"]).strip()
+            reviewer = actor if _blank(row.get("revisor")) else str(row["revisor"]).strip()
             if not justification:
                 raise ValueError(f"{output.name}/{rid}: toda decision no pendiente exige justificacion")
             if decision == "APROBAR_SIN_CAMBIO":
@@ -241,20 +277,26 @@ def apply_review_queue(
                              "decision": decision, "justificacion": justification, "revisor": reviewer,
                              "ts_utc": datetime.now(timezone.utc).isoformat()})
 
-        quality = evaluate_quality(data, provenance, territory, policy=policy, capture_mode="HISTORICAL_EXPORT")
+        quality = evaluate_quality(data, provenance, territory, policy=effective_policy,
+                                   manzana_aplica=manzana_aplica, capture_mode="HISTORICAL_EXPORT")
+        quality.rows, _, hits = apply_rulepack(data, quality.rows, rulepack)
+        if not hits.empty and (hits["row_index"].isna() & hits["severity"].eq("ERROR")).any():
+            raise RuntimeError("RULEPACK_SCHEMA_ERROR: reglas originales no evaluables")
         quality.rows["decision_humana"] = [decisions_by_id.get(str(v), ("", "", ""))[0] for v in data["id_enc"]]
         quality.rows["justificacion_humana"] = [decisions_by_id.get(str(v), ("", "", ""))[1] for v in data["id_enc"]]
         quality.rows["revisor"] = [decisions_by_id.get(str(v), ("", "", ""))[2] for v in data["id_enc"]]
 
-        revised = output.with_name(output.stem + "_REVISADO.xlsx")
+        source_id = hashlib.sha256(str(output.resolve()).encode()).hexdigest()[:16]
+        revised = staging / f"{output.stem[:60]}_{source_id}_REVISADO.xlsx"
         metadata.update({
-            "review_queue": str(queue_path), "review_queue_sha256": file_sha256(queue_path),
+            "review_queue": str(queue_path), "review_queue_sha256": queue_sha,
             "base_output": str(output), "base_output_sha256": actual_hash,
-            "policy_fingerprint_revision": policy.fingerprint,
+            "policy_fingerprint_revision": effective_policy.fingerprint,
+            "rulepack_fingerprint_revision": rulepack.fingerprint,
             "revision_actor": actor, "revision_ts_utc": datetime.now(timezone.utc).isoformat(),
         })
         try:
-            original = pd.read_excel(output, sheet_name="datos_originales")
+            original = pd.read_excel(BytesIO(base_bytes), sheet_name="datos_originales", dtype=object, keep_default_na=False, na_values=[""])
         except ValueError:
             original = None
         write_normalized_xlsx(data, revised, quality.rows, metadata=metadata, original=original)
@@ -264,17 +306,49 @@ def apply_review_queue(
                 write_safe_excel_sheet(
                     pd.DataFrame(exclusions), writer, index=False, sheet_name="exclusiones_propuestas"
                 )
-        outputs.append(revised)
-        if ledger:
-            ledger.append("REVIEW_APPLIED", {"base": str(output), "base_sha256": actual_hash,
-                         "revised": str(revised), "revised_sha256": file_sha256(revised),
-                         "decisions": len(decisions_by_id), "policy_fingerprint": policy.fingerprint}, actor=actor)
-
-    receipt_csv = queue_path.with_name("RECIBO_REVISION_GINF.csv")
-    receipt_json = queue_path.with_name("RECIBO_REVISION_GINF.json")
+        outputs.append(destination / revised.name)
+    receipt_csv = staging / "RECIBO_REVISION_GINF.csv"
+    receipt_json = staging / "RECIBO_REVISION_GINF.json"
     write_safe_csv(pd.DataFrame(receipts), receipt_csv, index=False, encoding="utf-8-sig")
-    receipt_json.write_text(json.dumps({"queue": str(queue_path), "queue_sha256": file_sha256(queue_path),
-        "policy": policy.as_dict(), "applied": applied, "approved_without_change": approved,
+    policies = {context["policy"]["fingerprint"]: context["policy"] for context in contexts.values()}
+    receipt_json.write_text(json.dumps({"queue": str(queue_path), "queue_sha256": queue_sha,
+        "policy": next(iter(policies.values())) if len(policies) == 1 else None,
+        "contexts": contexts, "applied": applied, "approved_without_change": approved,
         "discard_proposals": discarded, "pending": pending, "outputs": [str(x) for x in outputs],
+        "outputs_sha256": {str(path): file_sha256(staging / path.name) for path in outputs},
         "decisions": receipts}, ensure_ascii=False, indent=2), encoding="utf-8")
-    return ReviewApplyResult(receipt_csv, receipt_json, outputs, applied, approved, discarded, pending)
+    return ReviewApplyResult(destination / receipt_csv.name, destination / receipt_json.name, outputs, applied, approved, discarded, pending)
+
+
+def apply_review_queue(
+    queue_path: str | Path,
+    territory: TerritoryResolver,
+    *,
+    policy: QualityPolicy | None = None,
+    ledger: GovernanceLedger | None = None,
+    actor: str | None = None,
+    _queue_bytes: bytes | None = None,
+) -> ReviewApplyResult:
+    """Confirma juntas las salidas y su recibo; nunca reemplaza una revisión anterior."""
+    queue_path = Path(queue_path)
+    snapshot = queue_path.read_bytes() if _queue_bytes is None else _queue_bytes
+    identity = hashlib.sha256(snapshot).hexdigest()
+    destination = queue_path.parent / f"REVISION_{identity[:24]}"
+    with tempfile.TemporaryDirectory(prefix=".review-stage-", dir=queue_path.parent) as temporary:
+        staging = Path(temporary) / "result"
+        staging.mkdir()
+        result = _stage_review_queue(
+            queue_path, territory, policy=policy, actor=actor, _queue_bytes=snapshot,
+            staging=staging, destination=destination,
+        )
+        if destination.exists():
+            raise RuntimeError("La revisión ya fue aplicada; sus resultados no se sobrescriben")
+        # Un solo rename en el mismo volumen hace visibles resultados y recibos juntos.
+        staging.rename(destination)
+    if ledger:
+        ledger.append("REVIEW_APPLIED", {
+            "queue_sha256": identity, "receipt": str(result.receipt_json),
+            "receipt_sha256": file_sha256(result.receipt_json),
+            "outputs_sha256": {str(path): file_sha256(path) for path in result.outputs},
+        }, actor=actor or getpass.getuser())
+    return result

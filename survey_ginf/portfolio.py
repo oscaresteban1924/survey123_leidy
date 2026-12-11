@@ -58,4 +58,6 @@ def scan_survey_portfolio(
                "errors":int((frame.get("status",pd.Series(dtype=str))=="ERROR").sum()) if not frame.empty else 0,
                "rows":rows}
     js=out/"PORTAFOLIO_SURVEY123_GINF.json"; js.write_text(json.dumps(payload,ensure_ascii=False,indent=2),encoding="utf-8")
+    from .district_policy import prepare_report_dossier
+    prepare_report_dossier(out, "Diagnóstico del portafolio Survey123", "portafolio")
     return csv,js,frame

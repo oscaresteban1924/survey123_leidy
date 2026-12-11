@@ -1,0 +1,18 @@
+
+Running 13 tests using 1 worker
+
+  ok  1 e2e\designer.spec.js:3:1 › crear encuesta: guía, bloqueos, vista previa, exportación real y recuperación (2.4s)
+  ok  2 e2e\experience.spec.js:3:1 › preparar archivos en tres pasos y conservar el avance al cambiar de sección (2.8s)
+  ok  3 e2e\local-adaptation.spec.js:3:1 › adaptar XLSForm complejo conserva reglas y muestra comparación antes de descargar (723ms)
+  ok  4 e2e\project-workflow.spec.js:3:1 › proyecto completo, regla guiada, respuestas corregidas y revisión vinculada (1.9s)
+  ok  5 e2e\review.spec.js:3:1 › editar invalida aprobación y aplicar crea una entrega recuperable (3.2s)
+  ok  6 e2e\survey-wizard.spec.js:41:1 › Survey123 guiado exige verificación y otra persona antes de publicar (portal simulado) (1.3s)
+  ok  7 e2e\survey-wizard.spec.js:74:1 › la verificación fallida conserva el formulario y bloquea la aprobación (641ms)
+  ok  8 e2e\survey-wizard.spec.js:84:1 › fallo de conexión visible y contraseña retirada de la pantalla (425ms)
+  ok  9 e2e\z-design-recovery.spec.js:3:1 › condiciones encadenadas y guardado automático (6.1s)
+  ok 10 e2e\zz-project-tools.spec.js:4:1 › reanudar adaptación, corregir sin perder original y recuperar respaldo (2.0s)
+  ok 11 e2e\zz-project-tools.spec.js:55:1 › tablas anidadas orientan la corrección de vínculos (1.2s)
+  ok 12 e2e\zzz-workspace-guidance.spec.js:4:1 › siguiente paso, error en otra página y requisitos con evidencia (1.7s)
+  ok 13 e2e\zzz-workspace-guidance.spec.js:55:1 › adaptar por objetivos conserva textos y recupera la tarea desde el inicio (842ms)
+
+  13 passed (29.3s)

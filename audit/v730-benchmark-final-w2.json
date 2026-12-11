@@ -1,0 +1,13 @@
+{
+  "pipeline_seconds": 23.48062669998035,
+  "processed": 2,
+  "blocked": 0,
+  "synthetic": true,
+  "rows_per_file": 2000,
+  "files": 2,
+  "workers": 2,
+  "peak_rss_mib": 258.7,
+  "wall_seconds": 25.36,
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.14.6"
+}

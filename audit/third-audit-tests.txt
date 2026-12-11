@@ -1,0 +1,98 @@
+Solicitudes concurrentes, resultados y formularios: ['form-2', 'form-1'] ['form-1', 'form-2']
+FReceta cambiada, estado y valor: APPROVED DATO NO APROBADO
+FBase verificada y antes presentado al aprobador: original VALOR ANTERIOR FALSO
+FValor guardado B, respuesta de aplicación y valor aplicado: True DECISIÓN A
+FPaquete que vio el aprobador / paquete aprobado: 68fde38180d4e2b045b87ae818b1bf8fc21aed9d23ed1f99b6e4df989c381764 f1df244555ed0c8d52afe4d3b33c1d9d7efff2f34309698570b46b6ca04b5a73
+FFFÚltima ejecución guardada / recuperada: C:\Users\ingos\AppData\Local\Temp\pytest-of-ingos\pytest-10\test_restart_does_not_select_u0\web\48cfb61a6e3c4025add381e9ad38c39c\resultados\ejecuciones\complete C:\Users\ingos\AppData\Local\Temp\pytest-of-ingos\pytest-10\test_restart_does_not_select_u0\web\48cfb61a6e3c4025add381e9ad38c39c\resultados\ejecuciones\incomplete
+F...
+================================== FAILURES ===================================
+______________ test_concurrent_publications_create_only_one_form ______________
+audit\third_audit_cases.py:54: in test_concurrent_publications_create_only_one_form
+    assert len(created) == 1, 'Dos formularios del mismo candidato aprobado'
+E   AssertionError: Dos formularios del mismo candidato aprobado
+E   assert 2 == 1
+E    +  where 2 = len(['form-1', 'form-2'])
+__________________ test_modified_approved_recipe_is_rejected __________________
+audit\third_audit_cases.py:78: in test_modified_approved_recipe_is_rejected
+    assert False, 'Se procesó una receta alterada con aprobación y hash antiguos'
+E   AssertionError: Se procesó una receta alterada con aprobación y hash antiguos
+E   assert False
+_____________ test_review_diff_before_value_matches_verified_base _____________
+audit\third_audit_cases.py:97: in test_review_diff_before_value_matches_verified_base
+    assert before == actual, 'El diff confía en actual__ editable sin cotejar la base'
+E   AssertionError: El diff confía en actual__ editable sin cotejar la base
+E   assert 'VALOR ANTERIOR FALSO' == 'original'
+E     
+E     - original
+E     + VALOR ANTERIOR FALSO
+____________ test_saving_new_decisions_invalidates_approved_packet ____________
+audit\third_audit_cases.py:146: in test_saving_new_decisions_invalidates_approved_packet
+    assert False, 'Debe solicitar aprobación de la cola nueva antes de aplicar'
+E   AssertionError: Debe solicitar aprobación de la cola nueva antes de aplicar
+E   assert False
+______________ test_approval_is_bound_to_packet_seen_by_reviewer ______________
+audit\third_audit_cases.py:163: in test_approval_is_bound_to_packet_seen_by_reviewer
+    assert False, 'El servidor ignora la identidad enviada y aprueba el paquete vigente B'
+E   AssertionError: El servidor ignora la identidad enviada y aprueba el paquete vigente B
+E   assert False
+_________ test_corrupt_session_does_not_prevent_app_start[metadata0] __________
+audit\third_audit_cases.py:172: in test_corrupt_session_does_not_prevent_app_start
+    app = create_api(tmp_path / 'web')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+survey_ginf\web_api.py:368: in create_api
+    store = SessionStore(root)
+            ^^^^^^^^^^^^^^^^^^
+survey_ginf\web_api.py:120: in __init__
+    self._load_existing()
+survey_ginf\web_api.py:159: in _load_existing
+    state.workers = max(1, min(8, int(metadata.get("workers", 2))))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: invalid literal for int() with base 10: 'inválido'
+
+During handling of the above exception, another exception occurred:
+audit\third_audit_cases.py:174: in test_corrupt_session_does_not_prevent_app_start
+    pytest.fail(f'Una sesión corrupta impide iniciar toda la API: {type(exc).__name__}: {exc}')
+E   Failed: Una sesión corrupta impide iniciar toda la API: ValueError: invalid literal for int() with base 10: 'inválido'
+_________ test_corrupt_session_does_not_prevent_app_start[metadata1] __________
+audit\third_audit_cases.py:172: in test_corrupt_session_does_not_prevent_app_start
+    app = create_api(tmp_path / 'web')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+survey_ginf\web_api.py:368: in create_api
+    store = SessionStore(root)
+            ^^^^^^^^^^^^^^^^^^
+survey_ginf\web_api.py:120: in __init__
+    self._load_existing()
+survey_ginf\web_api.py:159: in _load_existing
+    state.workers = max(1, min(8, int(metadata.get("workers", 2))))
+                                      ^^^^^^^^^^^^
+E   AttributeError: 'list' object has no attribute 'get'
+
+During handling of the above exception, another exception occurred:
+audit\third_audit_cases.py:174: in test_corrupt_session_does_not_prevent_app_start
+    pytest.fail(f'Una sesión corrupta impide iniciar toda la API: {type(exc).__name__}: {exc}')
+E   Failed: Una sesión corrupta impide iniciar toda la API: AttributeError: 'list' object has no attribute 'get'
+_________________ test_restart_does_not_select_unfinished_run _________________
+audit\third_audit_cases.py:199: in test_restart_does_not_select_unfinished_run
+    assert recovered.latest_run_dir == complete
+E   AssertionError: assert WindowsPath('C:/Users/ingos/AppData/Local/Temp/pytest-of-ingos/pytest-10/test_restart_does_not_select_u0/web/48cfb61a6e3c4025add381e9ad38c39c/resultados/ejecuciones/incomplete') == WindowsPath('C:/Users/ingos/AppData/Local/Temp/pytest-of-ingos/pytest-10/test_restart_does_not_select_u0/web/48cfb61a6e3c4025add381e9ad38c39c/resultados/ejecuciones/complete')
+E    +  where WindowsPath('C:/Users/ingos/AppData/Local/Temp/pytest-of-ingos/pytest-10/test_restart_does_not_select_u0/web/48cfb61a6e3c4025add381e9ad38c39c/resultados/ejecuciones/incomplete') = SessionState(id='48cfb61a6e3c4025add381e9ad38c39c', root=WindowsPath('C:/Users/ingos/AppData/Local/Temp/pytest-of-ingo...pe=True, policy_path=None, rules_path=None, lock=<unlocked _thread.RLock object owner=0 count=0 at 0x00000167C86B11D0>).latest_run_dir
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+.venv\Lib\site-packages\starlette\testclient.py:53
+  D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\.venv\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED audit/third_audit_cases.py::test_concurrent_publications_create_only_one_form
+FAILED audit/third_audit_cases.py::test_modified_approved_recipe_is_rejected
+FAILED audit/third_audit_cases.py::test_review_diff_before_value_matches_verified_base
+FAILED audit/third_audit_cases.py::test_saving_new_decisions_invalidates_approved_packet
+FAILED audit/third_audit_cases.py::test_approval_is_bound_to_packet_seen_by_reviewer
+FAILED audit/third_audit_cases.py::test_corrupt_session_does_not_prevent_app_start[metadata0]
+FAILED audit/third_audit_cases.py::test_corrupt_session_does_not_prevent_app_start[metadata1]
+FAILED audit/third_audit_cases.py::test_restart_does_not_select_unfinished_run
+8 failed, 3 passed, 2 warnings in 14.22s

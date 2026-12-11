@@ -1,0 +1,24 @@
+{
+  "added_gps": {
+    "constraint": null,
+    "accuracy": null,
+    "blockers": [],
+    "release_status": "READY"
+  },
+  "existing_gps": {
+    "constraint": "pulldata('@geopoint',.,'horizontalAccuracy') <= 5.0",
+    "accuracy": 5,
+    "blockers": [],
+    "release_status": "READY"
+  },
+  "rounding": {
+    "minimum": 1.234567,
+    "maximum": 1.234568,
+    "generated": ". >= 1.23457 and . <= 1.23457"
+  },
+  "save_before_corruption": 200,
+  "receipt_corruption": {
+    "get": 500,
+    "save": 500
+  }
+}

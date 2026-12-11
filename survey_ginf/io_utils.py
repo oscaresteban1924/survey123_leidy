@@ -83,6 +83,23 @@ def _excel_call(func, *args, **kwargs):
         return func(*args, **kwargs)
 
 
+def read_excel_typed(path, sheet_name=0):
+    """Preserve Excel cell types: pandas can merge bools and integers in object columns."""
+    if Path(path).suffix.lower() != '.xlsx':
+        return _excel_call(pd.read_excel, path, sheet_name=sheet_name, dtype=object, keep_default_na=False, na_values=[''])
+    from openpyxl import load_workbook
+    headers=list(_excel_call(pd.read_excel, path, sheet_name=sheet_name, nrows=0).columns)
+    book=load_workbook(path, read_only=True, data_only=True)
+    try:
+        sheet=book.worksheets[sheet_name] if isinstance(sheet_name,int) else book[sheet_name]
+        rows=[list(row[:len(headers)]) for row in sheet.iter_rows(min_row=2,values_only=True)]
+        while rows and all(v is None for v in rows[-1]):
+            rows.pop()
+        return pd.DataFrame([[float('nan') if v is None or v=='' else v for v in row] for row in rows],columns=headers,dtype=object)
+    finally:
+        book.close()
+
+
 def read_table(path: str | Path, sheet_name: str | int | None = "AUTO") -> pd.DataFrame:
     """Lee Excel/CSV/SHP ZIP y conserva metadatos trazables de la fuente."""
     path = Path(path)
@@ -94,7 +111,7 @@ def read_table(path: str | Path, sheet_name: str | int | None = "AUTO") -> pd.Da
         return read_shapefile_table(path)
     if suffix in {".xlsx", ".xls"}:
         if sheet_name not in {None, "AUTO"}:
-            df = _excel_call(pd.read_excel, path, sheet_name=sheet_name)
+            df = read_excel_typed(path, sheet_name)
             df.attrs["source_sheet"] = sheet_name
             return df
         xls = _excel_call(pd.ExcelFile, path)
@@ -115,19 +132,20 @@ def read_table(path: str | Path, sheet_name: str | int | None = "AUTO") -> pd.Da
             if score > best_score:
                 best_score = score
                 best_name = name
-        df = _excel_call(pd.read_excel, path, sheet_name=best_name)
+        df = read_excel_typed(path, best_name)
         df.attrs["source_sheet"] = best_name
+        df.attrs["available_sheets"] = sheet_names
         return df
 
     for encoding in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
         try:
-            df = pd.read_csv(path, encoding=encoding, skip_blank_lines=True)
+            df = pd.read_csv(path, encoding=encoding, skip_blank_lines=True, dtype=object, keep_default_na=False, na_values=[""])
             df.attrs["source_sheet"] = "CSV"
             df.attrs["source_encoding"] = encoding
             return df
         except UnicodeDecodeError:
             continue
-    df = pd.read_csv(path, encoding="latin-1", skip_blank_lines=True)
+    df = pd.read_csv(path, encoding="latin-1", skip_blank_lines=True, dtype=object, keep_default_na=False, na_values=[""])
     df.attrs["source_sheet"] = "CSV"
     df.attrs["source_encoding"] = "latin-1"
     return df

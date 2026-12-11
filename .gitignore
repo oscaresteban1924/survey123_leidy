@@ -11,3 +11,15 @@ dist/rejected-obsolete/
 .pytest_cache/
 .coverage
 htmlcov/
+audit/browser-bootstrap/
+web/test-results/
+web/playwright-report/
+.release-venv/
+config/staging.local.json
+validation/staging-live/
+
+.venv-arcgis/
+
+# Local survey outputs and generated release history
+/outputs/
+/dist/

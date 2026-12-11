@@ -33,7 +33,7 @@ class RecipeRecord:
 
     @property
     def approved(self) -> bool:
-        return self.status == "APPROVED"
+        return self.status == "APPROVED" and self.recipe_sha256 == recipe_sha256(self.recipe)
 
     def as_dict(self) -> dict:
         return {
@@ -86,13 +86,17 @@ class RecipeStore:
         raw = json.loads(path.read_text(encoding="utf-8"))
         if isinstance(raw, dict) and "recipe" in raw:
             recipe = MappingRecipe.from_dict(raw.get("recipe") or {})
+            stored_sha = raw.get("recipe_sha256")
+            if stored_sha and stored_sha != recipe_sha256(recipe):
+                raise ValueError(f"RECETA_ALTERADA: {path.name}; vuelva a revisar y aprobar el mapeo")
             return RecipeRecord(
                 fingerprint=str(raw.get("fingerprint") or fingerprint), recipe=recipe,
-                status=str(raw.get("status") or "DRAFT"), semantic_signature=raw.get("semantic_signature"),
+                status=str(raw.get("status") or "DRAFT") if stored_sha else "LEGACY_UNAPPROVED",
+                semantic_signature=raw.get("semantic_signature"),
                 catalog_fingerprint=raw.get("catalog_fingerprint"), approved_at=raw.get("approved_at"),
                 approved_by=raw.get("approved_by"), approval_note=raw.get("approval_note"), app_version=str(raw.get("app_version") or APP_VERSION),
                 confidence=dict(raw.get("confidence") or {}), notes=dict(raw.get("notes") or {}),
-                recipe_sha256=raw.get("recipe_sha256") or recipe_sha256(recipe),
+                recipe_sha256=stored_sha,
                 supersedes_sha256=raw.get("supersedes_sha256"),
             )
         return RecipeRecord(fingerprint=fingerprint, recipe=MappingRecipe.from_dict(raw),

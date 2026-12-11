@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\selftest.py", line 292, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\selftest.py", line 99, in main
+    assert APP_VERSION == "7.2.3"
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

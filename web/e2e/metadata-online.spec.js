@@ -1,0 +1,36 @@
+import {test,expect} from '@playwright/test'
+
+test('ArcGIS Online: conexión, paginación, selección y XML con pendientes',async({page},info)=>{
+ const jobs=[];let connected=false
+ const a='a'.repeat(32),b='b'.repeat(32)
+ await page.route('**/metadata',r=>r.fulfill({json:{books:[],jobs}}))
+ await page.route('**/metadata/online',r=>r.fulfill({json:{connected,can_reuse:false}}))
+ await page.route('**/metadata/online/connect',r=>{connected=true;return r.fulfill({json:{connected:true,user:'tester',portal:'https://www.arcgis.com',connection_id:'c'.repeat(32)}})})
+ await page.route('**/metadata/online/search',r=>{const start=r.request().postDataJSON().start;return r.fulfill({json:{connection_id:'c'.repeat(32),items:[{id:start===1?a:b,title:start===1?'Capa con XML':'Mapa sin XML',owner:'tester',type:'Feature Service'}],total:2,next_start:start===1?51:-1}})})
+ await page.route('**/metadata/online/export',r=>{
+  expect(r.request().postDataJSON().item_ids).toEqual([a,b])
+  const job={id:'d'.repeat(32),mode:'online_xml',status:'completed',portal:'https://www.arcgis.com',processed:2,total:2,xml_files:[{id:a}],package_sha256:'sha',rows:[{ID:b,Elemento:'Mapa sin XML',Estado:'Sin XML disponible',Detalle:'No contiene XML.'}]}
+  jobs.push(job);return r.fulfill({json:job})
+ })
+ await page.route('**/metadata/jobs/*/download',r=>r.fulfill({body:'fixture',headers:{'Content-Type':'application/zip','Content-Disposition':'attachment; filename="XML_Online.zip"'}}))
+ await page.goto('/')
+ await page.locator('.sidebar').getByRole('button',{name:'Gestión de metadatos',exact:true}).click()
+ await page.getByRole('button',{name:'ArcGIS Online',exact:true}).click()
+ await page.getByLabel('Usuario para metadatos Online').fill('tester')
+ await page.getByLabel('Contraseña para metadatos Online').fill('test-password')
+ await page.getByRole('button',{name:'Conectar ArcGIS Online',exact:true}).click()
+ await expect(page.getByText('Capa con XML',{exact:true})).toBeVisible()
+ await page.getByRole('button',{name:'Seleccionar resultados cargados'}).click()
+ await page.getByRole('button',{name:'Cargar más resultados'}).click()
+ await page.getByRole('button',{name:'Seleccionar resultados cargados'}).click()
+ await page.getByRole('button',{name:'Preparar XML de ArcGIS Online'}).click()
+ await expect(page.locator('[aria-label="Metadatos de ArcGIS Online"] .metadata-export-result')).toContainText('2 de 2 elementos revisados. 1 XML obtenidos.')
+ const download=page.waitForEvent('download')
+ await page.getByRole('link',{name:'Descargar XML de ArcGIS Online',exact:true}).click()
+ expect((await download).suggestedFilename()).toBe('XML_Online.zip')
+ expect(await page.locator('input[type=password]').evaluateAll(inputs=>inputs.every(input=>!input.value))).toBeTruthy()
+ await page.evaluate(()=>window.scrollTo(0,0))
+ await page.screenshot({path:info.outputPath('metadata-online.png'),fullPage:true})
+ await page.setViewportSize({width:390,height:900})
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
+})

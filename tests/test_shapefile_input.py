@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-from fastapi.testclient import TestClient
+from auth_client import TestClient
 from pyproj import CRS, Transformer
 import shapefile
 

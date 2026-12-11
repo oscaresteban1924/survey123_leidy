@@ -1,0 +1,96 @@
+
+Running 18 tests using 1 worker
+
+  x   1 e2e\designer.spec.js:3:1 › crear encuesta: guía, bloqueos, vista previa, exportación real y recuperación (45.6s)
+  ok  2 e2e\experience.spec.js:3:1 › preparar archivos en tres pasos y conservar el avance al cambiar de sección (4.0s)
+  ok  3 e2e\interface.spec.js:4:1 › inicio permite buscar trabajo, retomar adaptación y navegar con teclado en móvil (922ms)
+  ok  4 e2e\interface.spec.js:35:1 › una consulta fallida ofrece recuperación sin presentar una lista vacía como resultado (473ms)
+  ok  5 e2e\interface.spec.js:50:1 › los errores no desaparecen antes de poder leerlos y se pueden cerrar (7.4s)
+  ok  6 e2e\interface.spec.js:63:1 › importar desde inicio abre el editor sin recorrer pantallas intermedias (663ms)
+  ok  7 e2e\local-adaptation.spec.js:3:1 › adaptar XLSForm complejo conserva reglas y muestra comparación antes de descargar (858ms)
+  ok  8 e2e\project-workflow.spec.js:3:1 › proyecto completo, regla guiada, respuestas corregidas y revisión vinculada (2.5s)
+  ok  9 e2e\review.spec.js:3:1 › editar invalida aprobación y aplicar crea una entrega recuperable (4.3s)
+  ok 10 e2e\security.spec.js:3:1 › launcher fragment authenticates requests and downloads without injected headers (475ms)
+  ok 11 e2e\survey-wizard.spec.js:41:1 › Survey123 guiado exige verificación y otra persona antes de publicar (portal simulado) (1.4s)
+  ok 12 e2e\survey-wizard.spec.js:74:1 › la verificación fallida conserva el formulario y bloquea la aprobación (777ms)
+  ok 13 e2e\survey-wizard.spec.js:84:1 › fallo de conexión visible y contraseña retirada de la pantalla (558ms)
+  ok 14 e2e\z-design-recovery.spec.js:3:1 › condiciones encadenadas y guardado automático (8.0s)
+  ok 15 e2e\zz-project-tools.spec.js:4:1 › reanudar adaptación, corregir sin perder original y recuperar respaldo (3.1s)
+  ok 16 e2e\zz-project-tools.spec.js:57:1 › tablas anidadas orientan la corrección de vínculos (2.1s)
+  x  17 e2e\zzz-workspace-guidance.spec.js:4:1 › siguiente paso, error en otra página y requisitos con evidencia (8.2s)
+  ok 18 e2e\zzz-workspace-guidance.spec.js:56:1 › adaptar por objetivos conserva textos y recupera la tarea desde el inicio (1.5s)
+
+
+  1) e2e\designer.spec.js:3:1 › crear encuesta: guía, bloqueos, vista previa, exportación real y recuperación 
+
+    Test timeout of 45000ms exceeded.
+
+    Error: locator.click: Test timeout of 45000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Crear encuesta', exact: true })
+
+
+      40 |   const response = await request.get(await download.getAttribute('href'))
+      41 |   expect(response.status()).toBe(200)
+    > 42 |   expect(response.headers()['content-type']).toContain('application/zip')
+         |                                                                          ^
+      43 |   await page.reload()
+      44 |   if (await page.getByRole('button',{name:'Menú',exact:true}).isVisible()) await page.getByRole('button',{name:'Menú',exact:true}).click()
+      45 |   await page.getByRole('button', { name: 'Crear encuesta', exact: true }).click()
+        at D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\web\e2e\designer.spec.js:42:75
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\designer-crear-encuesta-gu-83ffe-rtación-real-y-recuperación\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\designer-crear-encuesta-gu-83ffe-rtación-real-y-recuperación\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\designer-crear-encuesta-gu-83ffe-rtación-real-y-recuperación\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\designer-crear-encuesta-gu-83ffe-rtación-real-y-recuperación\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e\zzz-workspace-guidance.spec.js:4:1 › siguiente paso, error en otra página y requisitos con evidencia 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: 'Crear nueva encuesta' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: 'Crear nueva encuesta' }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Crear nueva encuesta' })
+
+
+      50 |   await page.screenshot({path:info.outputPath('encuesta-resumen-mobile.png'),fullPage:true})
+      51 |   await page.getByRole('button',{name:'Volver a mis encuestas'}).click()
+    > 52 |   await expect(page.getByRole('button',{name:'Crear nueva encuesta'})).toBeVisible()
+         |                                                                        ^
+      53 | })
+      54 |
+      55 |
+        at D:\X_PYTHON\A_CODIGOS_ALCALDIA\A_14_SEPTIEMBRE\A_SURVEY_LEIDY\web\e2e\zzz-workspace-guidance.spec.js:52:72
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\zzz-workspace-guidance-sig-ce9b5--y-requisitos-con-evidencia\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\zzz-workspace-guidance-sig-ce9b5--y-requisitos-con-evidencia\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\zzz-workspace-guidance-sig-ce9b5--y-requisitos-con-evidencia\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\zzz-workspace-guidance-sig-ce9b5--y-requisitos-con-evidencia\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    e2e\designer.spec.js:3:1 › crear encuesta: guía, bloqueos, vista previa, exportación real y recuperación 
+    e2e\zzz-workspace-guidance.spec.js:4:1 › siguiente paso, error en otra página y requisitos con evidencia 
+  16 passed (1.7m)

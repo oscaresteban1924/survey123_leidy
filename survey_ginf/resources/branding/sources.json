@@ -1,0 +1,11 @@
+{
+  "manual": "https://www.medellin.gov.co/es/wp-content/uploads/2026/08/Manual-de-Identidad-Visual_V20.pdf",
+  "sources": {
+    "medellin.png": "https://www.medellin.gov.co/es/wp-content/uploads/2026/04/RGB-Color-con-transparencia.zip",
+    "edu.png": "https://www.edu.gov.co/images/logoedu.png"
+  },
+  "sha256": {
+    "edu.png": "3a59263a24c3e0bca18c57c1404b10efef42bf40e39537bbeec2fbaa15d9c599",
+    "medellin.png": "b4a5a2616ee2c984408902e497c56716e3d2374455e485e1ba1955fd098a281b"
+  }
+}

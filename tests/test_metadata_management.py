@@ -9,6 +9,23 @@ from survey_ginf import metadata_management as service
 from survey_ginf.metadata_engine.libro import Book
 
 
+def test_atomic_progress_retries_windows_reader_lock(tmp_path, monkeypatch):
+    path = tmp_path / 'job.json'
+    path.write_text('{"status":"running"}', encoding='utf-8')
+    original = Path.replace
+    calls = []
+    def replace(source, destination):
+        calls.append(source)
+        if len(calls) < 3:
+            assert json.loads(path.read_text())['status'] == 'running'
+            raise PermissionError('Simulated Windows reader lock')
+        return original(source, destination)
+    monkeypatch.setattr(Path, 'replace', replace)
+    service.save_json(path, {'status': 'completed'})
+    assert json.loads(path.read_text())['status'] == 'completed'
+    assert len(calls) == 3 and not list(tmp_path.glob('*.tmp'))
+
+
 @pytest.fixture
 def client(tmp_path):
     return TestClient(create_api(tmp_path / 'data'))

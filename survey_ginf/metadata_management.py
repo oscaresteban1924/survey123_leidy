@@ -7,6 +7,8 @@ import json
 import os
 import subprocess
 import zipfile
+import time
+import uuid
 from .metadata_engine.libro import Book
 from .metadata_engine.modelo import parse, prep, text
 
@@ -30,9 +32,20 @@ def digest(path):
 
 
 def save_json(path, value):
-    temporary = path.with_suffix('.tmp')
-    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding='utf-8')
-    temporary.replace(path)
+    temporary = path.with_name(path.name + '.' + uuid.uuid4().hex + '.tmp')
+    try:
+        temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding='utf-8')
+        # Windows may briefly hold the destination open while the UI polls progress.
+        for attempt in range(20):
+            try:
+                temporary.replace(path)
+                break
+            except PermissionError:
+                if attempt == 19:
+                    raise
+                time.sleep(0.05)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def pro_python():

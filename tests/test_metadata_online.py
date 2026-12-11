@@ -86,6 +86,7 @@ def test_api_reuse_search_export_partial_and_account_change(tmp_path):
         if job['status']!='running':break
         time.sleep(.05)
     assert job['status']=='failed' and len(job['xml_files'])==1,job
+    assert job.get('package_sha256'), job
     assert {row['Estado'] for row in job['rows']}=={'XML exportado','Sin XML disponible','Requiere atención'}
     download=client.get(base+'/jobs/'+job_id+'/download')
     assert download.status_code==200,download.text

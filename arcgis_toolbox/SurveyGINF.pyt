@@ -37,18 +37,22 @@ def command(parameters, args, detached=False):
     workspace = Path(parameters[1].valueAsText).resolve()
     if not workspace.is_dir():
         raise ValueError('Seleccione una carpeta de trabajo existente.')
-    argv = [python, str(ROOT / 'runner.py')] + args
+    argv = [python, '-I', str(ROOT / 'runner.py')] + args
+    # Geoprocessing may inject another interpreter's home/launcher into subprocesses.
+    environment = {k: v for k, v in os.environ.items()
+                   if k.upper() not in {'PYTHONHOME', 'PYTHONPATH', '__PYVENV_LAUNCHER__'}}
+    environment['PYTHONIOENCODING'] = 'utf-8'
     flags = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
     if detached:
         log = workspace / ('aplicacion_' + uuid.uuid4().hex[:8] + '.log')
         with log.open('w', encoding='utf-8') as handle:
             process = subprocess.Popen(argv, cwd=workspace, stdin=subprocess.DEVNULL,
-                                       stdout=handle, stderr=handle, creationflags=flags)
+                                       stdout=handle, stderr=handle, creationflags=flags, env=environment)
         arcpy.AddMessage('Aplicación iniciada. Se abrirá el navegador. Registro: ' + str(log))
         return process.pid
     result = subprocess.run(argv, cwd=workspace, stdin=subprocess.DEVNULL, capture_output=True,
                             encoding='utf-8', errors='replace', creationflags=flags,
-                            env={**os.environ, 'PYTHONIOENCODING': 'utf-8'})
+                            env=environment)
     if result.stdout:
         arcpy.AddMessage(result.stdout)
     if result.returncode:
